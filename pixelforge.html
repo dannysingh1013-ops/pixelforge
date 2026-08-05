@@ -32,6 +32,7 @@
   "description": "Privacy-first image optimization studio that compresses PNG, JPEG, and WebP images locally."
 }
 </script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
 /* ============ RESET & TOKENS ============ */
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -358,6 +359,7 @@ footer{border-top:1px solid var(--border);padding:60px 0 30px;margin-top:40px; b
 /* ============ LOGIN MODAL: OVERLAY + WAVE BG ============ */
 .login-overlay{position:fixed;inset:0;z-index:9990;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}
 .login-overlay.show{opacity:1;visibility:visible}
+.login-overlay.dim{background:rgba(7,7,11,.74);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .wave-bg{position:absolute;inset:0;background:#000;overflow:hidden}
 .bg-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .bg-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.6),rgba(0,0,0,.32) 45%,rgba(0,0,0,.66));backdrop-filter:blur(1px);-webkit-backdrop-filter:blur(1px)}
@@ -583,6 +585,7 @@ footer{border-top:1px solid var(--border);padding:60px 0 30px;margin-top:40px; b
           <button class="btn btn-ghost" data-preset="Small" style="padding:8px 14px;font-size:.8rem;border:1px solid var(--border)">Small (64c)</button>
           <button class="btn btn-ghost" data-preset="Tiny" style="padding:8px 14px;font-size:.8rem;border:1px solid var(--border)">Tiny (32c)</button>
         </div>
+        <span id="pg-usage" style="display:none;font-size:.72rem;color:var(--accent-bright);font-family:var(--mono);white-space:nowrap;background:var(--accent-soft);border:1px solid rgba(139,92,246,0.25);padding:4px 10px;border-radius:12px"></span>
         <div style="font-size:.8rem;color:var(--text-faint);font-family:var(--mono)">Algorithm: Median-Cut palette + Floyd-Steinberg dithering</div>
       </div>
 
@@ -891,6 +894,44 @@ footer{border-top:1px solid var(--border);padding:60px 0 30px;margin-top:40px; b
   </div>
 </div>
 
+<!-- ============ GATE POPUP (Google login required for the demo) ============ -->
+<div class="login-overlay dim" id="gate-overlay" aria-hidden="true">
+  <div class="login-modal" role="dialog" aria-modal="true" aria-label="Login required">
+    <button type="button" class="login-close" id="gate-close" aria-label="Close">&#10005;</button>
+    <div class="login-head">
+      <h2 class="login-title">Login Required</h2>
+      <p class="login-sub">Please log in with your Google account before using the PixelForge live demo.</p>
+    </div>
+    <div id="google-btn" style="display:flex;justify-content:center;margin:6px 0 4px;min-height:44px"></div>
+    <p class="login-err" id="gate-err"></p>
+    <p class="login-foot">Free tier: 5 image optimizations per Google account.</p>
+  </div>
+</div>
+
+<!-- ============ LIMIT POPUP (5/5 reached &rarr; download the app) ============ -->
+<div class="login-overlay dim" id="limit-overlay" aria-hidden="true">
+  <div class="login-modal" role="dialog" aria-modal="true" aria-label="Free demo limit reached">
+    <button type="button" class="login-close" id="limit-close" aria-label="Close">&#10005;</button>
+    <div class="login-head">
+      <h2 class="login-title">Free Demo Limit Reached</h2>
+      <p class="login-sub">You've used all 5 free image optimizations available with the PixelForge web demo.</p>
+    </div>
+    <div class="social-list" style="margin-top:20px">
+      <a class="social" id="limit-mac" href="#" target="_blank" rel="noopener">
+        <span style="font-size:1.25rem">&#128421;</span>
+        <span class="social-txt">Download for Mac</span>
+        <span class="social-go">&#8595;</span>
+      </a>
+      <a class="social" id="limit-win" href="#" target="_blank" rel="noopener">
+        <span style="font-size:1.25rem">&#129472;</span>
+        <span class="social-txt">Download for Windows</span>
+        <span class="social-go">&#8595;</span>
+      </a>
+    </div>
+    <p class="login-foot" id="limit-note">The desktop app has no web-demo limit — redirecting you to the download section…</p>
+  </div>
+</div>
+
 <script>
 // ============ CUSTOM CURSOR LOGIC ============
 const cursorDot = document.querySelector('.cursor-dot');
@@ -922,9 +963,14 @@ document.querySelectorAll('.faq-item').forEach(item=>{
 
 // ============ SMOOTH SCROLL ============
 document.querySelectorAll('a[href^="#"]').forEach(a=>{
-  a.addEventListener('click',e=>{
+  a.addEventListener('click',async e=>{
     const id=a.getAttribute('href');
-    if(id.length>1){ const el=document.querySelector(id); if(el){e.preventDefault();el.scrollIntoView({behavior:'smooth'});} }
+    if(id.length>1){
+      // "Try It" entry points are gated behind Google login + free-usage check
+      if(id==='#playground'){ if(!(await gateDemo())) return; }
+      const el=document.querySelector(id);
+      if(el){e.preventDefault();el.scrollIntoView({behavior:'smooth'});}
+    }
   });
 });
 
@@ -961,7 +1007,7 @@ document.querySelectorAll('.playground-wrap .btn').forEach(btn => {
   });
 });
 
-dropzone.addEventListener('click', () => fileInput.click());
+dropzone.addEventListener('click', async () => { if (await gateDemo()) fileInput.click(); });
 dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.style.borderColor = 'var(--accent)'; });
 dropzone.addEventListener('dragleave', () => { dropzone.style.borderColor = 'var(--border)'; });
 dropzone.addEventListener('drop', (e) => {
@@ -1104,7 +1150,8 @@ function quantizeImage(imageData, numColors, dither) {
   }
 }
 
-function handleFile(file) {
+async function handleFile(file) {
+  if (!(await gateDemo())) return;
   if (!file.type.match(/image\/(png|jpeg|webp)/)) {
     alert("Please drop a PNG, JPEG, or WebP image.");
     return;
@@ -1145,9 +1192,11 @@ function handleFile(file) {
 
         let exportType = file.type === 'image/png' ? 'image/png' : 'image/webp';
         
-        canvas.toBlob((blob) => {
+        canvas.toBlob(async (blob) => {
           const optSize = blob.size;
           const optUrl = URL.createObjectURL(blob);
+          // Server-authoritative gate: atomically consumes one of the 5 free uses.
+          if (!(await consumeDemoUse())) { URL.revokeObjectURL(optUrl); resultsDiv.classList.remove('show'); return; }
           optSizeEl.textContent = formatBytes(optSize);
           if(optSize < origSize) { optSizeEl.style.color = "var(--green)"; } 
           else { optSizeEl.style.color = "var(--red)"; }
@@ -1297,8 +1346,8 @@ function applyAuthNav(user) {
   nav.parentNode.insertBefore(signOut, nav.nextSibling);
   signOut.addEventListener('click', e => {
     e.preventDefault();
-    localStorage.removeItem('pf_user');
-    location.reload();
+    signOut.textContent = 'Signing out…';
+    fetch('/api/logout', { method: 'POST' }).finally(() => { localStorage.removeItem('pf_user'); location.reload(); });
   });
 }
 applyAuthNav(pfUser);
@@ -1390,46 +1439,16 @@ function setLoginMode(m) {
 const signupSwitch = document.getElementById('switch-to-signup');
 if (signupSwitch) signupSwitch.addEventListener('click', e => { e.preventDefault(); setLoginMode('signup'); });
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-function markInvalid(input, bad) { input.classList.toggle('invalid', bad); return bad; }
 
 if (loginForm) loginForm.addEventListener('submit', e => {
   e.preventDefault();
-  const email = emailEl.value.trim();
-  const fname = fnameEl.value.trim();
-  let bad = false;
-  bad = markInvalid(emailEl, !EMAIL_RE.test(email)) || bad;
-  if (loginMode === 'signup') bad = markInvalid(fnameEl, !fname) || bad;
-  if (bad) {
-    loginErr.textContent = loginMode === 'signup' ? 'Please fill in your name and a valid email.' : 'Enter a valid email address.';
-    return;
-  }
-  loginErr.textContent = '';
-  loginSubmit.disabled = true;
-  loginSubmit.textContent = '\u2713';
-  setTimeout(() => {
-    const name = loginMode === 'signup' ? (fname || email.split('@')[0]) : email.split('@')[0];
-    localStorage.setItem('pf_user', JSON.stringify({ name, email }));
-    pfUser = { name, email };
-    applyAuthNav(pfUser);
-    closeLogin();
-    showToast(loginMode === 'signup' ? 'Welcome to PixelForge, ' + name + '! \ud83c\udf89' : 'Welcome back, ' + name + ' \ud83d\udc4b');
-  }, 900);
+  loginErr.textContent = 'The web demo uses Google sign-in only — tap “Continue with Google” below.';
 });
 
 document.querySelectorAll('#login-overlay .social').forEach(btn => {
   btn.addEventListener('click', () => {
-    const provider = btn.dataset.social;
-    btn.disabled = true;
-    setTimeout(() => {
-      const name = provider === 'google' ? 'Google User' : 'X User';
-      const email = 'guest@' + provider + '.com';
-      localStorage.setItem('pf_user', JSON.stringify({ name, email }));
-      pfUser = { name, email };
-      applyAuthNav(pfUser);
-      closeLogin();
-      showToast('Signed in with ' + (provider === 'google' ? 'Google' : 'X') + ' \u2713');
-    }, 900);
+    if (btn.dataset.social === 'google') { promptGoogleLogin(); return; }
+    loginErr.textContent = "X sign-in isn't available — Google is the only sign-in method for the web demo.";
   });
 });
 
@@ -1491,6 +1510,197 @@ document.querySelectorAll('#login-overlay .social').forEach(btn => {
   });
   function mark(id){var el=document.getElementById(id);el.classList.add('invalid');el.addEventListener('input',function(){el.classList.remove('invalid');},{once:true});}
 })();
+
+// ============ GOOGLE AUTH + FREE-USAGE GATE ============
+// The server (/api/usage, /api/process, /api/session, /api/logout) is the
+// authority for WHO is signed in and HOW MANY free uses remain. The browser
+// only renders UI around it. Until the env vars are set, the APIs report
+// "configured:false" and the site keeps working exactly as before.
+const PF_AUTH = {
+  state: 'unknown',       // 'disabled' | 'enabled'
+  googleClientId: null,
+  authenticated: false,
+  pendingIntent: null,    // 'demo' when a gated action waits for login
+  _redirectTimer: null
+};
+
+const gateOverlay = document.getElementById('gate-overlay');
+const limitOverlay = document.getElementById('limit-overlay');
+const usagePill = document.getElementById('pg-usage');
+
+function setOverlay(overlay, on) {
+  if (!overlay) return;
+  overlay.classList.toggle('show', on);
+  overlay.setAttribute('aria-hidden', on ? 'false' : 'true');
+  document.body.style.overflow = on ? 'hidden' : '';
+}
+function closeAllOverlays() { setOverlay(gateOverlay, false); setOverlay(limitOverlay, false); closeLogin(); }
+const gateClose = document.getElementById('gate-close');
+if (gateClose) gateClose.addEventListener('click', () => setOverlay(gateOverlay, false));
+const limitClose = document.getElementById('limit-close');
+if (limitClose) limitClose.addEventListener('click', () => setOverlay(limitOverlay, false));
+[gateOverlay, limitOverlay].forEach(ov => { if (ov) ov.addEventListener('click', e => { if (!e.target.closest('.login-modal')) setOverlay(ov, false); }); });
+
+function updateUsagePill(data) {
+  if (!usagePill) return;
+  if (!data || data.configured === false) { usagePill.style.display = 'none'; return; }
+  if (!data.authenticated) {
+    usagePill.textContent = 'Free demo · sign in with Google';
+    usagePill.style.display = 'inline-block';
+    return;
+  }
+  PF_AUTH.authenticated = true;
+  usagePill.textContent = data.remaining > 0
+    ? '✓ ' + data.remaining + ' of ' + data.limit + ' free demo uses left'
+    : '✕ Free demo limit reached — get the desktop app';
+  usagePill.style.display = 'inline-block';
+}
+
+let gisRetries = 0;
+function initGIS(clientId) {
+  if (!clientId || typeof google === 'undefined' || !google.accounts || !google.accounts.id) return;
+  try {
+    google.accounts.id.initialize({
+      client_id: clientId,
+      callback: handleCredentialResponse,
+      auto_select: false,
+      cancel_on_tap_outside: true
+    });
+  } catch (e) { /* retried below */ }
+}
+function renderGoogleButton() {
+  const slot = document.getElementById('google-btn');
+  if (!slot || !PF_AUTH.googleClientId) return;
+  if (typeof google === 'undefined' || !google.accounts || !google.accounts.id) {
+    if (gisRetries < 10) { gisRetries++; setTimeout(renderGoogleButton, 400); }
+    return;
+  }
+  if (!PF_AUTH._gisInitialized) { initGIS(PF_AUTH.googleClientId); PF_AUTH._gisInitialized = true; }
+  slot.innerHTML = '';
+  google.accounts.id.renderButton(slot, {
+    theme: 'outline', size: 'large', shape: 'pill', width: 320, text: 'continue_with', locale: 'en'
+  });
+}
+function promptGoogleLogin() {
+  if (typeof google !== 'undefined' && google.accounts && google.accounts.id) google.accounts.id.prompt();
+  else showToast('Google sign-in is still loading — try again in a second.');
+}
+
+async function handleCredentialResponse(resp) {
+  if (!resp || !resp.credential) return;
+  const errEl = document.getElementById('gate-err');
+  try {
+    const r = await fetch('/api/session', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ credential: resp.credential })
+    });
+    const data = await r.json().catch(() => null);
+    if (!r.ok || !data || !data.success) {
+      if (errEl) errEl.textContent = (data && data.message) ? data.message : 'Sign-in failed — please try again.';
+      return;
+    }
+    pfUser = { name: data.user.name, email: data.user.email, picture: data.user.picture };
+    localStorage.setItem('pf_user', JSON.stringify(pfUser));
+    applyAuthNav(pfUser);
+    updateUsagePill({ configured: true, authenticated: true, count: data.count, remaining: data.remaining, limit: data.limit });
+    closeAllOverlays();
+    showToast('Welcome, ' + (data.user.name || 'there') + ' 👋');
+    if (PF_AUTH.pendingIntent === 'demo') {
+      PF_AUTH.pendingIntent = null;
+      const pg = document.getElementById('playground');
+      if (pg) setTimeout(() => pg.scrollIntoView({ behavior: 'smooth' }), 250);
+    }
+  } catch (e) {
+    if (errEl) errEl.textContent = 'Could not reach the login service — please try again.';
+  }
+}
+
+function showGatePopup() {
+  const err = document.getElementById('gate-err'); if (err) err.textContent = '';
+  renderGoogleButton();
+  setOverlay(gateOverlay, true);
+}
+
+function showLimitPopup() {
+  const mac = document.getElementById('limit-mac');
+  const win = document.getElementById('limit-win');
+  const downloads = (typeof PF_CONFIG !== 'undefined' && PF_CONFIG.downloads) ? PF_CONFIG.downloads : [];
+  const macDl = downloads.find(d => d.id === 'macos');
+  const winDl = downloads.find(d => d.id === 'windows');
+  if (mac && macDl && macDl.url) mac.href = macDl.url;
+  if (win && winDl && winDl.url) win.href = winDl.url;
+  setOverlay(limitOverlay, true);
+  clearTimeout(PF_AUTH._redirectTimer);
+  PF_AUTH._redirectTimer = setTimeout(() => {
+    setOverlay(limitOverlay, false);
+    const dl = document.getElementById('download');
+    if (dl) dl.scrollIntoView({ behavior: 'smooth' });
+  }, 2600);
+}
+
+async function gateDemo() {
+  if (PF_AUTH.state === 'disabled') return true; // not configured → today's behavior
+  let data = null;
+  try {
+    const r = await fetch('/api/usage', { headers: { Accept: 'application/json' }, cache: 'no-store' });
+    data = await r.json();
+  } catch (e) { data = null; }
+  if (!data || data.configured === false) { PF_AUTH.state = 'disabled'; updateUsagePill(null); return true; }
+  PF_AUTH.state = 'enabled';
+  if (data.googleClientId && data.googleClientId !== PF_AUTH.googleClientId) {
+    PF_AUTH.googleClientId = data.googleClientId;
+    initGIS(data.googleClientId);
+  }
+  updateUsagePill(data);
+  if (!data.authenticated) { PF_AUTH.pendingIntent = 'demo'; showGatePopup(); return false; }
+  if (data.remaining <= 0) { showLimitPopup(); return false; }
+  return true;
+}
+
+// Consume one free use server-side (atomic). Blocks the result + shows the
+// right popup when the server says the session is gone or the limit is hit.
+async function consumeDemoUse() {
+  if (PF_AUTH.state === 'disabled') return true;
+  try {
+    const r = await fetch('/api/process', { method: 'POST', headers: { Accept: 'application/json' } });
+    const data = await r.json().catch(() => null);
+    if (!r.ok) {
+      if (data && data.code === 'AUTH_REQUIRED') { showGatePopup(); return false; }
+      if (data && data.code === 'FREE_LIMIT_REACHED') { showLimitPopup(); return false; }
+      return true; // NOT_CONFIGURED / transient server issue → don't break the demo
+    }
+    updateUsagePill({ configured: true, authenticated: true, count: data.count, remaining: data.remaining, limit: data.limit });
+    if (data.remaining <= 0) setTimeout(showLimitPopup, 700); // 5th use consumed
+    return true;
+  } catch (e) {
+    return true; // network failure → don't punish the user
+  }
+}
+
+// Bootstrap: learn auth + usage state once on load.
+(async function bootstrapAuth() {
+  let data = null;
+  try {
+    const r = await fetch('/api/usage', { headers: { Accept: 'application/json' }, cache: 'no-store' });
+    data = await r.json();
+  } catch (e) { /* plain static server without /api → feature off */ }
+  if (!data || data.configured === false) {
+    PF_AUTH.state = 'disabled';
+    if (usagePill) usagePill.style.display = 'none';
+    return;
+  }
+  PF_AUTH.state = 'enabled';
+  PF_AUTH.googleClientId = data.googleClientId || null;
+  if (PF_AUTH.googleClientId) initGIS(PF_AUTH.googleClientId);
+  if (data.authenticated) {
+    pfUser = { name: data.user.name, email: data.user.email, picture: data.user.picture };
+    localStorage.setItem('pf_user', JSON.stringify(pfUser));
+    applyAuthNav(pfUser);
+  }
+  updateUsagePill(data);
+})();
+window.addEventListener('load', () => { if (PF_AUTH.googleClientId) initGIS(PF_AUTH.googleClientId); });
 </script>
 </body>
 </html>

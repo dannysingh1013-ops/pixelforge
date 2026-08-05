@@ -2,10 +2,13 @@
   "name": "pixelforge-website",
   "version": "1.0.0",
   "private": true,
-  "description": "PixelForge — official website and login page. Static site with a zero-dependency local dev server.",
+  "description": "PixelForge — official website and login page. Static site + Google login with a server-side 5-image demo limit (Vercel Functions + KV).",
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js",
     "serve": "node server.js"
+  },
+  "dependencies": {
+    "@vercel/kv": "^3.0.0"
   }
 }

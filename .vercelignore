@@ -7,10 +7,8 @@
 login-ref-glass.png
 pixelforge-optimized.webp
 
-# Node server is not used on Vercel (static hosting)
+# Local dev server is not used on Vercel (static hosting + serverless functions)
 server.js
-package.json
-package-lock.json
 
 # Tooling / local junk
 .freebuff/
