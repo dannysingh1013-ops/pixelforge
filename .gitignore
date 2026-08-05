@@ -1,0 +1,29 @@
+# Dependencies (none required, but keep the repo clean)
+node_modules/
+
+# Local app database — do not publish
+.freebuff/
+desktop.db
+desktop.db-shm
+desktop.db-wal
+
+# Logs & macOS junk
+*.log
+.DS_Store
+
+# Installers are hosted separately (GitHub Releases / Cloudflare R2) — keep the repo light
+*.exe
+*.dmg
+
+# Secrets — NEVER commit
+recovery-codes.txt
+*.key
+*.pem
+.env
+.env.*
+
+# Reference videos & mockups (not part of the site)
+*.mp4
+login-ref-glass.png
+pixelforge-optimized.webp
+.vercel

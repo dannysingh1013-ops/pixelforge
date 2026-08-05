@@ -1,0 +1,12 @@
+# Binaries are hosted on GitHub Releases / R2 — never ship them from the site host
+*.exe
+*.dmg
+
+# Local app database — do not publish
+.freebuff/
+desktop.db
+desktop.db-shm
+desktop.db-wal
+
+# macOS junk
+.DS_Store

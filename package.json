@@ -1,0 +1,11 @@
+{
+  "name": "pixelforge-website",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PixelForge — official website and login page. Static site with a zero-dependency local dev server.",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "serve": "node server.js"
+  }
+}

@@ -1,0 +1,23 @@
+# Installers are hosted separately (GitHub Releases / R2) — never upload
+*.exe
+*.dmg
+
+# Local-only reference assets (not part of the website)
+*.mp4
+login-ref-glass.png
+pixelforge-optimized.webp
+
+# Node server is not used on Vercel (static hosting)
+server.js
+package.json
+package-lock.json
+
+# Tooling / local junk
+.freebuff/
+node_modules/
+*.log
+.DS_Store
+desktop.db
+desktop.db-shm
+desktop.db-wal
+.git/
