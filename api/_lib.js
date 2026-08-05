@@ -1,7 +1,7 @@
 // Shared helpers for the PixelForge auth + usage APIs (Vercel Functions).
-// Secrets stay server-side: GOOGLE_CLIENT_ID (public by design),
-// KV_REST_API_URL + KV_REST_API_TOKEN (injected by the Vercel KV integration).
-// Usage records live in Vercel KV (Redis), keyed by Google's stable `sub`.
+// Secrets stay server-side: GOOGLE_CLIENT_ID (public by design) and DATABASE_URL
+// (injected by the Neon Postgres integration).
+// Usage records live in Postgres (`user_usage`), keyed by Google's stable `sub`.
 
 const crypto = require('crypto');
 
@@ -9,31 +9,29 @@ const FREE_LIMIT = 5;
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 30; // 30 days
 const SESSION_COOKIE = 'pf_session';
 
-// Atomically consume one demo use. Returns the NEW count, or -1 when the limit
-// is reached. Runs as a single atomic unit inside Redis, so two simultaneous
-// requests can never push the count past FREE_LIMIT.
-const CONSUME_LUA = [
-  "local cur = tonumber(redis.call('GET', KEYS[1]) or '0')",
-  `if cur >= ${FREE_LIMIT} then return -1 end`,
-  "redis.call('INCR', KEYS[1])",
-  'return cur + 1'
-].join('\n');
-
-let kvClient = null;
-function getKv() {
-  if (kvClient) return kvClient;
-  if (!process.env.KV_REST_API_URL) return null;
+let pool = null;
+function getPool() {
+  if (pool) return pool;
+  if (!process.env.DATABASE_URL) return null;
   try {
-    const { kv } = require('@vercel/kv');
-    kvClient = kv;
+    const { Pool } = require('pg');
+    // Serverless-friendly: one pooled connection per function instance.
+    // PG_POOL_MAX lets the self-test override the cap to prove real concurrency.
+    pool = new Pool({
+      connectionString: process.env.DATABASE_URL,
+      ssl: { rejectUnauthorized: true }, // Neon presents valid certs — verify them
+      max: Number(process.env.PG_POOL_MAX) || 1,
+      idleTimeoutMillis: 0,
+      connectionTimeoutMillis: 10000
+    });
   } catch (e) {
-    kvClient = null;
+    pool = null;
   }
-  return kvClient;
+  return pool;
 }
 
 function isConfigured() {
-  return !!process.env.GOOGLE_CLIENT_ID && !!getKv();
+  return !!process.env.GOOGLE_CLIENT_ID && !!getPool();
 }
 
 function parseCookies(req) {
@@ -94,62 +92,90 @@ async function verifyGoogleIdToken(credential) {
 }
 
 async function getSession(req) {
-  const db = getKv();
+  const db = getPool();
   if (!db) return null;
   const sid = parseCookies(req)[SESSION_COOKIE];
   if (!sid) return null;
+  // NOTE: DB errors intentionally PROPAGATE — handlers map them to 500
+  // SERVER_ERROR. Returning null here would misreport an outage as a login
+  // failure (401 AUTH_REQUIRED), which is worse.
+  const r = await db.query(
+    `SELECT sub, email, name, picture FROM sessions
+     WHERE sid = $1 AND created_at > NOW() - ($2 || ' seconds')::interval`,
+    [sid, String(SESSION_TTL_SECONDS)]
+  );
+  const row = r.rows[0];
+  return row ? { sub: row.sub, email: row.email, name: row.name, picture: row.picture } : null;
+}
+
+async function createSession(user) {
+  const db = getPool();
+  if (!db) return null;
+  const sid = crypto.randomUUID();
   try {
-    const user = await db.get('session:' + sid);
-    return user && user.sub ? user : null;
+    await db.query(
+      `INSERT INTO sessions (sid, sub, email, name, picture, created_at)
+       VALUES ($1, $2, $3, $4, $5, NOW())`,
+      [sid, user.sub, user.email, user.name, user.picture]
+    );
+    return sid;
   } catch (e) {
     return null;
   }
 }
 
-async function createSession(user) {
-  const db = getKv();
-  if (!db) return null;
-  const sid = crypto.randomUUID();
-  await db.set(
-    'session:' + sid,
-    { sub: user.sub, email: user.email, name: user.name, picture: user.picture },
-    { ex: SESSION_TTL_SECONDS }
-  );
-  return sid;
-}
-
 async function destroySession(req) {
-  const db = getKv();
+  const db = getPool();
   if (!db) return;
   const sid = parseCookies(req)[SESSION_COOKIE];
-  if (sid) {
-    try { await db.del('session:' + sid); } catch (e) { /* ignore */ }
-  }
+  if (!sid) return;
+  try { await db.query('DELETE FROM sessions WHERE sid = $1', [sid]); } catch (e) { /* ignore */ }
 }
 
 // One usage record per Google account, created lazily on first login.
 async function ensureUser(user) {
-  const db = getKv();
+  const db = getPool();
   if (!db) return;
-  await db.setnx('usage:' + user.sub, 0);
-  await db.hset('user:' + user.sub, {
-    email: user.email || '',
-    name: user.name || '',
-    picture: user.picture || ''
-  });
+  try {
+    await db.query(
+      `INSERT INTO user_usage (user_id, email, usage_count, created_at, updated_at)
+       VALUES ($1, $2, 0, NOW(), NOW())
+       ON CONFLICT (user_id)
+       DO UPDATE SET email = EXCLUDED.email, updated_at = NOW()`,
+      [user.sub, user.email || '']
+    );
+  } catch (e) { /* non-fatal; getUsage/consumeUse handle missing rows */ }
 }
 
 async function getUsage(sub) {
-  const db = getKv();
-  const count = Number((await db.get('usage:' + sub)) || 0);
+  const db = getPool();
+  if (!db) return { count: 0, remaining: FREE_LIMIT, limit: FREE_LIMIT };
+  // Errors propagate → handlers return 500 SERVER_ERROR (never a fake "0 used").
+  const r = await db.query('SELECT usage_count FROM user_usage WHERE user_id = $1', [sub]);
+  const count = r.rows[0] ? Number(r.rows[0].usage_count) : 0;
   return { count, remaining: Math.max(0, FREE_LIMIT - count), limit: FREE_LIMIT };
 }
 
-// Atomic: returns the new count, or -1 when the free limit is already reached.
+// ATOMIC: one single-statement upsert consumes a use. Postgres executes it as a
+// unit, so two simultaneous requests can never push the count past FREE_LIMIT.
+// Returns the NEW count, or -1 when the free limit is already reached.
 async function consumeUse(sub) {
-  const db = getKv();
-  const res = await db.eval(CONSUME_LUA, ['usage:' + sub], []);
-  return Number(res);
+  const db = getPool();
+  if (!db) return -1;
+  // Single atomic statement: either the row updates (new count) or the
+  // WHERE clause blocks it (limit reached → no row → -1).
+  // Errors PROPAGATE → handlers return 500 SERVER_ERROR, so a transient DB
+  // outage can never be misreported as "free limit reached".
+  const r = await db.query(
+    `INSERT INTO user_usage (user_id, usage_count, created_at, updated_at)
+     VALUES ($1, 1, NOW(), NOW())
+     ON CONFLICT (user_id)
+     DO UPDATE SET usage_count = user_usage.usage_count + 1, updated_at = NOW()
+     WHERE user_usage.usage_count < $2
+     RETURNING usage_count`,
+    [sub, FREE_LIMIT]
+  );
+  return r.rows[0] ? Number(r.rows[0].usage_count) : -1;
 }
 
 module.exports = {
@@ -158,7 +184,7 @@ module.exports = {
   cookieOptions,
   json,
   parseCookies,
-  getKv,
+  getPool,
   isConfigured,
   verifyGoogleIdToken,
   getSession,

@@ -37,19 +37,29 @@ module.exports = async function handler(req, res) {
     });
   }
 
-  await ensureUser(user);
-  const sid = await createSession(user);
-  if (!sid) {
+  let sid;
+  let usage;
+  try {
+    await ensureUser(user);
+    sid = await createSession(user);
+    if (!sid) {
+      return json(res, 500, {
+        success: false,
+        code: 'SERVER_ERROR',
+        message: 'Could not start a session. Please try again.'
+      });
+    }
+    usage = await getUsage(user.sub);
+  } catch (e) {
     return json(res, 500, {
       success: false,
       code: 'SERVER_ERROR',
-      message: 'Could not start a session. Please try again.'
+      message: 'Something went wrong on our side. Please try again in a moment.'
     });
   }
 
+  // Cookie ships only AFTER the whole success path — a 500 never carries one.
   res.setHeader('Set-Cookie', SESSION_COOKIE + '=' + sid + '; ' + cookieOptions());
-  const usage = await getUsage(user.sub);
-
   return json(res, 200, {
     success: true,
     user: { name: user.name, email: user.email, picture: user.picture },

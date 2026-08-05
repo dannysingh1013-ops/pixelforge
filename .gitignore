@@ -27,3 +27,4 @@ recovery-codes.txt
 login-ref-glass.png
 pixelforge-optimized.webp
 .vercel
+.env*

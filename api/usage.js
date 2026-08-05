@@ -18,7 +18,16 @@ module.exports = async function handler(req, res) {
     });
   }
 
-  const user = await getSession(req);
+  let user = null;
+  try {
+    user = await getSession(req);
+  } catch (e) {
+    return json(res, 500, {
+      success: false,
+      code: 'SERVER_ERROR',
+      message: 'Something went wrong on our side. Please try again in a moment.'
+    });
+  }
   const googleClientId = process.env.GOOGLE_CLIENT_ID || null;
 
   if (!user) {
@@ -31,7 +40,16 @@ module.exports = async function handler(req, res) {
     });
   }
 
-  const usage = await getUsage(user.sub);
+  let usage;
+  try {
+    usage = await getUsage(user.sub);
+  } catch (e) {
+    return json(res, 500, {
+      success: false,
+      code: 'SERVER_ERROR',
+      message: 'Something went wrong on our side. Please try again in a moment.'
+    });
+  }
   return json(res, 200, {
     success: true,
     configured: true,

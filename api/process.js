@@ -17,16 +17,27 @@ module.exports = async function handler(req, res) {
     });
   }
 
-  const user = await getSession(req);
-  if (!user) {
-    return json(res, 401, {
+  let user;
+  let count;
+  try {
+    user = await getSession(req);
+    if (!user) {
+      return json(res, 401, {
+        success: false,
+        code: 'AUTH_REQUIRED',
+        message: 'Please log in with Google to use the live demo.'
+      });
+    }
+    count = await consumeUse(user.sub);
+  } catch (e) {
+    // A DB outage must NEVER be reported as "limit reached" — only as a 500.
+    return json(res, 500, {
       success: false,
-      code: 'AUTH_REQUIRED',
-      message: 'Please log in with Google to use the live demo.'
+      code: 'SERVER_ERROR',
+      message: 'Something went wrong on our side. Please try again in a moment.'
     });
   }
 
-  const count = await consumeUse(user.sub);
   if (count === -1) {
     return json(res, 429, {
       success: false,
