@@ -1444,7 +1444,45 @@ if (navAuthEl) {
   });
 }
 
-// The login modal is opened only on explicit user action (nav "Sign in" or "Try it live") — no auto-open on page load.
+// Offer the login modal at most once per page visit, and only after the visitor has
+// actually scrolled the hero out of view. Two triggers share the same one-shot flag:
+//  1. Exit-intent: cursor leaves through the top edge of the window (desktop users
+//     heading for the browser close/back controls).
+//  2. Scroll depth: the visitor scrolls past 80% of the page (mobile users, or
+//     anyone who never triggers exit-intent).
+// Never on page load, never when already logged in.
+(function () {
+  let offered = false;
+  const hero = document.getElementById('top');
+  const canOffer = () => {
+    if (offered || pfUser || (overlay && overlay.classList.contains('show'))) return false;
+    if (!hero) return false;
+    // Only fire once the hero has actually scrolled out of view (top of viewport below its bottom).
+    return window.scrollY > (hero.offsetTop + hero.offsetHeight);
+  };
+  const offer = () => {
+    if (!canOffer()) return;
+    offered = true; // once per page visit
+    openLogin();
+  };
+  document.addEventListener('mouseout', e => {
+    const to = e.relatedTarget;
+    const leavingWindow = !to && e.clientY < 5;
+    if (leavingWindow) offer();
+  });
+  // Scroll depth: 80% of the document height reached (viewport bottom past 80% of the page).
+  let scrollFired = false;
+  window.addEventListener('scroll', () => {
+    if (scrollFired) return;
+    const doc = document.documentElement;
+    const max = doc.scrollHeight - window.innerHeight;
+    if (max <= 0) return;
+    if ((window.scrollY + window.innerHeight) / (max + window.innerHeight) >= 0.8) {
+      scrollFired = true;
+      offer();
+    }
+  }, { passive: true });
+})();
 
 // ---- modal form logic ----
 // ---- modal form logic ----
