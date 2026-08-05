@@ -2,7 +2,7 @@
 // Also serves the public GOOGLE_CLIENT_ID to the frontend so it can initialise
 // the Google sign-in button without any secret in the page source.
 
-const { json, isConfigured, getSession, getUsage, FREE_LIMIT } = require('./_lib');
+const { json, isConfigured, getSession, getUsage, getClientId, FREE_LIMIT } = require('./_lib');
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'GET') {
@@ -28,9 +28,7 @@ module.exports = async function handler(req, res) {
       message: 'Something went wrong on our side. Please try again in a moment.'
     });
   }
-  // Trim to match validClientId() in _lib.js — a trailing-space env var must not
-  // arm the gate with a value that fails the aud comparison on every login.
-  const googleClientId = (process.env.GOOGLE_CLIENT_ID || '').trim() || null;
+  const googleClientId = getClientId();
 
   if (!user) {
     return json(res, 200, {

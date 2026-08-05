@@ -40,8 +40,16 @@ function validClientId(id) {
   return typeof id === 'string' && CLIENT_ID_RE.test(id.trim());
 }
 
+// Single source of truth for the client id — trimmed once so the format check,
+// the served value, and the server-side `aud` comparison all see the same string.
+// Without this, a trailing-whitespace env var could arm the gate yet fail every
+// login (the aud claim never contains whitespace).
+function getClientId() {
+  return (process.env.GOOGLE_CLIENT_ID || '').trim() || null;
+}
+
 function isConfigured() {
-  return validClientId(process.env.GOOGLE_CLIENT_ID) && !!getPool();
+  return validClientId(getClientId()) && !!getPool();
 }
 
 function parseCookies(req) {
@@ -91,7 +99,7 @@ async function verifyGoogleIdToken(credential) {
   } catch (e) {
     return null;
   }
-  if (!data || data.aud !== process.env.GOOGLE_CLIENT_ID || !data.sub) return null;
+  if (!data || data.aud !== getClientId() || !data.sub) return null;
   return {
     sub: String(data.sub),
     email: String(data.email || ''),
