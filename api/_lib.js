@@ -30,8 +30,18 @@ function getPool() {
   return pool;
 }
 
+// Google OAuth client IDs look like: <project-number>-<random>.apps.googleusercontent.com
+// (project numbers are 10+ digits, the random segment is 10+ chars). Validating the
+// FORMAT here means a misconfigured/placeholder value can never arm the gate with a
+// client id Google would reject — the site stays dormant instead of showing a broken
+// login popup.
+const CLIENT_ID_RE = /^[0-9]{10,}-[A-Za-z0-9_-]{10,}\.apps\.googleusercontent\.com$/;
+function validClientId(id) {
+  return typeof id === 'string' && CLIENT_ID_RE.test(id.trim());
+}
+
 function isConfigured() {
-  return !!process.env.GOOGLE_CLIENT_ID && !!getPool();
+  return validClientId(process.env.GOOGLE_CLIENT_ID) && !!getPool();
 }
 
 function parseCookies(req) {
