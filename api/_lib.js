@@ -204,6 +204,8 @@ module.exports = {
   parseCookies,
   getPool,
   isConfigured,
+  getClientId,
+  validClientId,
   verifyGoogleIdToken,
   getSession,
   createSession,

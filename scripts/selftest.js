@@ -15,7 +15,9 @@ if (fs.existsSync(envPath)) {
     process.env[m[1]] = v;
   }
 }
-process.env.GOOGLE_CLIENT_ID = 'selftest-client-id.apps.googleusercontent.com';
+// Must match the CLIENT_ID_RE format guard in api/_lib.js (10+ digit number,
+// 10+ char suffix) so isConfigured() returns true during the self-test.
+process.env.GOOGLE_CLIENT_ID = '123456789012-abcdefghijklmnopqrstuvwxyz12.apps.googleusercontent.com';
 // Real concurrency: let the lib pool open up to 10 connections so the race
 // test genuinely interleaves requests (production keeps max:1).
 process.env.PG_POOL_MAX = '10';
@@ -32,6 +34,17 @@ async function main() {
     connectionString: process.env.DATABASE_URL,
     ssl: { rejectUnauthorized: true } // proves cert verification works in prod config
   });
+
+  // --- 0. Guard regression: the CLIENT_ID format check must reject the two
+  // values that armed the gate with a broken id (placeholder + shell command). ---
+  const { validClientId } = lib;
+  if (typeof validClientId !== 'function') throw new Error('validClientId not exported');
+  const guardRejects =
+    !validClientId('1234567890-abc.apps.googleusercontent.com') &&
+    !validClientId('npx vercel --prod') &&
+    !validClientId('REPLACE_ME') &&
+    validClientId('123456789012-abcdefghijklmnopqrstuvwxyz12.apps.googleusercontent.com');
+  console.log(guardRejects ? 'PASS guard rejects placeholders & shell strings' : 'FAIL guard regression');
 
   // --- 1. Sequential: 1..5 then -1 ---
   await lib.ensureUser({ sub: SUB, email: 'selftest@pixelforge.app' });
@@ -66,7 +79,7 @@ async function main() {
   await pool.query('DELETE FROM sessions WHERE sub = $1', [SUB]);
   await pool.end();
 
-  const all = seqOk && raceOk && sessOk && sessGone;
+  const all = guardRejects && seqOk && raceOk && sessOk && sessGone;
   console.log(all ? '\n✅ ALL SELF-TESTS PASSED' : '\n❌ SOME TESTS FAILED');
   process.exit(all ? 0 : 1);
 }
