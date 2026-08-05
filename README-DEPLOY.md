@@ -71,17 +71,16 @@ To publish a new version:
 
 ## Google login + free-demo limit (5 images per account)
 
-The site is now **static + serverless** (Vercel Functions in `api/`). The "Try It" live demo is gated behind Google login and a **server-side limit of 5 image optimizations per Google account** — enforced atomically in Vercel KV (Redis Lua script), so clearing browser storage or opening incognito cannot reset it. Until the env vars below are set, the APIs report `configured:false` and the site behaves exactly as before (no gate).
+The site is now **static + serverless** (Vercel Functions in `api/`). The "Try It" live demo is gated behind Google login and a **server-side limit of 5 image optimizations per Google account** — enforced atomically in Neon Postgres (single-statement `INSERT … ON CONFLICT … WHERE usage_count < 5` upsert), so clearing browser storage, incognito, or firing 10 simultaneous requests cannot reset or exceed the cap. Until the env vars below are set, the APIs report `configured:false` and the site behaves exactly as before (no gate).
 
 ### Required environment variables (Vercel → project → Settings → Environment Variables)
 
 | Variable | Where to get it | Secret? |
 |---|---|---|
 | `GOOGLE_CLIENT_ID` | Google Cloud Console → APIs & Services → Credentials → OAuth client ID (Web application) | No (public by design) |
-| `KV_REST_API_URL` | Vercel Storage → create a **KV (Redis)** store → "Connect" adds these two automatically | Yes |
-| `KV_REST_API_TOKEN` | same KV store | Yes |
+| `DATABASE_URL` | Vercel Storage → connect your **Neon Postgres** store → injected automatically (plus `PGHOST`, `PGUSER`, `PGPASSWORD`, `POSTGRES_URL`, …) | Yes |
 
-> ⚠️ `@vercel/kv` is deprecated — new Vercel projects should install a **Redis** integration from the Vercel Marketplace (Upstash). Either way the env vars are the same and no code changes.
+> ℹ️ The usage backend was migrated from Vercel KV to **Neon Postgres** (the account's existing store). Tables are created by the migration script — see below. No KV store is needed.
 
 ### 1. Google OAuth client
 1. https://console.cloud.google.com/apis/credentials → **Create Credentials → OAuth client ID** → Application type: **Web application**.
@@ -90,13 +89,18 @@ The site is now **static + serverless** (Vercel Functions in `api/`). The "Try I
    - `http://localhost:8080` (local testing)
 3. Copy the **Client ID** (starts with `xxxx.apps.googleusercontent.com`) into `GOOGLE_CLIENT_ID`. No client secret is needed — sign-in uses Google Identity Services with server-side token verification.
 
-### 2. KV store
-Vercel dashboard → **Storage → Create Database → KV (Redis)** (free tier). After creation, click **Connect to Project** → `pixelforge`. Vercel injects `KV_REST_API_URL` + `KV_REST_API_TOKEN` automatically (Production + Preview + Development).
+### 2. Neon Postgres store
+Vercel dashboard → **Storage → Create Database → Neon Postgres** (free tier). After creation, click **Connect to Project** → `pixelforge`. Vercel injects `DATABASE_URL` + friends automatically (Production + Preview + Development).
+
+Create the tables (idempotent migration):
+```bash
+npx vercel env pull .env.local --yes --environment=development   # fetch DATABASE_URL locally
+npm run db:init                                                    # creates user_usage + sessions
+```
 
 ### 3. Set the vars & verify
 ```bash
 npx vercel env add GOOGLE_CLIENT_ID production   # paste your client id
-# KV vars are added automatically when you connect the KV store
 ```
 Then push any commit (or `npx vercel --prod`) and test: visit the site, click **Try it live** → Login Required popup → Continue with Google → demo opens with `5 of 5 free demo uses left`. After 5 processed images the **Free Demo Limit Reached** popup shows Mac/Windows download buttons and auto-scrolls to the download section.
 
@@ -106,12 +110,21 @@ npx vercel dev   # serves the static site + api/*.js together on :3000
 ```
 `node server.js` still works for the plain static site, but it does not run the `api/` functions — use `vercel dev` for the full flow.
 
+### Backend self-test (against the real DB)
+```bash
+npx vercel env pull .env.local --yes --environment=development
+node scripts/selftest.js
+# → sequential 1,2,3,4,5,-1 · 10 concurrent → exactly 5 succeed · session round-trip · ALL PASS
+```
+
 ### How the gate works (files)
-- `api/_lib.js` — shared helpers: ID-token verification (`aud` must match `GOOGLE_CLIENT_ID`), KV session storage (30-day httpOnly cookie `pf_session`), atomic usage consume (Lua).
-- `api/session.js` (POST) — exchange Google ID token for a server session + usage record (`usage:<sub>` keyed by Google's stable `sub`).
+- `api/_lib.js` — shared helpers: ID-token verification (`aud` must match `GOOGLE_CLIENT_ID`), Postgres session storage (30-day httpOnly cookie `pf_session`), atomic usage consume (single upsert statement).
+- `api/session.js` (POST) — exchange Google ID token for a server session + usage record (`user_usage.user_id` keyed by Google's stable `sub`).
 - `api/usage.js` (GET) — auth state + remaining uses + public client id.
-- `api/process.js` (POST) — **the authoritative gate**: verifies the session, then atomically consumes one use; returns `AUTH_REQUIRED` / `FREE_LIMIT_REACHED` / `{success, remaining}`.
+- `api/process.js` (POST) — **the authoritative gate**: verifies the session, then atomically consumes one use; returns `AUTH_REQUIRED` / `FREE_LIMIT_REACHED` / `{success, remaining}` (DB errors surface as `SERVER_ERROR`, never as a false limit).
 - `api/logout.js` (POST) — destroys the server session.
+- `scripts/init-db.js` — creates `user_usage` + `sessions` (idempotent; the Neon template's `session` table is untouched).
+- `scripts/selftest.js` — race/atomicity/session tests against the real database.
 - `pixelforge.html` — GIS script, Try It gate, login-required popup, limit popup (reuses the existing glass-modal design), usage pill, and Google-only sign-in enforcement.
 
 ## Custom domain
