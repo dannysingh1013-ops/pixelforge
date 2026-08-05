@@ -1167,14 +1167,14 @@ function handleFile(file) {
 }
 
 // ============ DOWNLOAD CONFIG — EDIT HERE ============
-// Replace the placeholder `url` values with your real CDN links
-// (e.g. GitHub Releases or Cloudflare R2) whenever you publish a build.
+// Live GitHub Release assets — bump `version` and update `url`/`sha256`
+// after uploading a new build to https://github.com/dannysingh1013-ops/pixelforge/releases
 const PF_CONFIG = {
   version: '1.0.0',
   downloads: [
     {
-      id: 'windows', platform: 'Windows', icon: 'win', badge: '.exe', file: 'Pixelforge Setup 1.0.0.exe',
-      url: 'https://github.com/YOUR_USERNAME/pixelforge/releases/download/v1.0.0/Pixelforge-Setup-1.0.0.exe',
+      id: 'windows', platform: 'Windows', icon: 'win', badge: '.exe', file: 'Pixelforge.Setup.1.0.0.exe',
+      url: 'https://github.com/dannysingh1013-ops/pixelforge/releases/download/v1.0.0/Pixelforge.Setup.1.0.0.exe',
       size: '83 MB', sha256: '2293f0fe74d0fda621a39783b7ff7acdb92e3b3124a63d09300f71b82d56703b',
       desc: 'Native Windows installer with the full 3-column studio UI. Runs entirely offline — no account, no cloud, no subscriptions.',
       req: ['Windows 10 or 11 (64-bit)', 'No admin rights required', 'Runs 100% locally'],
@@ -1182,7 +1182,7 @@ const PF_CONFIG = {
     },
     {
       id: 'macos', platform: 'macOS', icon: 'mac', badge: '.dmg', file: 'Pixelforge-1.0.0.dmg',
-      url: 'https://github.com/YOUR_USERNAME/pixelforge/releases/download/v1.0.0/Pixelforge-1.0.0.dmg',
+      url: 'https://github.com/dannysingh1013-ops/pixelforge/releases/download/v1.0.0/Pixelforge-1.0.0.dmg',
       size: '259 MB', sha256: 'ab0ec219c91131f87437ed89f0064875e05066d24590b6c2c3c7652941e4548c',
       desc: 'macOS disk image for Apple Silicon. Drag PixelForge into Applications and launch — free forever.',
       req: ['macOS 12 (Monterey) or newer', 'Apple Silicon (M1/M2/M3/M4)', 'First launch: right-click → Open'],
