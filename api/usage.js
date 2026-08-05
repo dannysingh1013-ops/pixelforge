@@ -28,7 +28,9 @@ module.exports = async function handler(req, res) {
       message: 'Something went wrong on our side. Please try again in a moment.'
     });
   }
-  const googleClientId = process.env.GOOGLE_CLIENT_ID || null;
+  // Trim to match validClientId() in _lib.js — a trailing-space env var must not
+  // arm the gate with a value that fails the aud comparison on every login.
+  const googleClientId = (process.env.GOOGLE_CLIENT_ID || '').trim() || null;
 
   if (!user) {
     return json(res, 200, {
