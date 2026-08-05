@@ -1444,13 +1444,7 @@ if (navAuthEl) {
   });
 }
 
-// auto-open the login after the visitor has viewed the site (once per session, not when logged in)
-if (!pfUser && !sessionStorage.getItem('pf_login_shown')) {
-  setTimeout(() => {
-    sessionStorage.setItem('pf_login_shown', '1');
-    openLogin();
-  }, 3000);
-}
+// The login modal is opened only on explicit user action (nav "Sign in" or "Try it live") — no auto-open on page load.
 
 // ---- modal form logic ----
 // ---- modal form logic ----
