@@ -1,6 +1,9 @@
 # PixelForge — Deployment Guide
 
 > ✅ **Live in production (Vercel):** https://pixelforge-gold.vercel.app  ·  login page: https://pixelforge-gold.vercel.app/login
+> ✅ **Source (GitHub):** https://github.com/dannysingh1013-ops/pixelforge
+>
+> **Auto-deploy is enabled**: every `git push` to `main` triggers a production deploy on Vercel (project `pixelforge`). No manual `vercel deploy` needed for normal changes.
 
 The website is a **static site** (`pixelforge.html` + `login.html`, vanilla HTML/CSS/JS — no build step, no framework). This makes it trivially deployable to any static host with automatic HTTPS.
 
