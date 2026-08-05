@@ -1536,10 +1536,10 @@ function setOverlay(overlay, on) {
 }
 function closeAllOverlays() { setOverlay(gateOverlay, false); setOverlay(limitOverlay, false); closeLogin(); }
 const gateClose = document.getElementById('gate-close');
-if (gateClose) gateClose.addEventListener('click', () => setOverlay(gateOverlay, false));
+if (gateClose) gateClose.addEventListener('click', () => { setOverlay(gateOverlay, false); PF_AUTH.pendingIntent = null; });
 const limitClose = document.getElementById('limit-close');
 if (limitClose) limitClose.addEventListener('click', () => setOverlay(limitOverlay, false));
-[gateOverlay, limitOverlay].forEach(ov => { if (ov) ov.addEventListener('click', e => { if (!e.target.closest('.login-modal')) setOverlay(ov, false); }); });
+[gateOverlay, limitOverlay].forEach(ov => { if (ov) ov.addEventListener('click', e => { if (!e.target.closest('.login-modal')) { setOverlay(ov, false); if (ov === gateOverlay) PF_AUTH.pendingIntent = null; } }); });
 
 function updateUsagePill(data) {
   if (!usagePill) return;
@@ -1558,7 +1558,7 @@ function updateUsagePill(data) {
 
 let gisRetries = 0;
 function initGIS(clientId) {
-  if (!clientId || typeof google === 'undefined' || !google.accounts || !google.accounts.id) return;
+  if (!clientId || PF_AUTH._gisInitialized || typeof google === 'undefined' || !google.accounts || !google.accounts.id) return;
   try {
     google.accounts.id.initialize({
       client_id: clientId,
@@ -1566,6 +1566,7 @@ function initGIS(clientId) {
       auto_select: false,
       cancel_on_tap_outside: true
     });
+    PF_AUTH._gisInitialized = true; // GIS contract: initialize exactly once per page
   } catch (e) { /* retried below */ }
 }
 function renderGoogleButton() {
@@ -1575,7 +1576,7 @@ function renderGoogleButton() {
     if (gisRetries < 10) { gisRetries++; setTimeout(renderGoogleButton, 400); }
     return;
   }
-  if (!PF_AUTH._gisInitialized) { initGIS(PF_AUTH.googleClientId); PF_AUTH._gisInitialized = true; }
+  initGIS(PF_AUTH.googleClientId);
   slot.innerHTML = '';
   google.accounts.id.renderButton(slot, {
     theme: 'outline', size: 'large', shape: 'pill', width: 320, text: 'continue_with', locale: 'en'
