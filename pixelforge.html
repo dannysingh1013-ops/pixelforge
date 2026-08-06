@@ -1259,8 +1259,10 @@ async function handleFile(file) {
 }
 
 // ============ DOWNLOAD CONFIG — EDIT HERE ============
-// Live GitHub Release assets — bump `version` and update `url`/`sha256`
-// after uploading a new build to https://github.com/dannysingh1013-ops/pixelforge/releases
+// Live GitHub Release assets — bump `version` and update `url`/`file` after
+// uploading a new build to https://github.com/dannysingh1013-ops/pixelforge/releases
+// (`size` + `sha256` below are the offline fallback — the site auto-refreshes
+// them from the GitHub Releases API via refreshChecksumsFromGitHub).
 const PF_CONFIG = {
   version: '1.0.0',
   downloads: [
@@ -1354,8 +1356,46 @@ function renderChecksums() {
   `).join('');
 }
 
+// ============ LIVE CHECKSUMS FROM GITHUB RELEASES ============
+// Pulls the current release's asset sizes + SHA-256 digests from the GitHub
+// Releases API so the checksum panel (and download sizes) never go stale.
+// Falls back to the static PF_CONFIG values above if the fetch fails.
+function formatSize(bytes) {
+  if (!bytes) return '';
+  const mb = bytes / (1024 * 1024);
+  return mb >= 100 ? `${Math.round(mb)} MB` : `${mb.toFixed(1)} MB`;
+}
+
+async function refreshChecksumsFromGitHub() {
+  try {
+    const repo = PF_CONFIG.downloads[0].url.split('/releases/')[0].replace('https://github.com/', '');
+    const tag = `v${PF_CONFIG.version}`;
+    const res = await fetch(`https://api.github.com/repos/${repo}/releases/tags/${tag}`, {
+      headers: { 'Accept': 'application/vnd.github+json' },
+      signal: AbortSignal.timeout(8000)
+    });
+    if (!res.ok) return;
+    const rel = await res.json();
+    const assets = new Map((rel.assets || []).map(a => [a.name, a]));
+    let changed = false;
+    for (const d of PF_CONFIG.downloads) {
+      const a = assets.get(d.file);
+      if (!a) continue;
+      const digest = (a.digest || '').replace(/^sha256:/, '');
+      if (digest) { d.sha256 = digest; changed = true; }
+      if (a.size) { d.size = formatSize(a.size); changed = true; }
+    }
+    if (!changed) return;
+    renderChecksums();
+    renderDownloads();
+    const ok = document.querySelector('.sha-head .ok');
+    if (ok) ok.textContent = '✓ live from GitHub';
+  } catch (e) { /* keep static values */ }
+}
+
 renderChecksums();
 renderDownloads();
+refreshChecksumsFromGitHub();
 
 // ============ AUTH STATE + LOGIN MODAL ============
 const toastEl = document.getElementById('toast');
