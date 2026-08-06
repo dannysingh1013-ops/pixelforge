@@ -46,28 +46,42 @@ npx vercel deploy --prod --yes
 - `vercel.json` / `netlify.toml` — host config (root rewrite + security headers).
 - The installers (`Pixelforge Setup 1.0.0.exe`, `Pixelforge-1.0.0.dmg`) are **local only** — see below.
 
-## Updating the download links (important)
+## Updating the download links (automated — recommended)
 Download links are **not hard-coded in HTML**. They live in one easy-to-find config object at the bottom of `pixelforge.html`:
 
 ```js
 const PF_CONFIG = {
   version: '1.0.0',
   downloads: [
-    { id: 'windows', url: 'https://...exe', size: '83 MB', sha256: '...' },
-    { id: 'macos',   url: 'https://...dmg', size: '259 MB', sha256: '...' }
+    { id: 'windows', file: 'Pixelforge.Setup.1.0.0.exe', url: 'https://github.com/<user>/<repo>/releases/download/v1.0.0/...exe' },
+    { id: 'macos',   file: 'Pixelforge-1.0.0.dmg',       url: 'https://github.com/<user>/<repo>/releases/download/v1.0.0/...dmg' }
   ]
 };
 ```
 
-To publish a new version:
-1. Upload the `.exe`/`.dmg` somewhere permanent, e.g.:
-   - **GitHub Releases** (recommended): create a release `v1.0.0` and attach the files → URL is `https://github.com/<user>/<repo>/releases/download/v1.0.0/<file>`.
-   - **Cloudflare R2 / S3**: upload, make the bucket public, get the object URL.
-2. Replace the two `url` values with those links.
-3. Update `version`, `size`, and `sha256` (run `shasum -a 256 <file>` on macOS, or `certutil -hashfile <file> SHA256` on Windows).
-4. Redeploy (push to Git or `vercel --prod`). The cards + checksum panel update automatically.
+**New versions now go through the GitHub Actions release workflow (`.github/workflows/release.yml`).** It creates/updates the GitHub Release and attaches the installers. There are two ways to feed it the binaries:
 
-> Note: the installers are 83 MB and 259 MB — too large to serve reliably from a free static host's origin. Hosting the binaries on GitHub Releases / R2 keeps the site fast and avoids platform limits.
+**Option A — manual run with URLs (recommended, required for the 259 MB .dmg).** GitHub rejects commits with files > 100 MB, so large installers can't live in the repo. Instead:
+1. Upload the freshly built `.exe`/`.dmg` anywhere with a public URL (Cloudflare R2, S3, or a temporary GitHub gist/release).
+2. GitHub → Actions → **Release installers** → **Run workflow** → enter the tag (`v1.0.1`) and both direct URLs.
+3. The workflow downloads them, generates `SHA256SUMS.txt`, creates the release, and attaches everything.
+
+**Option B — committed `dist/` files + tag push (small builds < 100 MB).**
+1. Copy small installers into `dist/` with canonical names (`dist/Pixelforge.Setup.<v>.exe`, `dist/Pixelforge-<v>.dmg`) — `.gitignore` allows them there.
+2. Commit/push, then `git tag v1.0.1 && git push origin v1.0.1`.
+3. The workflow creates the release, attaches the assets + `SHA256SUMS.txt`, and prints the URLs.
+
+Either way, finish with:
+4. Update `version` and the two `url`/`file` values in `PF_CONFIG` (line ~1264). The **`size` and `sha256` fields are now auto-refreshed from the GitHub Releases API** — you no longer edit them manually.
+5. Push the site change — the cards, sizes, and checksum panel all update automatically.
+
+### Manual fallback (no tag / R2 / S3)
+1. Upload the `.exe`/`.dmg` somewhere permanent: **GitHub Releases** (create the release + attach → URL `https://github.com/<user>/<repo>/releases/download/v1.0.0/<file>`) or a **Cloudflare R2 / S3** public bucket.
+2. Replace the two `url` values with those links.
+3. Update `version` and `file` (run `shasum -a 256 <file>` on macOS, or `certutil -hashfile <file> SHA256` on Windows, only if you want a manual `sha256` fallback).
+4. Redeploy (push to Git or `vercel --prod`).
+
+> Note: the installers are 83 MB and 259 MB — too large to serve reliably from a free static host's origin. Hosting the binaries on GitHub Releases keeps the site fast and avoids platform limits. They stay out of the Vercel upload via `.vercelignore`.
 
 ## Google login + free-demo limit (5 images per account)
 

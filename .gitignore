@@ -14,6 +14,12 @@ desktop.db-wal
 # Installers are hosted separately (GitHub Releases / Cloudflare R2) — keep the repo light
 *.exe
 *.dmg
+# …but installers committed under dist/ are intentionally tracked so the
+# GitHub Actions release workflow (.github/workflows/release.yml) can attach
+# them to vX.Y.Z releases.
+!dist/
+!dist/*.exe
+!dist/*.dmg
 
 # Secrets — NEVER commit
 recovery-codes.txt
