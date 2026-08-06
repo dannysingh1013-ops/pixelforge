@@ -1,0 +1,153 @@
+name: Release installers
+
+# Automatically creates (or updates) a GitHub Release whenever you push a
+# version tag, and attaches the desktop installers.
+#
+# Installers come from (in priority order):
+#   1. Manual-run URL inputs  → the workflow downloads the .exe/.dmg from any
+#      public URL (R2/S3/GitHub) — the only way to attach files > 100 MB,
+#      since GitHub rejects commits with large binaries (the .dmg is 259 MB).
+#   2. Committed dist/ files  → small builds (< 100 MB) can live in the repo.
+#
+# Usage (tag push):
+#   1. Build installers. If small enough, commit them as
+#        dist/Pixelforge.Setup.<version>.exe
+#        dist/Pixelforge-<version>.dmg
+#   2. git tag v1.0.1 && git push origin v1.0.1
+#   The workflow creates the release, attaches the assets + SHA256SUMS.txt,
+#   and prints the public download URLs.
+#
+# Usage (manual, for large binaries):
+#   Actions → Release installers → Run workflow → enter the tag and the
+#   direct .exe/.dmg URLs. The workflow downloads them, checksums them, and
+#   attaches them to the release.
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Tag to attach installers to (e.g. v1.0.1). Empty = latest v* tag."
+        required: false
+      windows_url:
+        description: "Direct URL to the .exe (overrides dist/ for Windows)."
+        required: false
+      macos_url:
+        description: "Direct URL to the .dmg (overrides dist/ for macOS)."
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Create release with installers
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve release tag
+        id: tag
+        run: |
+          if [[ "${{ github.event_name }}" == "push" ]]; then
+            TAG="${{ github.ref_name }}"
+          elif [[ -n "${{ inputs.version }}" ]]; then
+            TAG="${{ inputs.version }}"
+          else
+            TAG="$(git tag --list 'v*' --sort=-v:refname | head -n 1)"
+          fi
+          if [[ -z "$TAG" ]]; then
+            echo "::error::Could not resolve a release tag. Push a v* tag or pass one via workflow_dispatch."
+            exit 1
+          fi
+          # Normalize to a v-prefixed tag so URLs match the PF_CONFIG convention
+          [[ "$TAG" != v* ]] && TAG="v$TAG"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "Releasing $TAG"
+
+      - name: Collect installers (dist/ or download URLs)
+        id: collect
+        run: |
+          set -euo pipefail
+          # Shell vars do NOT persist across steps — read the tag from the step output.
+          TAG="${{ steps.tag.outputs.tag }}"
+          mkdir -p assets
+          shopt -s nullglob
+          got=0
+          if [[ -n "${{ inputs.windows_url }}" ]]; then
+            if curl -fL --max-time 1200 "${{ inputs.windows_url }}" -o "assets/Pixelforge.Setup.${TAG#v}.exe"; then
+              got=1
+            else
+              echo "::warning::Windows download failed — skipping Windows asset."
+            fi
+          elif [[ -f "dist/Pixelforge.Setup.${TAG#v}.exe" ]]; then
+            cp "dist/Pixelforge.Setup.${TAG#v}.exe" assets/
+            got=1
+          fi
+          if [[ -n "${{ inputs.macos_url }}" ]]; then
+            if curl -fL --max-time 1200 "${{ inputs.macos_url }}" -o "assets/Pixelforge-${TAG#v}.dmg"; then
+              got=1
+            else
+              echo "::warning::macOS download failed — skipping macOS asset."
+            fi
+          elif [[ -f "dist/Pixelforge-${TAG#v}.dmg" ]]; then
+            cp "dist/Pixelforge-${TAG#v}.dmg" assets/
+            got=1
+          fi
+          if [[ "$got" -eq 0 ]]; then
+            echo "::warning::No installers found. Commit small builds under dist/ or pass windows_url/macos_url on a manual run."
+          else
+            ls -la assets/
+          fi
+
+      - name: Generate SHA-256 checksums
+        run: |
+          cd assets
+          shopt -s nullglob
+          for f in *.exe *.dmg; do
+            [[ -f "$f" ]] && sha256sum "$f" | tee -a SHA256SUMS.txt
+          done
+          if [[ -f SHA256SUMS.txt ]]; then
+            echo "::group::SHA256SUMS.txt"
+            cat SHA256SUMS.txt
+            echo "::endgroup::"
+          fi
+
+      - name: Create or update release with assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="${{ steps.tag.outputs.tag }}"
+          shopt -s nullglob
+
+          # Collect asset paths (absolute so gh works from any cwd)
+          cd assets
+          real_assets=()
+          for a in *.exe *.dmg SHA256SUMS.txt; do
+            [[ -f "$a" ]] && real_assets+=( "$(pwd)/$a" )
+          done
+          cd ..
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "::notice::Release $TAG already exists — uploading (overwriting) assets."
+            for a in "${real_assets[@]}"; do
+              gh release upload "$TAG" "$a" --clobber
+            done
+          else
+            echo "::notice::Creating release $TAG."
+            args=( create "$TAG" --title "PixelForge $TAG" --generate-notes )
+            [[ ${#real_assets[@]} -gt 0 ]] && args+=( "${real_assets[@]}" )
+            gh "${args[@]}"
+          fi
+
+      - name: Report download URLs
+        if: steps.tag.outputs.tag != ''
+        run: |
+          TAG="${{ steps.tag.outputs.tag }}"
+          echo "Release page: https://github.com/${{ github.repository }}/releases/tag/$TAG"
+          echo "Direct download links:"
+          echo "  https://github.com/${{ github.repository }}/releases/download/$TAG/Pixelforge.Setup.${TAG#v}.exe"
+          echo "  https://github.com/${{ github.repository }}/releases/download/$TAG/Pixelforge-${TAG#v}.dmg"
