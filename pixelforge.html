@@ -1300,15 +1300,6 @@ const PF_CONFIG = {
       req: ['macOS 12 (Monterey) or newer', 'Apple Silicon (M1 or newer) — native arm64', 'Unsigned build — see the note below to open it'],
       note: '<strong>⚠️ macOS may block the first launch</strong>If you see <em>"Apple could not verify Pixelforge is free of malware"</em>, that is normal for our unsigned build — it is Gatekeeper, not a virus. To open it:<ol><li>Right-click (or Control-click) <b>Pixelforge.app</b> in Applications → choose <b>Open</b></li><li>Click <b>Open</b> again in the confirmation dialog</li></ol><span class="dl-note-alt">No right-click? Go to <b>System Settings → Privacy &amp; Security</b> and click <b>Open Anyway</b> under Security.</span>',
       cta: 'Download for Apple Silicon'
-    },
-    {
-      id: 'macos', platform: 'macOS · Intel & Universal', icon: 'mac', badge: '.dmg', file: 'Pixelforge-1.0.2.dmg',
-      url: 'https://github.com/dannysingh1013-ops/pixelforge/releases/download/v1.0.2/Pixelforge-1.0.2.dmg',
-      size: '455 MB', sha256: 'f5fb146e1c508b061e74e0ae360ae145561fd70068e0f5351df70c83557fcbc7',
-      desc: 'Universal disk image with both Intel (x64) and Apple Silicon (arm64) slices in one build. Choose this if you are on an Intel Mac, share files across machines, or want a single installer for everyone.',
-      req: ['macOS 12 (Monterey) or newer', 'Intel (x64) or Apple Silicon (arm64) — universal', 'Unsigned build — see the note below to open it'],
-      note: '<strong>⚠️ macOS may block the first launch</strong>If you see <em>"Apple could not verify Pixelforge is free of malware"</em>, that is normal for our unsigned build — it is Gatekeeper, not a virus. To open it:<ol><li>Right-click (or Control-click) <b>Pixelforge.app</b> in Applications → choose <b>Open</b></li><li>Click <b>Open</b> again in the confirmation dialog</li></ol><span class="dl-note-alt">No right-click? Go to <b>System Settings → Privacy &amp; Security</b> and click <b>Open Anyway</b> under Security.</span>',
-      cta: 'Download Universal (Intel + Apple Silicon)'
     }
   ]
 };
@@ -1772,7 +1763,7 @@ function showLimitPopup() {
   const mac = document.getElementById('limit-mac');
   const win = document.getElementById('limit-win');
   const downloads = (typeof PF_CONFIG !== 'undefined' && PF_CONFIG.downloads) ? PF_CONFIG.downloads : [];
-  const macDl = downloads.find(d => d.id === 'macos');
+  const macDl = downloads.find(d => d.id === 'macos-arm64');
   const winDl = downloads.find(d => d.id === 'windows');
   if (mac && macDl && macDl.url) mac.href = macDl.url;
   if (win && winDl && winDl.url) win.href = winDl.url;
