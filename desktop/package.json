@@ -48,7 +48,8 @@
       ],
       "icon": "pixelforge-icon.ico",
       "requestedExecutionLevel": "asInvoker",
-      "signAndEditExecutable": false
+      "signAndEditExecutable": false,
+      "artifactName": "Pixelforge.Setup.${version}.exe"
     },
     "nsis": {
       "oneClick": true,

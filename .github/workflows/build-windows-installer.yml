@@ -67,7 +67,7 @@ jobs:
           VER="${{ steps.ver.outputs.tag }}"
           EXE="desktop/dist/Pixelforge.Setup.${VER#v}.exe"
           ls -la "$EXE"
-          echo "SHA256: $(shasum -a 256 "$EXE" | cut -d' ' -f1)"
+          echo "SHA256: $(sha256sum "$EXE" | cut -d' ' -f1)"
           # Replace any existing asset of the same name, then upload
           ASSET_ID=$(gh api "/repos/${{ github.repository }}/releases/tags/$VER" --jq '.assets[] | select(.name=="Pixelforge.Setup.'"${VER#v}"'.exe") | .id' 2>/dev/null | head -1)
           if [[ -n "$ASSET_ID" ]]; then
