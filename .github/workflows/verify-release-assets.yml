@@ -1,9 +1,15 @@
 name: Verify release assets
 
-# Daily integrity check: compares the sizes + SHA-256 checksums advertised in
-# pixelforge.html (PF_CONFIG) against the real GitHub release assets, and opens
-# a GitHub issue when anything drifts (e.g. an installer was re-uploaded
-# without updating the site, or a release was deleted).
+# Daily integrity + production health check:
+#
+# 1. RELEASE ASSETS — compares the sizes + SHA-256 checksums advertised in
+#    pixelforge.html (PF_CONFIG) against the real GitHub release assets, and
+#    opens a GitHub issue when anything drifts (e.g. an installer was
+#    re-uploaded without updating the site, or a release was deleted).
+# 2. PRODUCTION HEALTH — verifies the live site (pixelforge-gold.vercel.app)
+#    is up and that the Google login + 5-image usage gate respond correctly:
+#    /api/usage armed with a valid Google client id, /api/session rejects bad
+#    tokens, /api/process gate engaged with Postgres reachable, /api/logout OK.
 #
 # Runs:
 #   - every day at 03:00 UTC (schedule)
@@ -11,8 +17,8 @@ name: Verify release assets
 #     happens, e.g. an installer is re-uploaded or a release is edited)
 #   - manually: Actions → Verify release assets → Run workflow
 #
-# On mismatch the run fails (red) AND an issue is opened/updated so the drift
-# is impossible to miss.
+# On any failure the run goes red AND an issue is opened/updated so the
+# problem is impossible to miss.
 
 on:
   schedule:
@@ -27,12 +33,12 @@ permissions:
 
 jobs:
   verify:
-    name: Compare site config with release assets
+    name: Verify release assets & production health
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Run integrity check
+      - name: Run release-asset integrity check
         id: check
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -40,13 +46,21 @@ jobs:
           set -euo pipefail
           python3 scripts/check-release-assets.py --html pixelforge.html --report integrity-report.txt
 
-      - name: Open or update issue on mismatch
-        if: steps.check.outcome == 'failure'
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Run production health check
+        id: health
         run: |
           set -euo pipefail
-          TITLE="⚠️ Release asset integrity check failed"
+          python3 scripts/check-prod-health.py --report health-report.txt
+
+      - name: Open or update issue on failure
+        if: steps.check.outcome == 'failure' || steps.health.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHECK_OUTCOME: ${{ steps.check.outcome }}
+          HEALTH_OUTCOME: ${{ steps.health.outcome }}
+        run: |
+          set -euo pipefail
+          TITLE="⚠️ PixelForge integrity/health check failed"
           # Create the label idempotently — a second run must not error.
           gh label create integrity-check --force 2>/dev/null || true
           # Reuse an existing open issue instead of creating duplicates.
@@ -55,15 +69,31 @@ jobs:
           BODY=$(mktemp)
           {
             echo "## Summary"
-            echo "The daily release-asset integrity check found mismatches between"
-            echo "**pixelforge.html (PF_CONFIG)** and the actual GitHub release assets."
-            echo ""
-            echo '```text'
-            cat integrity-report.txt
-            echo '```'
-            echo ""
-            echo "**Fixes:** re-upload the correct installer to the release, update"
-            echo "PF_CONFIG (version/file/size/sha256) in pixelforge.html, or both."
+            if [[ "$CHECK_OUTCOME" == 'failure' ]]; then
+              echo "The **release-asset integrity check** found mismatches between"
+              echo "**pixelforge.html (PF_CONFIG)** and the actual GitHub release assets."
+              echo ""
+              echo '```text'
+              cat integrity-report.txt
+              echo '```'
+              echo ""
+              echo "**Fixes:** re-upload the correct installer to the release, update"
+              echo "PF_CONFIG (version/file/size/sha256) in pixelforge.html, or both."
+            fi
+            if [[ "$HEALTH_OUTCOME" == 'failure' ]]; then
+              if [[ "$CHECK_OUTCOME" == 'failure' ]]; then
+                echo ""
+                echo "---"
+                echo ""
+              fi
+              echo "The **production health check** found the live site/API responding"
+              echo "incorrectly on pixelforge-gold.vercel.app (site, Google login,"
+              echo "Postgres, or the 5-image usage gate)."
+              echo ""
+              echo '```text'
+              cat health-report.txt
+              echo '```'
+            fi
           } > "$BODY"
           if [[ -n "$EXISTING" ]]; then
             gh issue edit "$EXISTING" --body-file "$BODY"
@@ -73,7 +103,8 @@ jobs:
           fi
 
       - name: Report failure in logs
-        if: steps.check.outcome == 'failure'
+        if: steps.check.outcome == 'failure' || steps.health.outcome == 'failure'
         run: |
-          echo "::error::Release asset integrity check FAILED — see the issue opened for details."
-          cat integrity-report.txt
+          echo "::error::PixelForge integrity/health check FAILED — see the issue opened for details."
+          [[ -f integrity-report.txt ]] && cat integrity-report.txt || true
+          [[ -f health-report.txt ]] && cat health-report.txt || true
