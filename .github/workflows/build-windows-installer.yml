@@ -64,14 +64,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          set -euo pipefail
           VER="${{ steps.ver.outputs.tag }}"
           EXE="desktop/dist/Pixelforge.Setup.${VER#v}.exe"
           ls -la "$EXE"
           echo "SHA256: $(sha256sum "$EXE" | cut -d' ' -f1)"
-          # Replace any existing asset of the same name, then upload
-          ASSET_ID=$(gh api "/repos/${{ github.repository }}/releases/tags/$VER" --jq '.assets[] | select(.name=="Pixelforge.Setup.'"${VER#v}"'.exe") | .id' 2>/dev/null | head -1)
-          if [[ -n "$ASSET_ID" ]]; then
-            gh api -X DELETE "/repos/${{ github.repository }}/releases/assets/$ASSET_ID"
-          fi
-          gh release upload "$VER" "$EXE" --clobber
+          # --clobber replaces an existing asset with the same name, so no
+          # separate delete/lookup is needed (and none can fail silently).
+          gh release upload "$VER" "$EXE" --clobber --repo "${{ github.repository }}"
           echo "Uploaded to $VER"
