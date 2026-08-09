@@ -150,3 +150,47 @@ node scripts/selftest.js
 - **Analytics**: add Plausible/Umami or Vercel Analytics.
 - **SEO**: verify the site in Google Search Console and submit the sitemap.
 - **Edge caching for binaries**: once files are on R2/S3, add a CDN (Cloudflare) in front of them.
+
+## ⚠️ macOS build requirement — sharp native binaries (crash fix)
+
+The macOS app is an **x64 (Intel) build**, but the `v1.0.0` DMG shipped with **only
+arm64** sharp prebuilt binaries inside `app.asar.unpacked/node_modules/@img/`
+(`@img/sharp-darwin-arm64`). On any x64 runtime (Intel Macs, or Apple Silicon via
+Rosetta 2) sharp throws `Could not load the "sharp" module using the darwin-x64
+runtime` and the app crashes at startup.
+
+**Fix applied to `Pixelforge-1.0.0-fixed.dmg`** (in the repo root): the missing
+`@img/sharp-darwin-x64@0.35.3` + `@img/sharp-libvips-darwin-x64@1.3.2` prebuilts
+were injected and `app.asar` was repacked with
+`npx @electron/asar pack ./app app.asar --unpack "**/node_modules/@img/**"`
+(repacking with the unpack glob is REQUIRED — copying into `app.asar.unpacked`
+alone does not work because Electron only redirects asar reads to paths marked
+unpacked in the asar header).
+
+**For every future macOS build, install the x64 sharp prebuilts explicitly** so
+this never regresses:
+
+```bash
+npm install --os=darwin --cpu=x64 sharp
+# or, for a universal/arm64 build instead:
+npm install --os=darwin --cpu=arm64 sharp
+```
+
+Then verify before shipping:
+```bash
+ls node_modules/@img/                 # must include sharp-darwin-x64 (and arm64 if universal)
+file node_modules/@img/sharp-darwin-x64/lib/*.node   # should read Mach-O ... x86_64
+```
+
+**Checksum note:** the fixed DMG has a new size (134,330,358 bytes ≈ 128 MiB, displayed as "128 MB" on the site, vs the old 259 MB) and a new
+SHA-256. When you replace the GitHub release asset, update the `size` / `sha256`
+fields in `PF_CONFIG` in `pixelforge.html` (or let the GitHub-API digest
+auto-refresh) — otherwise the daily `verify-release-assets.yml` integrity check
+will open a failure issue.
+
+**Version naming before you upload:** the repaired artifact is
+`Pixelforge-1.0.0-fixed.dmg`, but the live site and release workflow use canonical
+names (`Pixelforge-<version>.dmg`). Decide which version this fix ships as and
+**rename the file to match** (e.g. `Pixelforge-1.0.1.dmg` if you ship it as
+v1.0.1) before uploading — otherwise the download URLs and the integrity checker
+will fail on filename mismatch, not just size/checksum.

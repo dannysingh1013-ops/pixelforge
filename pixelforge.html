@@ -132,6 +132,8 @@ nav{
 .nav-links a{font-size:.88rem;color:var(--text-dim);transition:color .15s;font-weight:500}
 .nav-links a:hover{color:var(--text)}
 .nav-cta{display:flex;align-items:center;gap:12px}
+#nav-auth{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:180px}
+#sign-out-btn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:150px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 18px;border-radius:9px;
   font-size:.85rem;font-weight:600;cursor:pointer;border:none;transition:all .15s;font-family:var(--sans)}
 .btn-ghost{background:transparent;color:var(--text-dim)}
@@ -337,6 +339,12 @@ footer{border-top:1px solid var(--border);padding:60px 0 30px;margin-top:40px; b
 .dl-req h5{font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-faint);margin-bottom:10px}
 .dl-req li{list-style:none;font-size:.78rem;color:var(--text-dim);padding:4px 0;display:flex;gap:8px;align-items:flex-start;min-width:0;overflow-wrap:break-word;word-break:break-word}
 .dl-req li::before{content:'✓';color:var(--green);font-weight:700;flex-shrink:0}
+.dl-warn{margin:0 0 16px;padding:14px 16px;background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.35);border-radius:10px;font-size:.78rem;color:var(--text-dim);line-height:1.55;min-width:0;text-align:left}
+.dl-warn>strong{display:block;color:#fbbf24;font-size:.72rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;margin-bottom:6px}
+.dl-warn b{color:var(--text)}
+.dl-warn ol{margin:8px 0 0;padding-left:18px}
+.dl-warn li{margin:4px 0;overflow-wrap:break-word;word-break:break-word}
+.dl-warn .dl-note-alt{display:block;margin-top:8px;padding-top:8px;border-top:1px solid rgba(245,158,11,.25)}
 .dl-meta{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:.74rem;color:var(--text-faint);margin-bottom:14px;font-family:var(--mono)}
 .dl-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:15px 20px;border-radius:12px;font-size:.95rem;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent-deep));box-shadow:0 0 24px var(--accent-glow);transition:all .15s;margin-top:auto;border:none;cursor:pointer;font-family:var(--sans)}
 .dl-btn:hover{background:linear-gradient(135deg,var(--accent-bright),var(--accent));transform:translateY(-2px);box-shadow:0 8px 30px var(--accent-glow)}
@@ -467,6 +475,12 @@ footer{border-top:1px solid var(--border);padding:60px 0 30px;margin-top:40px; b
   section{padding:56px 0}
   .hero{padding:56px 0 40px}
   .nav-links{display:none}
+  .nav-inner{flex-wrap:wrap;height:auto;min-height:64px;padding:10px 0;row-gap:8px}
+  .nav-cta{flex-wrap:wrap;gap:8px}
+  body.logged-in .nav-cta{flex:1 1 100%;justify-content:space-between}
+  body.logged-in #nav-auth{max-width:130px;font-size:.82rem;padding:9px 12px}
+  body.logged-in #sign-out-btn{max-width:100px;font-size:.82rem;padding:9px 12px}
+  body.logged-in .nav-cta .btn-primary{white-space:nowrap}
   .nav-cta .btn{padding:9px 14px}
   .sec-sub{margin-bottom:34px}
   .hero-cta .btn{width:100%;min-height:48px;justify-content:center}
@@ -813,6 +827,10 @@ footer{border-top:1px solid var(--border);padding:60px 0 30px;margin-top:40px; b
       <div class="faq-item">
         <div class="faq-q">Can I download multiple files at once? <span class="pm">+</span></div>
         <div class="faq-a">Yes. After optimizing a batch, click "Download All" to automatically package everything into a single ZIP file.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">macOS says "Apple could not verify Pixelforge" — is it safe? <span class="pm">+</span></div>
+        <div class="faq-a">Yes — that warning is just macOS Gatekeeper reacting to our unsigned build; the app runs 100% locally and never phones home. To open it the first time: right-click Pixelforge.app in Applications → choose Open → click Open again. Or go to System Settings → Privacy &amp; Security → under the Security section, click "Open Anyway". You only do this once, and updates open normally after that.</div>
       </div>
     </div>
   </div>
@@ -1277,9 +1295,10 @@ const PF_CONFIG = {
     {
       id: 'macos', platform: 'macOS', icon: 'mac', badge: '.dmg', file: 'Pixelforge-1.0.1.dmg',
       url: 'https://github.com/dannysingh1013-ops/pixelforge/releases/download/v1.0.1/Pixelforge-1.0.1.dmg',
-      size: '259 MB', sha256: 'ab0ec219c91131f87437ed89f0064875e05066d24590b6c2c3c7652941e4548c',
+      size: '128 MB', sha256: '70e5fdbb2861ace6734a2b756077c5e95bbfe45b96a3efa6abba7a372645f4e6',
       desc: 'macOS disk image (Intel build — runs on Apple Silicon via Rosetta 2). Drag PixelForge into Applications and launch — free forever.',
-      req: ['macOS 12 (Monterey) or newer', 'Intel, or Apple Silicon via Rosetta 2', 'Unsigned build — right-click → Open on first launch'],
+      req: ['macOS 12 (Monterey) or newer', 'Intel, or Apple Silicon via Rosetta 2', 'Unsigned build — see the note below to open it'],
+      note: '<strong>⚠️ macOS may block the first launch</strong>If you see <em>"Apple could not verify Pixelforge is free of malware"</em>, that is normal for our unsigned build — it is Gatekeeper, not a virus. To open it:<ol><li>Right-click (or Control-click) <b>Pixelforge.app</b> in Applications → choose <b>Open</b></li><li>Click <b>Open</b> again in the confirmation dialog</li></ol><span class="dl-note-alt">No right-click? Go to <b>System Settings → Privacy &amp; Security</b> and click <b>Open Anyway</b> under Security.</span>',
       cta: 'Download for macOS'
     }
   ]
@@ -1305,6 +1324,7 @@ function renderDownloads() {
         <span class="dl-badge">${d.badge}</span>
       </div>
       <p class="dl-desc">${d.desc}</p>
+      ${d.note ? `<div class="dl-warn">${d.note}</div>` : ''}
       <div class="dl-req">
         <h5>System requirements</h5>
         <ul>${d.req.map(r => `<li>${r}</li>`).join('')}</ul>
@@ -1414,6 +1434,7 @@ try { pfUser = JSON.parse(localStorage.getItem('pf_user') || 'null'); } catch (e
 function applyAuthNav(user) {
   const nav = document.getElementById('nav-auth');
   if (!nav) return;
+  document.body.classList.toggle('logged-in', !!user);
   const oldSignOut = document.getElementById('sign-out-btn');
   if (oldSignOut) oldSignOut.remove();
   if (!user) { nav.textContent = 'Sign in'; nav.href = 'login.html'; return; }
