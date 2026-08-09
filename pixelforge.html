@@ -1293,13 +1293,22 @@ const PF_CONFIG = {
       cta: 'Download for Windows'
     },
     {
-      id: 'macos', platform: 'macOS', icon: 'mac', badge: '.dmg', file: 'Pixelforge-1.0.2.dmg',
+      id: 'macos-arm64', platform: 'macOS · Apple Silicon', icon: 'mac', badge: '.dmg', file: 'Pixelforge-1.0.2-arm64.dmg',
+      url: 'https://github.com/dannysingh1013-ops/pixelforge/releases/download/v1.0.2/Pixelforge-1.0.2-arm64.dmg',
+      size: '273 MB', sha256: '2fc95e3d8157e1fbbe0696eba095535f4a282dc0b879825be2b7a61403ddf9f9',
+      desc: 'Native Apple Silicon (M1/M2/M3/M4) build — the smaller, faster download. Runs natively on Apple Silicon Macs with no Rosetta needed. Drag PixelForge into Applications and launch — free forever.',
+      req: ['macOS 12 (Monterey) or newer', 'Apple Silicon (M1 or newer) — native arm64', 'Unsigned build — see the note below to open it'],
+      note: '<strong>⚠️ macOS may block the first launch</strong>If you see <em>"Apple could not verify Pixelforge is free of malware"</em>, that is normal for our unsigned build — it is Gatekeeper, not a virus. To open it:<ol><li>Right-click (or Control-click) <b>Pixelforge.app</b> in Applications → choose <b>Open</b></li><li>Click <b>Open</b> again in the confirmation dialog</li></ol><span class="dl-note-alt">No right-click? Go to <b>System Settings → Privacy &amp; Security</b> and click <b>Open Anyway</b> under Security.</span>',
+      cta: 'Download for Apple Silicon'
+    },
+    {
+      id: 'macos', platform: 'macOS · Intel & Universal', icon: 'mac', badge: '.dmg', file: 'Pixelforge-1.0.2.dmg',
       url: 'https://github.com/dannysingh1013-ops/pixelforge/releases/download/v1.0.2/Pixelforge-1.0.2.dmg',
       size: '455 MB', sha256: 'f5fb146e1c508b061e74e0ae360ae145561fd70068e0f5351df70c83557fcbc7',
-      desc: 'Universal macOS disk image — one build that runs natively on Intel and Apple Silicon (no Rosetta needed). Drag PixelForge into Applications and launch — free forever.',
+      desc: 'Universal disk image with both Intel (x64) and Apple Silicon (arm64) slices in one build. Choose this if you are on an Intel Mac, share files across machines, or want a single installer for everyone.',
       req: ['macOS 12 (Monterey) or newer', 'Intel (x64) or Apple Silicon (arm64) — universal', 'Unsigned build — see the note below to open it'],
       note: '<strong>⚠️ macOS may block the first launch</strong>If you see <em>"Apple could not verify Pixelforge is free of malware"</em>, that is normal for our unsigned build — it is Gatekeeper, not a virus. To open it:<ol><li>Right-click (or Control-click) <b>Pixelforge.app</b> in Applications → choose <b>Open</b></li><li>Click <b>Open</b> again in the confirmation dialog</li></ol><span class="dl-note-alt">No right-click? Go to <b>System Settings → Privacy &amp; Security</b> and click <b>Open Anyway</b> under Security.</span>',
-      cta: 'Download for macOS'
+      cta: 'Download Universal (Intel + Apple Silicon)'
     }
   ]
 };
