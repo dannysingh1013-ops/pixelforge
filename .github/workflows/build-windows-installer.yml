@@ -69,6 +69,9 @@ jobs:
           EXE="desktop/dist/Pixelforge.Setup.${VER#v}.exe"
           ls -la "$EXE"
           echo "SHA256: $(sha256sum "$EXE" | cut -d' ' -f1)"
+          # Ensure the release exists (a bare tag push may not have created one).
+          gh release view "$VER" --repo "${{ github.repository }}" >/dev/null 2>&1 \
+            || gh release create "$VER" --repo "${{ github.repository }}" --title "$VER" --generate-notes
           # --clobber replaces an existing asset with the same name, so no
           # separate delete/lookup is needed (and none can fail silently).
           gh release upload "$VER" "$EXE" --clobber --repo "${{ github.repository }}"

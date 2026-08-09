@@ -61,7 +61,7 @@ const PF_CONFIG = {
 
 **New versions now go through the GitHub Actions release workflow (`.github/workflows/release.yml`).** It creates/updates the GitHub Release and attaches the installers. There are two ways to feed it the binaries:
 
-**Option A — manual run with URLs (recommended, required for the 259 MB .dmg).** GitHub rejects commits with files > 100 MB, so large installers can't live in the repo. Instead:
+**Option A — manual run with URLs (recommended for large binaries like the 455 MB universal .dmg).** GitHub rejects commits with files > 100 MB, so large installers can't live in the repo. Instead:
 1. Upload the freshly built `.exe`/`.dmg` anywhere with a public URL (Cloudflare R2, S3, or a temporary GitHub gist/release).
 2. GitHub → Actions → **Release installers** → **Run workflow** → enter the tag (`v1.0.1`) and both direct URLs.
 3. The workflow downloads them, generates `SHA256SUMS.txt`, creates the release, and attaches everything.
