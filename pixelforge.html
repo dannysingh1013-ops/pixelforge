@@ -27,7 +27,7 @@
   "name": "PixelForge",
   "applicationCategory": "GraphicsApplication",
   "operatingSystem": "Windows 10/11, macOS 12+",
-  "softwareVersion": "1.0.1",
+  "softwareVersion": "1.0.2",
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
   "description": "Privacy-first image optimization studio that compresses PNG, JPEG, and WebP images locally."
 }
@@ -537,7 +537,7 @@ footer{border-top:1px solid var(--border);padding:60px 0 30px;margin-top:40px; b
 <!-- ============ HERO ============ -->
 <header class="hero" id="top">
   <div class="container">
-    <span class="hero-tag">v1.0.1 · Image Processing Studio · Now Live</span>
+    <span class="hero-tag">v1.0.2 · Image Processing Studio · Now Live</span>
     <h1>Compress. Upscale.<br><em>Perfected.</em></h1>
     <p class="lead">Pixelforge is a privacy-first image optimization studio. Shrink PNG, JPEG, and WebP images by up to 90% using lossy color quantization — directly on your machine. Zero cloud, zero subscriptions.</p>
     <div class="hero-badges">
@@ -550,7 +550,7 @@ footer{border-top:1px solid var(--border);padding:60px 0 30px;margin-top:40px; b
       <a href="#download" class="btn btn-primary btn-lg">↓ Download for Mac & Windows</a>
       <a href="#playground" class="btn btn-ghost btn-lg">Try it live →</a>
     </div>
-    <p class="sub" style="margin-top:16px">Free download · Windows 10/11 & macOS · v1.0.1</p>
+    <p class="sub" style="margin-top:16px">Free download · Windows 10/11 & macOS · v1.0.2</p>
 
     <!-- GHOST PREVIEW: 3-Column macOS UI Mockup -->
     <div class="ghost-preview" id="optimizer">
@@ -1282,20 +1282,20 @@ async function handleFile(file) {
 // (`size` + `sha256` below are the offline fallback — the site auto-refreshes
 // them from the GitHub Releases API via refreshChecksumsFromGitHub).
 const PF_CONFIG = {
-  version: '1.0.1',
+  version: '1.0.2',
   downloads: [
     {
-      id: 'windows', platform: 'Windows', icon: 'win', badge: '.exe', file: 'Pixelforge.Setup.1.0.1.exe',
-      url: 'https://github.com/dannysingh1013-ops/pixelforge/releases/download/v1.0.1/Pixelforge.Setup.1.0.1.exe',
+      id: 'windows', platform: 'Windows', icon: 'win', badge: '.exe', file: 'Pixelforge.Setup.1.0.2.exe',
+      url: 'https://github.com/dannysingh1013-ops/pixelforge/releases/download/v1.0.2/Pixelforge.Setup.1.0.2.exe',
       size: '83 MB', sha256: '2293f0fe74d0fda621a39783b7ff7acdb92e3b3124a63d09300f71b82d56703b',
       desc: 'Native Windows installer with the full 3-column studio UI. Runs entirely offline — no account, no cloud, no subscriptions.',
       req: ['Windows 10 or 11 (64-bit)', 'No admin rights required', 'Runs 100% locally'],
       cta: 'Download for Windows'
     },
     {
-      id: 'macos', platform: 'macOS', icon: 'mac', badge: '.dmg', file: 'Pixelforge-1.0.1.dmg',
-      url: 'https://github.com/dannysingh1013-ops/pixelforge/releases/download/v1.0.1/Pixelforge-1.0.1.dmg',
-      size: '128 MB', sha256: '70e5fdbb2861ace6734a2b756077c5e95bbfe45b96a3efa6abba7a372645f4e6',
+      id: 'macos', platform: 'macOS', icon: 'mac', badge: '.dmg', file: 'Pixelforge-1.0.2.dmg',
+      url: 'https://github.com/dannysingh1013-ops/pixelforge/releases/download/v1.0.2/Pixelforge-1.0.2.dmg',
+      size: '128 MB', sha256: '24b8d4b9cfe46b60e0dca525459fbf943097fd3719054f3b8960b2109ebc744d',
       desc: 'macOS disk image (Intel build — runs on Apple Silicon via Rosetta 2). Drag PixelForge into Applications and launch — free forever.',
       req: ['macOS 12 (Monterey) or newer', 'Intel, or Apple Silicon via Rosetta 2', 'Unsigned build — see the note below to open it'],
       note: '<strong>⚠️ macOS may block the first launch</strong>If you see <em>"Apple could not verify Pixelforge is free of malware"</em>, that is normal for our unsigned build — it is Gatekeeper, not a virus. To open it:<ol><li>Right-click (or Control-click) <b>Pixelforge.app</b> in Applications → choose <b>Open</b></li><li>Click <b>Open</b> again in the confirmation dialog</li></ol><span class="dl-note-alt">No right-click? Go to <b>System Settings → Privacy &amp; Security</b> and click <b>Open Anyway</b> under Security.</span>',
