@@ -7,6 +7,8 @@ name: Verify release assets
 #
 # Runs:
 #   - every day at 03:00 UTC (schedule)
+#   - on every release publish/update (so drift is caught the moment it
+#     happens, e.g. an installer is re-uploaded or a release is edited)
 #   - manually: Actions → Verify release assets → Run workflow
 #
 # On mismatch the run fails (red) AND an issue is opened/updated so the drift
@@ -15,6 +17,8 @@ name: Verify release assets
 on:
   schedule:
     - cron: "0 3 * * *"
+  release:
+    types: [published, edited]
   workflow_dispatch:
 
 permissions:
