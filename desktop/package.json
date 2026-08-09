@@ -1,0 +1,111 @@
+{
+  "name": "pixelforge",
+  "version": "1.0.2",
+  "description": "Pixelforge - A fast, privacy-first asset optimization tool that runs entirely on your device.",
+  "author": "Pixelforge Team",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:mac": "electron-builder --mac --universal",
+    "build:mac:x64": "electron-builder --mac --x64",
+    "build:mac:arm64": "electron-builder --mac --arm64",
+    "build:all": "electron-builder --win --mac"
+  },
+  "dependencies": {
+    "image-q": "^4.0.0",
+    "jsonfile": "^6.2.1",
+    "sharp": "^0.35.3"
+  },
+  "optionalDependencies": {
+    "@img/sharp-darwin-arm64": "^0.35.3",
+    "@img/sharp-darwin-x64": "^0.35.3",
+    "@img/sharp-libvips-darwin-x64": "^1.3.2"
+  },
+  "devDependencies": {
+    "electron": "33.4.11",
+    "electron-builder": "^26.15.3",
+    "electron-packager": "^17.1.2"
+  },
+  "build": {
+    "appId": "com.pixelforge.app",
+    "productName": "Pixelforge",
+    "compression": "store",
+    "asarUnpack": [
+      "**/node_modules/@img/**"
+    ],
+    "npmRebuild": false,
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "pixelforge-icon.ico",
+      "requestedExecutionLevel": "asInvoker",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "allowElevation": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Pixelforge"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "icon": "electron.icns",
+      "category": "public.app-category.graphics-design",
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false,
+      "x64ArchFiles": "**/node_modules/@img/**"
+    },
+    "dmg": {
+      "title": "Pixelforge",
+      "backgroundColor": "#000000",
+      "contents": [
+        {
+          "x": 130,
+          "y": 220
+        },
+        {
+          "x": 410,
+          "y": 220,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ]
+    },
+    "files": [
+      "index.html",
+      "main.js",
+      "preload.js",
+      "png-optimizer.js",
+      "pixelforge-icon.png",
+      "pixelforge-icon.ico",
+      "pixelforge-icon-1024.png",
+      "electron.icns"
+    ]
+  }
+}

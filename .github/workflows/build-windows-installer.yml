@@ -1,0 +1,77 @@
+name: Build Windows installer
+
+# Builds the Windows NSIS installer from the desktop/ source on a native
+# Windows runner (NSIS + rcedit need wine on macOS, so Windows builds happen
+# here) and attaches it to the release for the given tag.
+#
+# Usage (manual):
+#   Actions -> Build Windows installer -> Run workflow -> enter the tag
+#   (e.g. v1.0.2). The workflow builds dist/Pixelforge.Setup.<version>.exe
+#   and uploads it as a release asset (replacing an existing asset of the
+#   same name).
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Tag to attach the installer to (e.g. v1.0.2)"
+        required: true
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-win:
+    name: Build NSIS installer (Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - name: Resolve version
+        id: ver
+        shell: bash
+        run: |
+          if [[ "${{ github.event_name }}" == "push" ]]; then
+            TAG="${{ github.ref_name }}"
+          else
+            TAG="${{ inputs.version }}"
+          fi
+          [[ "$TAG" != v* ]] && TAG="v$TAG"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "Building for $TAG"
+
+      - name: Install deps (with both @img prebuilds declared)
+        working-directory: desktop
+        run: npm ci
+
+      - name: Build NSIS installer
+        working-directory: desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: npx electron-builder --win nsis --x64
+
+      - name: Attach to release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VER="${{ steps.ver.outputs.tag }}"
+          EXE="desktop/dist/Pixelforge.Setup.${VER#v}.exe"
+          ls -la "$EXE"
+          echo "SHA256: $(shasum -a 256 "$EXE" | cut -d' ' -f1)"
+          # Replace any existing asset of the same name, then upload
+          ASSET_ID=$(gh api "/repos/${{ github.repository }}/releases/tags/$VER" --jq '.assets[] | select(.name=="Pixelforge.Setup.'"${VER#v}"'.exe") | .id' 2>/dev/null | head -1)
+          if [[ -n "$ASSET_ID" ]]; then
+            gh api -X DELETE "/repos/${{ github.repository }}/releases/assets/$ASSET_ID"
+          fi
+          gh release upload "$VER" "$EXE" --clobber
+          echo "Uploaded to $VER"

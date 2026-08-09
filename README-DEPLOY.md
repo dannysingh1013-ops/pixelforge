@@ -151,46 +151,71 @@ node scripts/selftest.js
 - **SEO**: verify the site in Google Search Console and submit the sitemap.
 - **Edge caching for binaries**: once files are on R2/S3, add a CDN (Cloudflare) in front of them.
 
-## ⚠️ macOS build requirement — sharp native binaries (crash fix)
+## Building the desktop app from source (the real fix)
 
-The macOS app is an **x64 (Intel) build**, but the `v1.0.0` DMG shipped with **only
-arm64** sharp prebuilt binaries inside `app.asar.unpacked/node_modules/@img/`
-(`@img/sharp-darwin-arm64`). On any x64 runtime (Intel Macs, or Apple Silicon via
-Rosetta 2) sharp throws `Could not load the "sharp" module using the darwin-x64
-runtime` and the app crashes at startup.
+The desktop app source now lives in **`desktop/`** in this repo — an Electron 33
+app (`main.js`, `preload.js`, `png-optimizer.js`, `index.html`) with an
+`electron-builder` config for macOS + Windows. v1.0.2 ships as a **universal
+macOS DMG** (one binary with both `x86_64` and `arm64` slices — no Rosetta
+needed) plus a Windows NSIS installer.
 
-**Fix applied to `Pixelforge-1.0.0-fixed.dmg`** (in the repo root): the missing
-`@img/sharp-darwin-x64@0.35.3` + `@img/sharp-libvips-darwin-x64@1.3.2` prebuilts
-were injected and `app.asar` was repacked with
-`npx @electron/asar pack ./app app.asar --unpack "**/node_modules/@img/**"`
-(repacking with the unpack glob is REQUIRED — copying into `app.asar.unpacked`
-alone does not work because Electron only redirects asar reads to paths marked
-unpacked in the asar header).
+### Why earlier builds crashed
 
-**For every future macOS build, install the x64 sharp prebuilts explicitly** so
-this never regresses:
+The `v1.0.0`/`v1.0.1` DMGs shipped an x64-only app whose `node_modules` only
+contained the **arm64** sharp prebuilds. On any x64 runtime sharp throws
+`Could not load the "sharp" module using the darwin-x64 runtime` and the app
+dies at startup. Building from source with **both** `@img` prebuilds installed
+fixes it permanently.
+
+### Build the macOS universal DMG (on a Mac)
 
 ```bash
-npm install --os=darwin --cpu=x64 sharp
-# or, for a universal/arm64 build instead:
-npm install --os=darwin --cpu=arm64 sharp
+cd desktop
+npm install
+# IMPORTANT: install BOTH arch prebuilts so the universal build has them:
+npm install --os=darwin --cpu=arm64 @img/sharp-darwin-arm64@0.35.3 @img/sharp-libvips-darwin-arm64@1.3.2 --save-optional
+npm install --os=darwin --cpu=x64    @img/sharp-darwin-x64@0.35.3    @img/sharp-libvips-darwin-x64@1.3.2    --save-optional
+ls node_modules/@img/   # must list sharp-darwin-arm64 AND sharp-darwin-x64 (+libvips pairs)
+
+export CSC_IDENTITY_AUTO_DISCOVERY=false   # unsigned build
+npx electron-builder --mac --universal      # → dist/Pixelforge-<v>-universal.dmg
 ```
 
-Then verify before shipping:
+Two build-config settings in `desktop/package.json` are load-bearing:
+- `build.asarUnpack: ["**/node_modules/@img/**"]` — sharp's `.node` binaries
+  must live outside the asar (Electron only redirects reads to paths marked
+  unpacked in the asar header).
+- `build.mac.x64ArchFiles: "**/node_modules/@img/**"` — `@electron/universal`
+  refuses to merge files that are byte-identical in both arch trees unless they
+  match this glob; without it the universal merge fails.
+
+### Build the Windows installer (needs a Windows machine or CI)
+
+NSIS + `rcedit` need wine on macOS, so Windows builds run on a native Windows
+runner. The workflow `.github/workflows/build-windows-installer.yml` does it
+from the `desktop/` source:
+
 ```bash
-ls node_modules/@img/                 # must include sharp-darwin-x64 (and arm64 if universal)
-file node_modules/@img/sharp-darwin-x64/lib/*.node   # should read Mach-O ... x86_64
+# GitHub → Actions → Build Windows installer → Run workflow → tag (e.g. v1.0.2)
+# → builds desktop/dist/Pixelforge.Setup.<v>.exe and attaches it to the release
 ```
 
-**Checksum note:** the fixed DMG has a new size (134,330,358 bytes ≈ 128 MiB, displayed as "128 MB" on the site, vs the old 259 MB) and a new
-SHA-256. When you replace the GitHub release asset, update the `size` / `sha256`
-fields in `PF_CONFIG` in `pixelforge.html` (or let the GitHub-API digest
-auto-refresh) — otherwise the daily `verify-release-assets.yml` integrity check
-will open a failure issue.
+### Verify before shipping (both arches must pass)
 
-**Version naming before you upload:** the repaired artifact is
-`Pixelforge-1.0.0-fixed.dmg`, but the live site and release workflow use canonical
-names (`Pixelforge-<version>.dmg`). Decide which version this fix ships as and
-**rename the file to match** (e.g. `Pixelforge-1.0.1.dmg` if you ship it as
-v1.0.1) before uploading — otherwise the download URLs and the integrity checker
-will fail on filename mismatch, not just size/checksum.
+```bash
+hdiutil attach dist/Pixelforge-<v>-universal.dmg
+file "/Volumes/Pixelforge/Pixelforge.app/Contents/MacOS/Pixelforge"
+# → "Mach-O universal binary with 2 architectures: [x86_64] [arm64]"
+npx @electron/asar extract "…/Pixelforge.app/Contents/Resources/app.asar" /tmp/app
+cp -R "…/app.asar.unpacked"/* /tmp/app/
+arch -x86_64 node -e "require('/tmp/app/node_modules/sharp')…"   # must resize OK
+node -e "require('/tmp/app/node_modules/sharp')…"                # arm64 must also resize OK
+```
+
+### Checksum note
+
+Every rebuilt installer has a new size and SHA-256. After attaching assets to
+the GitHub release, update `size` / `sha256` in `PF_CONFIG` in `pixelforge.html`
+(or let the GitHub-API digest auto-refresh) — otherwise the daily
+`verify-release-assets.yml` integrity check will open a failure issue. Filenames
+must match the canonical `<product>-<version>.<ext>` convention.
