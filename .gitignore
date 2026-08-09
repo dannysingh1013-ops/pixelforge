@@ -21,6 +21,10 @@ desktop.db-wal
 !dist/*.exe
 !dist/*.dmg
 
+# Generated check reports (recreated by scripts/check-*.py in CI)
+integrity-report.txt
+health-report.txt
+
 # Secrets — NEVER commit
 recovery-codes.txt
 *.key
