@@ -3,6 +3,13 @@
 // Serves the whole project folder so pixelforge.html AND login.html work
 // together — after logging in on /login.html the site redirects to
 // pixelforge.html and it actually loads (no more "Not found").
+//
+// LOCAL DEMO GATE: this server also serves a lightweight in-memory copy of
+// the Vercel Functions in api/ (/api/usage, /api/session, /api/process,
+// /api/logout) so the Google-login gate + 5-image free limit behave in the
+// local preview exactly like production. It accepts ANY credential string
+// (development convenience — no real Google verification) and resets the
+// demo account's usage count on restart.
 
 const http = require('http');
 const fs = require('fs');
@@ -33,12 +40,117 @@ const MIME = {
   '.wasm': 'application/wasm',
 };
 
+// ============ LOCAL DEMO AUTH + USAGE GATE ============
+// Mirrors api/_lib.js semantics with in-memory state (no Postgres, no Google).
+const FREE_LIMIT = 5;
+const SESSION_COOKIE = 'pf_session';
+const DEMO_USER = { sub: 'demo-local-user', email: 'demo@localhost', name: 'Demo User', picture: '' };
+const demoUsage = new Map(); // sub -> usage_count
+
+function parseCookies(req) {
+  const out = {};
+  const header = req.headers.cookie;
+  if (!header) return out;
+  for (const part of header.split(';')) {
+    const i = part.indexOf('=');
+    if (i < 0) continue;
+    const k = part.slice(0, i).trim();
+    if (!k) continue;
+    const v = part.slice(i + 1).trim();
+    try { out[k] = decodeURIComponent(v); } catch (e) { out[k] = v; }
+  }
+  return out;
+}
+
+function json(res, status, payload) {
+  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+  res.end(JSON.stringify(payload));
+}
+
+function demoUserFor(req) {
+  const sid = parseCookies(req)[SESSION_COOKIE];
+  return sid && sid.startsWith('demo_') ? DEMO_USER : null;
+}
+
+function usageFor(sub) {
+  const count = demoUsage.get(sub) || 0;
+  return { count, remaining: Math.max(0, FREE_LIMIT - count), limit: FREE_LIMIT };
+}
+
+function readBody(req) {
+  return new Promise((resolve) => {
+    let data = '';
+    req.on('data', (c) => { data += c; });
+    req.on('end', () => resolve(data));
+    req.on('error', () => resolve(''));
+  });
+}
+
+async function handleApi(req, res, urlPath) {
+  // GET /api/usage — auth state + remaining uses (+ googleClientId for the
+  // real gate; null here → the frontend shows the demo sign-in button).
+  if (urlPath === '/api/usage' && req.method === 'GET') {
+    const user = demoUserFor(req);
+    if (!user) return json(res, 200, { success: true, configured: true, authenticated: false, limit: FREE_LIMIT, googleClientId: null });
+    const usage = usageFor(user.sub);
+    return json(res, 200, {
+      success: true, configured: true, authenticated: true,
+      user: { name: user.name, email: user.email, picture: user.picture },
+      count: usage.count, remaining: usage.remaining, limit: usage.limit, googleClientId: null
+    });
+  }
+
+  // POST /api/session — exchange a credential for a session cookie.
+  // Demo mode: any non-empty credential signs in the demo user.
+  if (urlPath === '/api/session' && req.method === 'POST') {
+    const body = await readBody(req);
+    let credential = '';
+    try { credential = (JSON.parse(body || '{}').credential || '').toString(); } catch (e) { /* noop */ }
+    if (!credential) {
+      return json(res, 401, { success: false, code: 'AUTH_REQUIRED', message: 'We could not verify your sign-in. Please try again.' });
+    }
+    const usage = usageFor(DEMO_USER.sub);
+    res.setHeader('Set-Cookie', SESSION_COOKIE + '=demo_' + DEMO_USER.sub + '; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000');
+    return json(res, 200, {
+      success: true,
+      user: { name: DEMO_USER.name, email: DEMO_USER.email, picture: DEMO_USER.picture },
+      count: usage.count, remaining: usage.remaining, limit: usage.limit
+    });
+  }
+
+  // POST /api/process — atomic consume of one free use (in-memory: single
+  // thread means the read-then-write below cannot interleave).
+  if (urlPath === '/api/process' && req.method === 'POST') {
+    const user = demoUserFor(req);
+    if (!user) return json(res, 401, { success: false, code: 'AUTH_REQUIRED', message: 'Please log in to use the live demo.' });
+    const count = demoUsage.get(user.sub) || 0;
+    if (count >= FREE_LIMIT) {
+      return json(res, 429, { success: false, code: 'FREE_LIMIT_REACHED', message: 'You have reached your free PixelForge demo limit.' });
+    }
+    const next = count + 1;
+    demoUsage.set(user.sub, next);
+    return json(res, 200, { success: true, count: next, remaining: Math.max(0, FREE_LIMIT - next), limit: FREE_LIMIT });
+  }
+
+  // POST /api/logout — destroy the demo session.
+  if (urlPath === '/api/logout' && req.method === 'POST') {
+    res.setHeader('Set-Cookie', SESSION_COOKIE + '=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0');
+    return json(res, 200, { success: true });
+  }
+
+  json(res, 404, { success: false, code: 'NOT_FOUND' });
+}
+
 const server = http.createServer((req, res) => {
   let urlPath;
   try {
     urlPath = decodeURIComponent(new URL(req.url, `http://${req.headers.host || HOST}`).pathname);
   } catch {
     res.writeHead(400); return res.end('Bad request');
+  }
+
+  if (urlPath.startsWith('/api/')) {
+    return handleApi(req, res, urlPath).catch(() => json(res, 500, { success: false, code: 'SERVER_ERROR' }));
   }
 
   if (urlPath === '/' || urlPath === '') urlPath = '/pixelforge.html';
@@ -65,4 +177,5 @@ server.listen(PORT, HOST, () => {
   console.log(`✅ PixelForge dev server running:`);
   console.log(`   Main site:  http://${HOST}:${PORT}/`);
   console.log(`   Login page: http://${HOST}:${PORT}/login.html`);
+  console.log(`   Demo gate:  /api/usage · /api/session · /api/process · /api/logout (in-memory, 5 uses)`);
 });

@@ -254,6 +254,29 @@ document.getElementById('switch-to-signup').addEventListener('click', e => { e.p
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 function markInvalid(input, bad) { input.classList.toggle('invalid', bad); return bad; }
 
+// Best-effort: exchange the local sign-in for a real server session so the
+// visitor lands on pixelforge.html already authenticated (the gate reads the
+// pf_session cookie, NOT localStorage). On the local demo server any
+// credential creates the demo session; on production a non-Google credential
+// is rejected (no cookie) and the gate's real Google sign-in takes over. Never
+// blocks the redirect — failure falls back to the previous localStorage flow.
+async function createServerSession(credential) {
+  try {
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), 2500);
+    const r = await fetch('/api/session', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ credential }),
+      signal: ctl.signal
+    });
+    clearTimeout(t);
+    return r.ok;
+  } catch (e) {
+    return false; // no /api route (static host) or network error → localStorage flow only
+  }
+}
+
 form.addEventListener('submit', e => {
   e.preventDefault();
   const email = emailEl.value.trim();
@@ -270,7 +293,11 @@ form.addEventListener('submit', e => {
   submitBtn.textContent = '✓';
   setTimeout(() => {
     const name = mode === 'signup' ? (fname || email.split('@')[0]) : email.split('@')[0];
-    localStorage.setItem('pf_user', JSON.stringify({ name, email }));
+    const user = { name, email };
+    localStorage.setItem('pf_user', JSON.stringify(user));
+    // Fire-and-forget: create the server session before the redirect so
+    // pixelforge.html sees the pf_session cookie and skips the login gate.
+    createServerSession('demo:' + email);
     showToast(mode === 'signup' ? `Welcome to PixelForge, ${name}! 🎉` : `Welcome back, ${name} 👋`);
     if (continueRow) continueRow.hidden = false;
     setTimeout(() => { location.href = 'pixelforge.html?logged_in=1'; }, 1400);
@@ -284,6 +311,9 @@ document.querySelectorAll('.social').forEach(btn => {
     setTimeout(() => {
       const name = provider === 'google' ? 'Google User' : 'X User';
       localStorage.setItem('pf_user', JSON.stringify({ name, email: 'guest@' + provider + '.com' }));
+      // Best-effort server session (see createServerSession) — same as the
+      // email flow, so the social sign-in also lands pre-authenticated.
+      createServerSession('demo:' + provider);
       if (continueRow) continueRow.hidden = false;
       showToast(`Signed in with ${provider === 'google' ? 'Google' : 'X'} ✓`);
       setTimeout(() => { location.href = 'pixelforge.html?logged_in=1'; }, 1400);
