@@ -88,119 +88,7 @@ img{max-width:100%;display:block}
 /* Anchor targets must never hide under the sticky nav */
 section[id]{scroll-margin-top:80px}
 
-/* ============ CUSTOM CURSOR ============ */
-.crosshair {
-    position: fixed; top: 0; left: 0; width: 30px; height: 30px;
-    pointer-events: none; z-index: 9998;
-    will-change: transform; transition: opacity .25s ease;
-}
-/* Fine violet crosshair: full cross + tip ticks + center dot */
-.crosshair-art {
-    position: absolute; inset: 0;
-    transition: transform .18s ease;
-}
-.crosshair-art::before,
-.crosshair-art::after {
-    content: ''; position: absolute;
-    background: var(--accent-bright);
-    box-shadow: 0 0 6px var(--accent-glow);
-}
-.crosshair-art::before { top: 0; left: 50%; transform: translateX(-50%); width: 2px; height: 100%; }
-.crosshair-art::after  { top: 50%; left: 0; transform: translateY(-50%); width: 100%; height: 2px; }
-.crosshair-dot {
-    position: absolute; top: 50%; left: 50%;
-    width: 5px; height: 5px; transform: translate(-50%, -50%);
-    border-radius: 50%; background: var(--accent-bright);
-    box-shadow: 0 0 8px var(--accent);
-}
-.ch-tick {
-    position: absolute; background: var(--accent-bright);
-    box-shadow: 0 0 5px var(--accent-glow);
-}
-.ch-tick[data-side="t"] { top: 0; left: 50%; transform: translateX(-50%); width: 7px; height: 2px; }
-.ch-tick[data-side="b"] { bottom: 0; left: 50%; transform: translateX(-50%); width: 7px; height: 2px; }
-.ch-tick[data-side="l"] { top: 50%; left: 0; transform: translateY(-50%); width: 2px; height: 7px; }
-.ch-tick[data-side="r"] { top: 50%; right: 0; transform: translateY(-50%); width: 2px; height: 7px; }
-/* Hover: crosshair grows like it is acquiring a target */
-.crosshair.is-hover .crosshair-art { transform: scale(1.35); }
-/* Click: shutter-pulse feedback */
-.crosshair.is-swing .crosshair-art { animation: crosshairPulse .3s ease-out; }
-@keyframes crosshairPulse {
-    0%   { transform: scale(.72); opacity: .8; }
-    60%  { transform: scale(1.12); }
-    100% { transform: scale(1); opacity: 1; }
-}
-/* Dropzone: morphs into a selection marquee with corner handles */
-.crosshair.is-drop .crosshair-art {
-    inset: -3px -9px;
-    border: 1.5px dashed var(--accent-bright);
-    border-radius: 6px;
-    background: rgba(139,92,246,0.10);
-    transform: none;
-}
-.crosshair.is-drop .crosshair-art::before,
-.crosshair.is-drop .crosshair-art::after,
-.crosshair.is-drop .crosshair-dot { display: none; }
-.crosshair.is-drop .ch-tick {
-    width: 7px; height: 7px;
-    background: var(--accent-bright);
-    border: 1px solid rgba(255,255,255,.4);
-    box-shadow: none;
-}
-/* -5px offsets compensate for the 1.5px border: the ticks' containing block is
-   the art's padding box, so this centers each handle exactly on a marquee corner */
-.crosshair.is-drop .ch-tick[data-side="t"] { top: -5px; left: -5px; transform: translate(-50%, -50%); }
-.crosshair.is-drop .ch-tick[data-side="r"] { top: -5px; right: -5px; transform: translate(50%, -50%); }
-.crosshair.is-drop .ch-tick[data-side="b"] { bottom: -5px; right: -5px; transform: translate(50%, 50%); }
-.crosshair.is-drop .ch-tick[data-side="l"] { bottom: -5px; left: -5px; transform: translate(-50%, 50%); }
-/* Pixel-dust burst canvas: violet pixels spray from each click */
-.pf-dust {
-    position: fixed; inset: 0; width: 100%; height: 100%;
-    pointer-events: none; z-index: 9997;
-}
-.cursor-trail {
-    position: fixed; top: 0; left: 0; width: 38px; height: 38px;
-    border: 1.5px solid rgba(167,139,250,0.45); border-radius: 50%;
-    pointer-events: none; z-index: 9999; mix-blend-mode: screen;
-    will-change: transform;
-    transition: width .25s ease, height .25s ease, border-color .25s ease,
-                background .25s ease, opacity .25s ease;
-}
-.cursor-trail::before {
-    content: ''; position: absolute; inset: 6px; border-radius: 50%;
-    background: radial-gradient(circle, rgba(139,92,246,0.22), transparent 70%);
-    opacity: 0; transition: opacity .25s ease;
-}
-/* Hover over interactive elements: ring expands + fills */
-.cursor-trail.is-hover {
-    width: 58px; height: 58px; border-color: var(--accent-bright);
-    background: rgba(139,92,246,0.14);
-}
-.cursor-trail.is-hover::before { opacity: 1; }
-/* Mouse pressed: ring contracts */
-.cursor-trail.is-down { width: 28px; height: 28px; border-color: var(--accent-bright); }
-/* Dropzone special mode: dashed ring + DROP label */
-.cursor-trail.is-drop {
-    width: 74px; height: 74px; border: 2px dashed var(--accent-bright);
-    background: rgba(139,92,246,0.16); mix-blend-mode: normal;
-}
-.cursor-trail.is-drop::after {
-    content: 'DROP'; position: absolute; top: 50%; left: 50%;
-    transform: translate(-50%, -50%);
-    font: 800 9px/1 var(--sans); letter-spacing: .16em; color: var(--accent-bright);
-}
-/* Mouse leaves the window */
-.cursor-trail.is-hidden, .crosshair.is-hidden { opacity: 0; }
-@media (hover: hover) {
-    body, a, button, .faq-q, .nav-cta, .btn, .pg-btn, .pg-preset-btn, .pg-dropzone, .faq-q .pm,
-    .sha-copy, .social, .go-btn, input, textarea, select, label { cursor: none; }
-}
-/* Accessibility: users who prefer reduced motion get the native cursor back */
-@media (prefers-reduced-motion: reduce) {
-    .cursor-trail, .crosshair { display: none; }
-    body, a, button, .faq-q, .nav-cta, .btn, .pg-btn, .pg-preset-btn, .pg-dropzone, .faq-q .pm,
-    .sha-copy, .social, .go-btn, input, textarea, select, label { cursor: auto; }
-}
+
 
 /* ============ NAV ============ */
 nav{
@@ -584,17 +472,13 @@ footer{border-top:1px solid var(--border);padding:60px 0 30px;margin-top:40px; b
   .sha-file{white-space:normal;word-break:break-word}
   .gp-file-row{flex-wrap:wrap}
   .btn,.dl-btn,.pg-preset-btn,.sha-copy{min-height:44px}
-  .cursor-trail,.crosshair{display:none}
   body{cursor:auto}
 }
 </style>
 </head>
 <body>
 
-<!-- Custom Cursor Elements -->
-<div class="cursor-trail"></div>
-<div class="crosshair"><div class="crosshair-art"><i class="ch-tick" data-side="t"></i><i class="ch-tick" data-side="r"></i><i class="ch-tick" data-side="b"></i><i class="ch-tick" data-side="l"></i><span class="crosshair-dot"></span></div></div>
-<canvas id="pf-dust" class="pf-dust" aria-hidden="true"></canvas>
+
 <div class="toast" id="toast"></div>
 
 <!-- ============ NAV ============ -->
@@ -1078,132 +962,9 @@ footer{border-top:1px solid var(--border);padding:60px 0 30px;margin-top:40px; b
 </div>
 
 <script>
-// ============ CUSTOM CURSOR LOGIC (Crosshair Tool) ============
-const crosshair = document.querySelector('.crosshair');
-const cursorTrail = document.querySelector('.cursor-trail');
-let mouseX = 0, mouseY = 0, trailX = 0, trailY = 0;
 
-if (crosshair && cursorTrail && document.getElementById('pf-dust') && window.matchMedia("(hover: hover)").matches && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-  const INTERACTIVE = 'a, button, .faq-q, .nav-cta, .btn, .pg-btn, .pg-preset-btn, .pg-dropzone, .sha-copy, .social, .go-btn, input, textarea, select, label, [role="button"]';
-  document.addEventListener('mousemove', (e) => {
-    mouseX = e.clientX; mouseY = e.clientY;
-    crosshair.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0) translate(-15px, -15px)`;
-  });
-  document.addEventListener('mouseover', (e) => {
-    const target = e.target.closest ? e.target.closest(INTERACTIVE) : null;
-    cursorTrail.classList.toggle('is-hover', !!target);
-    cursorTrail.classList.toggle('is-drop', !!(target && target.classList.contains('pg-dropzone')));
-    crosshair.classList.toggle('is-hover', !!target);
-    crosshair.classList.toggle('is-drop', !!(target && target.classList.contains('pg-dropzone')));
-  });
-  document.addEventListener('mousedown', (e) => {
-    if (e.button !== 0) return; /* primary click only */
-    cursorTrail.classList.add('is-down');
-    crosshair.classList.remove('is-swing');
-    void crosshair.offsetWidth; /* restart the animation on rapid clicks */
-    crosshair.classList.add('is-swing');
-    spawnDust(mouseX, mouseY);
-  });
-  document.addEventListener('mouseup', () => {
-    cursorTrail.classList.remove('is-down');
-    crosshair.classList.remove('is-swing');
-  });
-  crosshair.addEventListener('animationend', () => crosshair.classList.remove('is-swing'));
-  document.addEventListener('mouseleave', () => {
-    cursorTrail.classList.add('is-hidden');
-    cursorTrail.classList.remove('is-down');
-    crosshair.classList.add('is-hidden');
-  });
-  window.addEventListener('blur', () => {
-    cursorTrail.classList.remove('is-down');
-    crosshair.classList.remove('is-swing');
-  });
-  document.addEventListener('mouseenter', () => {
-    cursorTrail.classList.remove('is-hidden');
-    crosshair.classList.remove('is-hidden');
-  });
-  function animateTrail() {
-    trailX += (mouseX - trailX) * 0.16; trailY += (mouseY - trailY) * 0.16;
-    cursorTrail.style.transform = `translate3d(${trailX}px, ${trailY}px, 0) translate(-50%, -50%)`;
-    requestAnimationFrame(animateTrail);
-  }
-  animateTrail();
 
-}
 
-// ============ PIXEL-DUST ENGINE (click burst + playground celebration) ============
-const dustCanvas = document.getElementById('pf-dust');
-const DUST_COLORS = ['#c4b5fd', '#a78bfa', '#8b5cf6', '#7c3aed'];
-let dustCtx = null;
-let dustDPR = 1;
-let dustParticles = [];
-let dustRaf = null;
-let lastDustTime = 0;
-
-function resizeDust() {
-  if (!dustCanvas) return;
-  dustDPR = Math.min(window.devicePixelRatio || 1, 2);
-  dustCanvas.width = Math.floor(innerWidth * dustDPR);
-  dustCanvas.height = Math.floor(innerHeight * dustDPR);
-}
-if (dustCanvas) {
-  dustCtx = dustCanvas.getContext('2d');
-  resizeDust();
-  window.addEventListener('resize', resizeDust);
-}
-
-function spawnDust(x, y, count, intensity) {
-  if (!dustCtx || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const n = count || (12 + Math.floor(Math.random() * 4));
-  const boost = intensity || 1;
-  for (let i = 0; i < n; i++) {
-    const angle = Math.random() * Math.PI * 2;
-    const speed = (60 + Math.random() * 160) * boost;
-    dustParticles.push({
-      x, y,
-      vx: Math.cos(angle) * speed,
-      vy: Math.sin(angle) * speed - 40 * boost, /* slight upward bias */
-      size: (2 + Math.random() * 2.5) * (boost > 1 ? 1.2 : 1),
-      color: DUST_COLORS[Math.floor(Math.random() * DUST_COLORS.length)],
-      life: 1,
-      decay: 1 / (0.45 + Math.random() * 0.25) /* ~450-700ms fade-out */
-    });
-  }
-  if (!dustRaf) {
-    lastDustTime = performance.now();
-    dustRaf = requestAnimationFrame(tickDust);
-  }
-}
-
-/* Big celebratory burst from a point — fired when an image finishes optimizing */
-function celebrateFrom(x, y) {
-  spawnDust(x, y, 45, 1.5);
-}
-
-function tickDust(now) {
-  const dt = Math.min((now - lastDustTime) / 1000, 0.05);
-  lastDustTime = now;
-  dustCtx.setTransform(dustDPR, 0, 0, dustDPR, 0, 0);
-  dustCtx.clearRect(0, 0, innerWidth, innerHeight);
-  dustParticles = dustParticles.filter(p => p.life > 0);
-  for (const p of dustParticles) {
-    p.vy += 220 * dt;          /* gentle gravity */
-    p.x += p.vx * dt;
-    p.y += p.vy * dt;
-    p.vx *= 0.96;              /* air drag */
-    p.life -= p.decay * dt;
-    dustCtx.globalAlpha = Math.max(0, p.life);
-    dustCtx.fillStyle = p.color;
-    dustCtx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
-  }
-  dustCtx.globalAlpha = 1;
-  if (dustParticles.length) {
-    dustRaf = requestAnimationFrame(tickDust);
-  } else {
-    dustRaf = null;
-    dustCtx.clearRect(0, 0, innerWidth, innerHeight);
-  }
-}
 
 // ============ FAQ ACCORDION ============
 document.querySelectorAll('.faq-item').forEach(item=>{
@@ -1480,31 +1241,7 @@ async function handleFile(file) {
           downloadBtn.removeAttribute('disabled');
           downloadBtn.classList.remove('disabled');
 
-          // Celebratory pixel-dust burst from the optimized result preview.
-          // If the result rendered below the fold, scroll it into view first so
-          // the burst is actually visible, then celebrate once the scroll settles.
-          const pr = optPrevEl.getBoundingClientRect();
-          const burstX = pr.left + pr.width / 2;
-          const burstY = pr.top + pr.height / 2;
-          if (burstY < 120 || burstY > innerHeight - 120) {
-            optPrevEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            let fired = false;
-            let settleT = null;
-            const finish = () => {
-              if (fired) return;
-              fired = true;
-              window.removeEventListener('scroll', onSettle);
-              clearTimeout(settleT);
-              clearTimeout(fallback);
-              const r2 = optPrevEl.getBoundingClientRect();
-              celebrateFrom(r2.left + r2.width / 2, r2.top + r2.height / 2);
-            };
-            const onSettle = () => { clearTimeout(settleT); settleT = setTimeout(finish, 150); };
-            const fallback = setTimeout(finish, 1200); /* insurance if no scroll events fire */
-            window.addEventListener('scroll', onSettle, { passive: true });
-          } else {
-            celebrateFrom(burstX, burstY);
-          }
+
         }, exportType, 0.85);
       }, 600);
     };
