@@ -1,0 +1,58 @@
+.pf-gallery{width:min(94%,1440px);margin:auto;padding:64px 0 32px;text-align:center;color:white;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.pf-gallery :is(h1,h2){font-size:clamp(32px,4.3vw,74px);line-height:1.06;letter-spacing:-.045em;font-weight:600;margin:10px 0 26px}
+.pf-gallery small{font-size:14px;color:#a8abc1}
+.pf-gallery a{color:#66b4ff}
+.pf-frame{--split:50%;position:relative;overflow:hidden;border-radius:22px;background:#15151c;aspect-ratio:2.3}
+.pf-frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pf-frame img:nth-child(2){clip-path:inset(0 0 0 var(--split))}
+.pf-frame input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y;appearance:none}
+.pf-frame input::-webkit-slider-thumb{appearance:none;width:1px;height:100%}
+.pf-frame:focus-within{outline:3px solid #47a2ff}
+.pf-split{position:absolute;inset:0 auto 0 var(--split);width:2px;background:white;box-shadow:0 0 6px #0006}
+.pf-split:before{content:"‹ ›";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#05051088;border:2px solid white;width:46px;border-radius:100%;font:25px/46px system-ui;backdrop-filter:blur(10px)}
+.pf-label{position:absolute;bottom:16px;left:16px;background:#08080ab0;color:white;border-radius:24px;padding:5px 16px;pointer-events:none;font-size:14px}
+.pf-label:last-child{left:auto;right:16px}
+.pf-controls,.pf-tray{display:flex;align-items:center;gap:10px}
+.pf-controls{justify-content:center;margin:20px auto}
+.pf-tray{position:relative;overflow:auto;scrollbar-width:none}
+.pf-controls button{background:#19191d;color:white;font:27px/40px system-ui;border:none;border-radius:50%;cursor:pointer;flex:0 0 42px;padding:0}
+.pf-tray button{border-radius:14px;overflow:hidden;border:2px solid transparent;flex-basis:clamp(64px,8vw,110px)}
+.pf-tray button[aria-pressed=true],.pf-tray button:hover{border-color:#39a6ff}
+.pf-tray img{width:100%;aspect-ratio:1.4;object-fit:cover;display:block}
+.pf-reels,.pf-help{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.pf-reels video,.pf-reels img,.pf-help img{display:block;width:100%;height:auto;border-radius:18px;background:#101014}
+[data-gallery=portraits] .pf-reels{grid-template-columns:repeat(5,1fr)}
+[data-gallery=matte] .pf-frame,[data-gallery=cutouts] .pf-frame,[data-gallery=store] .pf-frame{aspect-ratio:1.9}
+[data-gallery=downloads] .pf-frame,[data-gallery=effect] .pf-frame,[data-gallery=color] .pf-frame,[data-gallery=remove] .pf-frame{aspect-ratio:1.5;max-width:920px;margin:auto}
+.pf-help a{background:#16161b;border-radius:18px;padding-bottom:20px}
+.pf-help img{margin-bottom:16px}
+
+@media(max-width:780px){
+.pf-gallery{padding-top:40px}
+.pf-gallery .pf-frame{aspect-ratio:1.2}
+.pf-gallery .pf-reels,.pf-help{grid-template-columns:1fr}
+[data-gallery=portraits] .pf-reels{grid-template-columns:repeat(2,1fr)}
+.pf-controls{gap:5px}.pf-controls>button{flex-basis:32px;line-height:32px}
+}
+.pf-choices{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 auto 22px}
+.pf-choices button{font:500 15px/1.3 system-ui;padding:10px 18px;min-height:44px;border-radius:32px;border:1px solid #343743;background:#14151a;color:#d1d4de;cursor:pointer}
+.pf-choices button:hover{border-color:#77afff}
+.pf-choices [aria-pressed=true]{background:#fff;color:#121317}
+.pf-stage:empty:before{display:block;content:"";aspect-ratio:2.3;background:#121319;border-radius:22px}
+.pf-stage:empty:after{content:"";display:block;height:clamp(84px,6vw + 40px,120px)}
+#matting .pf-stage:empty:before{aspect-ratio:1.9}
+#videos video{display:block;width:100%;max-width:1120px;aspect-ratio:16/9;background:#111217;border-radius:20px;margin:auto;object-fit:contain}
+#videos .pf-controls{gap:22px;font-variant-numeric:tabular-nums;min-height:44px}
+#videos .pf-controls[hidden]{visibility:hidden}
+.pf-controls>button{flex-basis:44px;line-height:44px}
+#pricing{padding:0}
+#pricing .pf-gallery{padding-bottom:8px}
+#support img{aspect-ratio:1.9;object-fit:cover}
+@media(max-width:780px){
+  .pf-gallery .pf-stage .pf-frame,.pf-stage:empty:before,#matting .pf-stage:empty:before{aspect-ratio:1.2}
+  .pf-choices{gap:6px;margin-bottom:14px}
+  .pf-choices button{font-size:13px;padding:8px 12px}
+  .pf-gallery :is(h1,h2){margin-bottom:20px}
+  .pf-gallery small{text-wrap:balance;display:block;font-size:13px}
+  .pf-frame,#videos video{border-radius:14px}
+}

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1440 720" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="spectrum">
+      <stop stop-color="#965aff"/>
+      <stop offset=".24" stop-color="#614af5"/>
+      <stop offset=".5" stop-color="#247aff"/>
+      <stop offset=".73" stop-color="#75dcff"/>
+      <stop offset="1" stop-color="#4140fb"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#085eff" stop-opacity=".65"/>
+      <stop offset="1" stop-color="#1827db" stop-opacity="0"/>
+    </radialGradient>
+    <path id="thread" d="M-220 570 C180 505 285 4 720 180 S1230 100 1700 -36" fill="none" stroke="url(#spectrum)" stroke-width=".95"/>
+    <g id="strand">
+      <use xlink:href="#thread"/>
+      <use xlink:href="#thread" transform="rotate(.45 910 350)"/>
+      <use xlink:href="#thread" transform="rotate(.9 910 350)"/>
+      <use xlink:href="#thread" transform="rotate(1.35 910 350)"/>
+    </g>
+    <g id="wave">
+      <use xlink:href="#strand" transform="rotate(-9 910 350)" opacity=".12"/>
+      <use xlink:href="#strand" transform="rotate(-7.2 910 350)" opacity=".2"/>
+      <use xlink:href="#strand" transform="rotate(-5.4 910 350)" opacity=".35"/>
+      <use xlink:href="#strand" transform="rotate(-3.6 910 350)" opacity=".5"/>
+      <use xlink:href="#strand" transform="rotate(-1.8 910 350)" opacity=".75"/>
+      <use xlink:href="#strand"/>
+      <use xlink:href="#strand" transform="rotate(1.8 910 350)" opacity=".55"/>
+      <use xlink:href="#strand" transform="rotate(3.6 910 350)" opacity=".3"/>
+      <use xlink:href="#strand" transform="rotate(5.4 910 350)" opacity=".15"/>
+    </g>
+    <pattern id="dust" width="303" height="183" patternUnits="userSpaceOnUse" fill="#a8cbff">
+      <circle cx="24" cy="113" r=".9"/><circle cx="162" cy="94" r="1.1"/>
+      <circle cx="213" cy="158" r=".65"/><circle cx="267" cy="22" r=".7"/>
+      <path d="M70 35h2v2h-2zM124 167h1v1h-1z"/>
+    </pattern>
+  </defs>
+  <ellipse cx="910" cy="235" rx="830" ry="290" fill="url(#glow)"/>
+  <ellipse cx="1250" cy="145" rx="550" ry="115" transform="rotate(-18 1250 145)" fill="url(#glow)"/>
+  <use xlink:href="#wave"/>
+  <use xlink:href="#wave" transform="translate(1500 -45) scale(-1 1.42)" opacity=".58"/>
+  <rect width="100%" height="100%" fill="url(#dust)" opacity=".54"/>
+</svg>

@@ -1,0 +1,17 @@
+/* The gap between the icon and lettering sits at 27% of the lockup. */
+.pf-lockup {
+  display: inline-flex;
+  position: relative;
+  flex: none;
+}
+.pf-lockup img {
+  clip-path: inset(0 73% 0 0);
+}
+.pf-lockup::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("/media/brand/pf-logo.png") center / 100% 100% no-repeat;
+  clip-path: inset(0 0 0 27%);
+  filter: brightness(0) invert(1);
+}

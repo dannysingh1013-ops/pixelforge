@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>PixelForge pricing · Pricing preview</title>
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/media/brand/pf-icon.png" />
+    <link rel="stylesheet" href="/pricing.css" />
+    <script type="module" src="/pricing.js"></script>
+  <link rel="stylesheet" href="/navigation.css">
+<script defer src="/navigation.js"></script>
+<link rel="stylesheet" href="/brand.css">
+</head>
+  <body>
+    <nav class="pf-nav" aria-label="Main">
+  <div class="pf-bar">
+    <a class="pf-brand" href="/" aria-label="PixelForge home"><span class="pf-lockup"><img src="/media/brand/pf-logo.png" width="111" height="37" alt=""></span></a>
+    <div class="pf-pages" id="navigation">
+      <a href="/image-optimizer/">Image Optimizer</a>
+      <a href="/ai-image-enhancer/">AI Image Enhancer</a>
+      <a href="/studio/">PixelForge Studio</a>
+      <a href="/artshrink/">ArtShrink</a>
+      <a href="/ai-video-enhancer/">AI Video Enhancer</a>
+      <a href="/ai-image-matting/">AI Image Matting</a>
+      <a href="/support/">Support</a>
+      <a href="/download.htm">Download</a>
+      <div class="pf-mobile"></div>
+    </div>
+    <div class="pf-offer">
+      <a href="/pricing">Pricing</a>
+      <div class="pf-more">
+        <a class="pf-mobile-price" href="/pricing">Pricing</a>
+        <a href="/store.htm">Store</a>
+        <a href="/#playground">Live demo</a>
+        <a id="account" href="/login.html?from=pricing">Sign in</a>
+      </div>
+    </div>
+    <button type="button" class="pf-toggle" aria-label="Navigation" aria-controls="navigation" aria-expanded="false">☰</button>
+  </div>
+</nav>
+    <main class="wrap">
+      <div class="row tools">
+        <div class="switch row" role="group" aria-label="Billing period">
+          <button data-period="monthly">Monthly <small>25% off</small></button>
+          <button data-period="yearly">Yearly <small>70% off</small></button>
+        </div>
+        <a href="#finder" id="help">Need help choosing a plan?</a>
+        <a href="#teams">Team licensing</a
+        ><a href="#packs">Looking for top-ups?</a>
+      </div>
+      <h1>For Individual Creators</h1>
+      <section id="cards" aria-label="Individual plans"></section>
+      <div class="center">
+        <a href="#compare">Compare features ↓</a>
+        <p>
+          Sample plans in USD. AI models, discounts and usage estimates are
+          illustrative. No charges or changes to your account.
+        </p>
+      </div>
+      <aside class="row">
+        <div>
+          <h2 id="free">Free web demo</h2>
+          <p id="usage"></p>
+        </div>
+        <a class="btn" href="/#playground">Try the demo ↗</a
+        ><a href="/download.htm">Get the free desktop app ↗</a>
+      </aside>
+      <section id="teams">
+        <h2>For Teams and Enterprises</h2>
+        <div class="pair">
+          <div>
+            <div class="panel">
+              <h3>Business <small id="bizdeal"></small></h3>
+              <p id="shared"></p>
+              <p>Shared workspace · 10 seats</p>
+              <label for="business">Monthly capacity</label
+              ><input id="business" type="range" min="0" max="9" value="2" />
+              <div class="ends"><span>20k</span><span>1.5M</span></div>
+              <div class="price" id="bizprice"></div>
+            </div>
+            <button id="trybiz" class="btn">Try Business →</button>
+            <ul>
+              <li>One bill for the whole workspace</li>
+              <li>Shared processing allowance</li>
+              <li>Adjustable monthly capacity</li>
+            </ul>
+          </div>
+          <div>
+            <div class="panel">
+              <h3>Enterprise</h3>
+              <p>For custom deployments and larger teams.</p>
+              <div class="price"><strong>Custom</strong></div>
+            </div>
+            <a href="/support/#contact" class="btn">Contact sales →</a>
+            <ul>
+              <li>Discuss your seat count</li>
+              <li>Plan processing volume</li>
+              <li>Review deployment requirements</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+      <section id="finder" aria-labelledby="findTitle">
+        <h2 id="findTitle">Find the best plan for you</h2>
+        <p>Estimate a month of web processing. Count repeat runs separately.</p>
+        <div class="pair">
+          <div>
+            <label for="work">What are you making?</label
+            ><select id="work">
+              <option value="1">Optimized images</option>
+              <option value="24.89">Nano Banana 2.1 images</option>
+              <option value="305">Seedance 2.5 videos</option></select
+            ><label for="volume">Outputs per month</label
+            ><input
+              id="volume"
+              type="number"
+              min="0"
+              step="1"
+              inputmode="numeric"
+              value="5000"
+            />
+          </div>
+          <div>
+            <div id="result" aria-live="polite"></div>
+            <button class="btn primary" id="pick"></button>
+          </div>
+        </div>
+      </section>
+
+      <section id="packs">
+        <h2>Compute top-ups</h2>
+        <p>Preview a one-time pack separately from your subscription.</p>
+        <div class="pair">
+          <div>
+            <label for="pack">Compute units</label>
+            <h3 id="packsize"></h3>
+            <input id="pack" type="range" min="1" max="250" value="5" />
+            <div class="ends">
+              <span>2K</span><span>50K</span><span>200K</span><span>350K</span
+              ><span>500K</span>
+            </div>
+          </div>
+          <div>
+            <p>One-time price · 90-day preview validity</p>
+            <h3 id="packprice"></h3>
+            <button class="btn" id="buypack">Preview pack →</button>
+          </div>
+        </div>
+      </section>
+      <section id="compare">
+        <h2>Compare plans in detail</h2>
+        <div class="row filters">
+          <div
+            id="options"
+            class="row"
+            role="group"
+            aria-label="Compare up to three plans"
+          ></div>
+          <label
+            ><input id="diff" type="checkbox" role="switch" />Show differences
+            only</label
+          >
+        </div>
+        <p id="notice" role="status"></p>
+        <div
+          class="scroll"
+          tabindex="0"
+          role="region"
+          aria-label="Plan comparison"
+        >
+          <table aria-label="Plan features"></table>
+        </div>
+      </section>
+      <section id="faq">
+        <h2>Frequently asked questions</h2>
+        <details>
+          <summary>What counts as a use?</summary>
+          <p>
+            The web demo counts one use each time the server accepts an image
+            for processing. The preview counts one unit per optimized image. AI
+            estimates use separate sample rates.
+          </p>
+        </details>
+        <details>
+          <summary>When does my allowance reset?</summary>
+          <p>
+            The free demo has a single account limit with no monthly reset. The
+            sample plans model a monthly allowance even when you pay yearly.
+          </p>
+        </details>
+        <details>
+          <summary>What happens when I reach the limit?</summary>
+          <p>
+            The web demo stops accepting images.
+            <a href="/download.htm">Download PixelForge for desktop</a> to continue
+            offline without the web limit. Preview orders do not add uses.
+          </p>
+        </details>
+        <details>
+          <summary>How do the preview discounts work?</summary>
+          <p>
+            Badges show sample promotions against list prices. Savings compare
+            twelve monthly payments with one yearly bill. Open a plan to see its
+            full total.
+          </p>
+        </details>
+        <details>
+          <summary>Can I use a top-up with the free demo?</summary>
+          <p>
+            Top-ups are illustrative only. They cannot extend the free web demo.
+          </p>
+        </details>
+        <details>
+          <summary>Can I change or cancel a plan?</summary>
+          <p>
+            No subscription starts here. Change your selection or close the
+            summary at any time. There is nothing to cancel.
+          </p>
+        </details>
+        <p>
+          Planning a team rollout? <a href="/support/#contact">Contact PixelForge ↗</a>
+        </p>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap row">
+        <a class="logo" href="/">PIXELFORGE</a
+        ><a href="/#playground">Live Demo</a><a href="/#features">Presets</a
+        ><a href="/#formats">Formats</a><a href="/download.htm">Download</a
+        ><a href="/support/#faq">FAQ</a><a href="/support/#contact">Contact</a
+        ><span>© 2026 Pixelforge</span>
+      </div>
+    </footer>
+    <dialog id="order" aria-labelledby="orderTitle">
+      <button class="close" aria-label="Close summary">×</button>
+      <div class="eyebrow">Pricing preview</div>
+      <h2 id="orderTitle">Order summary</h2>
+      <div id="summary"></div>
+      <details>
+        <summary>Try a demo offer code</summary>
+        <form>
+          <label for="code"
+            >PREVIEW10 · 10% off the first yearly Pro bill</label
+          >
+          <div class="row">
+            <input id="code" autocomplete="off" /><button class="btn">
+              Apply</button
+            ><button type="button" id="remove" hidden>Remove</button>
+          </div>
+        </form>
+        <div id="message" role="status"></div>
+      </details>
+      <p>
+        This is a preview. No payment will be taken and your access stays the
+        same.
+      </p>
+      <a class="btn primary" id="signin" href="/login.html?from=pricing"
+        >Sign in and return to preview</a
+      >
+      <button class="btn close">Back to plans</button>
+    </dialog>
+  </body>
+</html>

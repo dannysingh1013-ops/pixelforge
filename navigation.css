@@ -1,0 +1,33 @@
+nav.pf-nav{position:sticky;top:0;z-index:120;height:auto;background:#050505;border:0;backdrop-filter:none;font-family:"Helvetica Neue",Arial,sans-serif;color:#999}
+.pf-bar{margin-left:max(12px,env(safe-area-inset-left));margin-right:max(12px,env(safe-area-inset-right));display:flex;align-items:center;height:51px}
+.pf-nav a{display:flex;align-items:center;min-height:44px;font-size:17px;font-weight:500;letter-spacing:-.27px;text-decoration:none;white-space:nowrap;color:#999;transition:color .15s}
+.pf-nav a:hover,.pf-nav a:focus-visible,.pf-nav a[aria-current]{color:#fff}
+.pf-nav .pf-brand{margin-right:auto;flex:none;gap:7px;color:#fff;font-size:17px;letter-spacing:-.55px;font-weight:600}
+.pf-nav .pf-brand img{display:block;width:111px;height:37px}
+.pf-nav .pf-pages{display:flex;align-items:center;gap:clamp(20px,3.62vw,60px);margin-left:0}
+.pf-offer{position:relative;margin-left:clamp(20px,3.3vw,54px)}
+.pf-offer .pf-more{position:absolute;right:0;top:100%;background:#101010;min-width:175px;padding:8px 18px;border:1px solid #292929;border-radius:12px;display:none}
+.pf-offer:hover .pf-more,.pf-offer:focus-within .pf-more{display:block}
+.pf-nav .pf-more a{font-size:15px}
+.pf-nav .pf-toggle,.pf-nav .pf-mobile,.pf-offer .pf-mobile-price{display:none}
+@media(max-width:1250px){
+ .pf-nav .pf-pages{gap:2.25vw}
+ .pf-nav .pf-pages a{font-size:15px;letter-spacing:-.45px}
+ .pf-offer{margin-left:2.25vw}
+}
+@media(max-width:1180px){
+ .pf-bar{height:56px;margin-left:max(8px,env(safe-area-inset-left));margin-right:max(8px,env(safe-area-inset-right))}
+ .pf-nav .pf-toggle{display:grid;place-items:center;width:44px;height:44px;background:none;color:white;border:0;padding:0;font:22px Arial;cursor:pointer}
+ .pf-nav .pf-pages{display:none;position:absolute;inset:100% 0 auto;background:#090909;padding:8px 5% 18px;max-height:calc(100dvh - 56px);overflow:auto;overscroll-behavior:contain;border-bottom:1px solid #222}
+ .pf-nav .pf-pages.visible{display:block}
+ .pf-nav .pf-mobile{display:block}
+ .pf-offer{display:none}
+ .pf-nav .pf-brand img{width:102px;height:34px}
+ .pf-offer .pf-more{display:none!important}
+ .pf-nav .pf-brand{font-size:16px;gap:6px}
+}
+@media(min-width:1181px){
+ .pf-nav .pf-pages{gap:min(1.65vw,28px)}
+ .pf-nav .pf-pages a,.pf-offer>a{font-size:clamp(14px,1.05vw,17px)}
+ .pf-offer{margin-left:min(1.65vw,28px)}
+}

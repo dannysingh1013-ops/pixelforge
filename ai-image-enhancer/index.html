@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Image Enhancer | PixelForge</title>
+<link rel="icon" href="/media/brand/pf-icon.png">
+<link rel="stylesheet" href="/base.css">
+<link rel="stylesheet" href="/home.css">
+<script defer src="/home.js"></script>
+<link rel="stylesheet" href="/showcase.css">
+<script type="module" src="/showcase.js"></script>
+<link rel="stylesheet" href="/navigation.css">
+<script defer src="/navigation.js"></script>
+<link rel="stylesheet" href="/feature.css">
+<script defer src="/feature.js"></script>
+<link rel="stylesheet" href="/brand.css">
+</head>
+<body>
+
+
+<div class="toast" id="toast"></div>
+
+<!-- ============ NAV ============ -->
+<nav class="pf-nav" aria-label="Main">
+  <div class="pf-bar">
+    <a class="pf-brand" href="/" aria-label="PixelForge home"><span class="pf-lockup"><img src="/media/brand/pf-logo.png" width="111" height="37" alt=""></span></a>
+    <div class="pf-pages" id="navigation">
+      <a href="/image-optimizer/">Image Optimizer</a>
+      <a href="/ai-image-enhancer/">AI Image Enhancer</a>
+      <a href="/studio/">PixelForge Studio</a>
+      <a href="/artshrink/">ArtShrink</a>
+      <a href="/ai-video-enhancer/">AI Video Enhancer</a>
+      <a href="/ai-image-matting/">AI Image Matting</a>
+      <a href="/support/">Support</a>
+      <a href="/download.htm">Download</a>
+      <div class="pf-mobile"></div>
+    </div>
+    <div class="pf-offer">
+      <a href="/pricing">Pricing</a>
+      <div class="pf-more">
+        <a class="pf-mobile-price" href="/pricing">Pricing</a>
+        <a href="/store.htm">Store</a>
+        <a href="/#playground">Live demo</a>
+        <a id="nav-auth" href="/login">Sign in</a>
+      </div>
+    </div>
+    <button type="button" class="pf-toggle" aria-label="Navigation" aria-controls="navigation" aria-expanded="false">☰</button>
+  </div>
+</nav>
+
+<main class="feature ai-image-enhancer">
+<header class="feature-hero">
+<div class="pitch"><span>PixelForge Desktop · Real-ESRGAN</span><h1>AI Image Enhancer</h1><h2>Look closer at the fine detail.</h2><p>Compare the original 288-pixel-wide photo with real 2× and 4× results from PixelForge. Move the slider across the fur to see what changes.</p>
+<div class="actions"><a class="plan-link" href="/download.htm">Get PixelForge</a><a href="/pricing">Pricing →</a></div></div>
+<figure class="sample"><div class="compare">
+<img src="/media/features/source.png" alt="Original fox photo">
+<img class="result" src="/media/features/up4.png" alt="PixelForge output">
+<span>Original · 288 px</span><span>4× · 1152 px</span><i aria-hidden="true">↔</i>
+<input type="range" aria-label="Reveal original image" value="50" min="0" max="100"></div>
+<figcaption><div class="scales"><button data-scale="2" aria-pressed="false">2×</button><button data-scale="4" aria-pressed="true">4×</button></div><a download href="/media/features/up4.png">Download sample ↓</a></figcaption></figure></header>
+<section id="enhance">
+  <div class="container">
+    <span class="sec-eyebrow">AI Image Enhancer</span>
+    <h2 class="sec-title">How large can your image go?</h2>
+    <p class="sec-sub">Choose 2× or 4× in Real-ESRGAN for photos, or use the dedicated 4× model for anime. For noisy photos, try SwinIR before exporting.</p>
+    <label for="resolution">Example image width in pixels</label><br>
+    <input id="resolution" type="range" min="320" max="3840" step="80" value="1280">
+    <output for="resolution" id="dimensions"></output>
+    <a class="plan-link" href="/download.htm">Get PixelForge 3.1.0</a>
+  </div>
+</section>
+
+<section class="pf-gallery" id="images">
+  <small>Aiarty media preview</small><h2>Image enhancement</h2>
+  <div class="pf-choices" role="group" aria-label="Image examples"></div>
+  <div class="pf-stage"></div>
+</section>
+
+</main>
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="container">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a href="/" class="logo">
+          <span class="pf-lockup"><img src="/media/brand/pf-logo.png" alt="PixelForge" class="logo-img" width="132" height="44"></span>
+        </a>
+        <p>Image Processing Studio. Built for designers, developers and anyone who ships a lot of pixels. Free, offline, and private by design.</p>
+      </div>
+      <div class="foot-col">
+        <h5>Product</h5>
+        <a href="/#playground">Live Demo</a>
+        <a href="/#features">Presets</a>
+        <a href="/#formats">Formats</a>
+        <a href="/download.htm">Download</a>
+        <a href="/pricing">Pricing</a>
+      </div>
+      <div class="foot-col">
+        <h5>Resources</h5>
+        <a href="/support/">Support</a>
+        <a href="/ai-video-enhancer/">Video gallery</a>
+        <a href="/store.htm">Store</a>
+        <a href="/support/#faq">FAQ</a>
+      </div>
+      <div class="foot-col">
+        <h5>Legal</h5>
+        <a href="#">Terms</a>
+        <a href="#">Privacy</a>
+        <a href="/support/#contact">Contact</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Pixelforge. The Image Optimization Studio.</span>
+      <span>Built with care · Windows & macOS</span>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

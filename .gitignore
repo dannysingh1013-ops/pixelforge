@@ -34,6 +34,8 @@ recovery-codes.txt
 
 # Reference videos & mockups (not part of the site)
 *.mp4
+!media/forge-loop.mp4
+!media/preview/ai-video.mp4
 login-ref-glass.png
 pixelforge-optimized.webp
 .vercel

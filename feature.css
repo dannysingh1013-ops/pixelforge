@@ -1,0 +1,54 @@
+.feature{--tint:#78baff;--halo:#123977}
+.studio-page{--tint:#ffc67d;--halo:#693911}
+.artshrink{--tint:#68e8be;--halo:#075949}
+.ai-image-enhancer{--tint:#c1a4ff;--halo:#502998}
+.feature-hero{display:grid;grid-template-columns:40fr 60fr;gap:5%;align-items:center;padding:clamp(60px,7vw,126px) max(5%,(100% - 1460px)/2);background:radial-gradient(ellipse at 78% 48%,var(--halo),transparent 55%),linear-gradient(#070708,#101013 75%,#050506)}
+.pitch>span{color:var(--tint);font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:13px}
+.pitch h1{font-size:clamp(44px,5.3vw,90px);letter-spacing:-.055em;line-height:1.02;margin:18px 0 26px;text-wrap:balance}
+.pitch h2,.toolbox h3{font-size:clamp(22px,1.85vw,32px);letter-spacing:-.03em;line-height:1.18}
+.feature p{color:#babac2;font-size:clamp(16px,1.22vw,21px);line-height:1.55;margin:14px 0 26px}
+.actions,.sample figcaption,.scales{display:flex;align-items:center;flex-wrap:wrap;gap:20px}
+.feature .plan-link{font-size:18px;padding:14px 25px}
+.actions a+a,.sample a{color:#e6e6eb}
+.actions a+a:hover,.sample a:hover{color:var(--tint)}
+.hero-screen,.screen,.compare{display:block;position:relative;overflow:hidden;border-radius:20px;border:1px solid #ffffff38;box-shadow:0 24px 64px #0008}
+.hero-screen img,.screen img{width:100%;height:auto;display:block}
+.hero-screen{transform:perspective(1500px) rotateY(-7deg);transition:transform .5s}
+.hero-screen:hover{transform:none}
+.compare{--split:50%;aspect-ratio:16/9;background:#101018}
+
+.image-optimizer .compare{background:radial-gradient(#274879,#060e21)}
+.compare img,.compare input{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.compare input{opacity:0;cursor:ew-resize}
+.compare:focus-within{outline:2px solid var(--tint)}
+.compare .result{clip-path:inset(0 0 0 var(--split))}
+.compare span,.screen span{position:absolute;background:#000b;padding:5px 12px;font-size:clamp(11px,1vw,15px);border-radius:22px;left:3%;top:5%}
+.compare span+span,.screen span{left:auto;right:3%}
+.compare i{position:absolute;left:var(--split);top:50%;transform:translate(-50%,-50%);border-radius:50%;background:white;color:#111;font:22px/38px Arial;width:38px;text-align:center}
+.compare i:before{content:"";position:absolute;left:calc(50% - 1px);width:2px;height:1800px;top:-900px;background:white;z-index:-1}
+.sample figcaption{margin-top:18px;justify-content:space-between;position:relative;gap:10px;font-size:15px}
+.scales{gap:3px;border-radius:30px;background:#17171d;padding:4px}
+.feature button{cursor:pointer;border:0;color:#ccc;background:transparent;font:inherit;padding:9px 18px;border-radius:30px}
+.feature button:hover{color:#fff;background:#ffffff12}
+.feature button[aria-pressed=true]{background:white;color:#101014}
+.toolbox{width:min(90%,1360px);margin:auto;text-align:center}
+.toolbox h2{font-size:clamp(34px,3.6vw,60px);line-height:1.12;letter-spacing:-.045em}
+.toolbox>p{max-width:680px;margin:20px auto}
+.tool-layout,.levels{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:16px;margin:42px 0;text-align:left}
+.levels div{padding:30px 8%;border-radius:24px;background:linear-gradient(145deg,#162443,#101014);color:var(--tint)}
+.levels strong{display:block;font-size:clamp(22px,2vw,32px);color:white;margin:12px 0}
+.tool-layout{grid-template-columns:240px minmax(0,1fr);gap:4vw}
+.tool-list{display:flex;flex-direction:column;gap:7px}
+.tool-list button{text-align:left;padding:12px 18px}
+.screen span{background:#313135}
+.tool-layout figcaption{position:relative;margin-top:28px}
+@media(max-width:950px){
+ .feature-hero{grid-template-columns:100%;gap:40px;text-align:center;background:radial-gradient(ellipse at 50% 75%,var(--halo),transparent 55%)}
+ .pitch{max-width:620px;margin:auto}.actions{justify-content:center}.hero-screen{transform:none}
+ .levels{grid-template-columns:1fr 1fr}
+ .tool-layout{grid-template-columns:100%;gap:25px}.tool-list{flex-direction:row;flex-wrap:wrap;justify-content:center}
+ .tool-list button{font-size:14px;padding:9px 11px;background:#151519}
+}
+@media(max-width:500px){.levels{grid-template-columns:1fr}.feature .plan-link{font-size:16px;padding:12px 16px}.compare span{padding:4px 7px}.pitch h1{font-size:39px}.sample figcaption{font-size:13px}.scales button{padding:8px 14px}}
+@media(prefers-reduced-motion:no-preference){.feature-hero>*{animation:enter .65s backwards}.feature-hero>:last-child{animation-delay:.12s}}
+@media(prefers-reduced-motion:reduce){.hero-screen{transition:none;transform:none}}

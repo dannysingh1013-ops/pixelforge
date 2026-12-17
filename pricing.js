@@ -1,0 +1,416 @@
+import {
+  demoCatalog,
+  packages,
+  cheapest,
+  demoDiscount,
+} from "./demo-catalog.js";
+
+const $ = (selector) => document.querySelector(selector);
+const number = (value) => value.toLocaleString("en-US");
+const usd = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  minimumFractionDigits: 0,
+});
+const money = (cents) =>
+  cents % 100
+    ? (cents / 100).toLocaleString("en-US", {
+        style: "currency",
+        currency: "USD",
+      })
+    : usd.format(cents / 100);
+const names = demoCatalog.map((p) => p.name);
+const compared = new Set(names);
+const free = { name: "Free", images: 5, monthly: 0, yearly: 0 };
+let remaining = free.images;
+let period = "yearly",
+  capacity = 60000,
+  chosen,
+  offer = "";
+const plan = (name) =>
+  name === "Free"
+    ? free
+    : packages.find(
+        (p) => p.name === name && (name !== "Max" || p.images === capacity),
+      );
+const equivalent = (p) =>
+  period === "monthly" ? p.monthly : Math.round(p.yearly / 12);
+const savings = (p) => p.monthly * 12 - p.yearly;
+const total = (p) =>
+  p === free ? "No charge" : money(p[period]) + " billed " + period;
+const quota = (p) =>
+  number(p.images) + (p === free ? " images total" : " units / month");
+const order = $("#order");
+
+const levels = packages.filter((p) => p.name === "Max");
+const flame =
+  '<svg width="12" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1C3 10 17 11 6 8c-7 13 11 20 14 8C22 10 16 9 12 1Z"/></svg>';
+$("#cards").innerHTML = names
+  .map(
+    (name) => `
+<article id="${name}">
+${name === "Pro" ? '<div class="popular">' + flame + " Most popular</div>" : ""}
+<div class="panel"><h3>${name} <small></small></h3>
+<div class="units"></div><p class="estimate"></p>
+${name === "Max" ? '<div class="ends">' + levels.map((p) => "<span>" + p.images / 1000 + "k</span>").join("") + '</div><input aria-label="Max monthly units" type="range" min="0" max="3" id="capacity">' : ""}
+<div class="price"></div></div>
+<button class="btn" aria-haspopup="dialog">Get ${name} &nbsp; →</button>
+<div class="saving"></div>
+<details class="unlimited"><summary><b>∞ &nbsp;Unlimited</b><span>${name === "Basic" ? "Pro & Max" : "7 days"}  ›</span></summary>
+<div>Preview benefit for Pro and Max only. No models are activated.</div></details>
+<div class="models"><div>◉ &nbsp; Nano Banana 3</div><div>◒ &nbsp; Kling Image 4.0</div></div>
+<ul></ul></article>`,
+  )
+  .join("");
+const businesses = [20, 40, 80, 160, 240, 400, 500, 750, 1000, 1500];
+function extras() {
+  const k = businesses[+$("#business").value],
+    count = +$("#pack").value;
+  return {
+    Business: {
+      name: "Business",
+      images: k * 1000,
+      monthly: k * 250,
+      yearly: k * 1440,
+    },
+    Pack: {
+      name: "Pack",
+      images: count * 2000,
+      price: Math.round((count * 1999) / 5),
+    },
+  };
+}
+function updateExtras() {
+  const { Business: b, Pack: pack } = extras();
+  $("#shared").textContent = number(b.images) + " units / month";
+  $("#business").setAttribute("aria-valuetext", $("#shared").textContent);
+  $("#bizdeal").textContent = period === "yearly" ? "52% off" : "";
+  $("#bizprice").innerHTML =
+    "<strong>" + money(equivalent(b)) + "</strong>/month";
+  $("#packsize").textContent = "+" + number(pack.images);
+  $("#pack").setAttribute("aria-valuetext", number(pack.images) + " units");
+  $("#packprice").textContent = money(pack.price);
+  document
+    .querySelectorAll("input[type=range]")
+    .forEach((el) =>
+      el.style.setProperty(
+        "--progress",
+        (100 * (el.value - el.min)) / (el.max - el.min) + "%",
+      ),
+    );
+}
+$("#business").oninput = $("#pack").oninput = updateExtras;
+$("#trybiz").onclick = () => openOrder("Business");
+$("#buypack").onclick = () => openOrder("Pack");
+
+function render() {
+  document
+    .querySelectorAll("[data-period]")
+    .forEach((b) =>
+      b.setAttribute("aria-pressed", String(b.dataset.period === period)),
+    );
+  $("#capacity").value = levels.findIndex((p) => p.images === capacity);
+  $("#capacity").setAttribute("aria-valuetext", number(capacity) + " units");
+  updateExtras();
+  names.forEach((name, i) => {
+    const p = plan(name),
+      previous = i ? plan(names[i - 1]) : null;
+    const card = (sel) => $("#" + name + " " + sel),
+      annual = period === "yearly";
+    const list = [900, 4200, Math.round((capacity * 14000) / 60000)][i];
+    card("small").textContent = annual
+      ? ["40% off", "50% off", "70% off"][i]
+      : ["", "17% off", "25% off"][i];
+    card(".units").textContent = number(p.images) + " units / month";
+    const generations = i === 0 ? 200 : Math.floor(p.images / 24.89);
+    card(".estimate").innerHTML =
+      "~" +
+      number(generations) +
+      " Nano Banana 2.1 generations<br>~" +
+      Math.floor(p.images / 305) +
+      " Seedance 2.5 videos";
+    card(".price").innerHTML =
+      (list > equivalent(p) ? "<del>" + money(list) + "</del> " : "") +
+      "<strong>" +
+      money(equivalent(p)) +
+      "</strong>/month";
+    card(".saving").innerHTML = annual
+      ? "<b>Save " + money(savings(p)) + "</b> compared to monthly"
+      : total(p);
+    card(".saving").title = total(p);
+    if (name === "Max")
+      document
+        .querySelectorAll("#Max .ends span")
+        .forEach((el, i) =>
+          el.classList.toggle("active", levels[i].images === capacity),
+        );
+    const facts = [
+      previous
+        ? number(p.images - previous.images) +
+          " more images than " +
+          previous.name +
+          " per month"
+        : "Monthly allowance instead of a one-time limit",
+      number(p.images * 12) + " images across 12 monthly resets",
+      money(Math.round((equivalent(p) * 1000) / p.images)) +
+        " per 1,000 images at full use",
+    ];
+    if (name === "Max") facts.push("Four capacity options");
+    $("#" + name + " ul").innerHTML = facts
+      .map((f) => "<li>" + f + "</li>")
+      .join("");
+  });
+  compare();
+  recommend();
+  if (chosen) summary();
+}
+document.querySelectorAll("[data-period]").forEach(
+  (b) =>
+    (b.onclick = () => {
+      period = b.dataset.period;
+      render();
+    }),
+);
+$("#capacity").oninput = (e) => {
+  capacity = levels[+e.target.value].images;
+  render();
+};
+names.forEach(
+  (name) => ($("#" + name + " button").onclick = () => openOrder(name)),
+);
+
+$("#options").innerHTML = [...names, "Free"]
+  .map(
+    (name) =>
+      `<label><input type="checkbox" value="${name}" ${compared.has(name) ? "checked" : ""}>${name}</label>`,
+  )
+  .join("");
+$("#options").onchange = ({ target }) => {
+  if (
+    (target.checked && compared.size === 3) ||
+    (!target.checked && compared.size === 1)
+  ) {
+    target.checked = !target.checked;
+    $("#notice").textContent =
+      compared.size === 3
+        ? "Remove a plan before adding another."
+        : "Keep at least one plan selected.";
+    return;
+  }
+  if (target.checked) compared.add(target.value);
+  else compared.delete(target.value);
+  compare();
+};
+$("#diff").onchange = compare;
+function compare() {
+  const list = [...compared].map(plan);
+  $("#notice").textContent = list.length + " of 3 selected";
+  const groups = {
+    Billing: [
+      ["Monthly equivalent", (p) => money(equivalent(p))],
+      ["Charge", total],
+      ["Yearly savings", (p) => money(savings(p))],
+    ],
+    "Web processing": [
+      ["Allowance", quota],
+      ["Quota reset", (p) => (p === free ? "None" : "Monthly")],
+      [
+        "Capacity options",
+        (p) => (p.name === "Max" ? "40k / 60k / 80k / 100k" : "Fixed"),
+      ],
+      ["Optimized image", () => "1 use"],
+      [
+        "Nano Banana 2.1",
+        (p) =>
+          p === free
+            ? "Unavailable"
+            : "~" + number(Math.floor(p.images / 24.89)) + " images",
+      ],
+      [
+        "Seedance 2.5",
+        (p) =>
+          p === free
+            ? "Unavailable"
+            : "~" + number(Math.floor(p.images / 305)) + " videos",
+      ],
+      [
+        "Unlimited preview",
+        (p) => (["Pro", "Max"].includes(p.name) ? "7 days" : "Unavailable"),
+      ],
+      ["Availability", (p) => (p === free ? "Live demo" : "Preview only")],
+    ],
+  };
+  let body = "";
+  for (const [group, rows] of Object.entries(groups)) {
+    let content = "";
+    for (const [label, format] of rows) {
+      const values = list.map(format);
+      if ($("#diff").checked && new Set(values).size === 1) continue;
+      content +=
+        '<tr><th scope="row">' +
+        label +
+        "</th>" +
+        values.map((v) => "<td>" + v + "</td>").join("") +
+        "</tr>";
+    }
+    if (content)
+      body +=
+        '<tbody><tr class="group"><th colspan="' +
+        (list.length + 1) +
+        '">' +
+        group +
+        "</th></tr>" +
+        content +
+        "</tbody>";
+  }
+  $("table").innerHTML =
+    "<thead><tr><th>Feature</th>" +
+    list.map((p) => '<th scope="col">' + p.name + "</th>").join("") +
+    "</tr></thead>" +
+    (body ||
+      '<tbody><tr><td colspan="2">Select another plan to see differences.</td></tr></tbody>');
+}
+
+$("#work").onchange = $("#volume").oninput = recommend;
+function recommend() {
+  const input = $("#volume"),
+    n = Math.ceil(input.valueAsNumber * Number($("#work").value)),
+    pick = $("#pick");
+  const result = $("#result");
+  pick.hidden = false;
+  if (!input.checkValidity() || !Number.isSafeInteger(n)) {
+    result.textContent = "Enter a whole number of images, starting at zero.";
+    pick.hidden = true;
+    return;
+  }
+  if (n === 0 || ($("#work").value === "1" && n <= remaining)) {
+    result.textContent =
+      n === 0
+        ? "No plan needed for zero images."
+        : `Free demo · Your ${number(n)} images fit the ${remaining} remaining one-time uses. For recurring work the demo does not reset.`;
+    pick.textContent = "Try the demo";
+    pick.onclick = () => location.assign("/#playground");
+    return;
+  }
+  const p = cheapest(n, period);
+  if (!p) {
+    result.textContent = `Your ${number(n)} units exceed the largest preview allowance of ${number(packages.at(-1).images)} per month.`;
+    pick.textContent = "Contact PixelForge";
+    pick.onclick = () => location.assign("/support/#contact");
+    return;
+  }
+  const lower = packages[packages.indexOf(p) - 1];
+  const limit = lower
+    ? lower.name + "’s " + number(lower.images) + " monthly units"
+    : "the free demo’s scope";
+  result.innerHTML = `<h3>${p.name} · ${quota(p)}</h3>${money(equivalent(p))}/month · ${total(p)}
+    <p>Your ${number(n)} units exceed ${limit}, so this is the lowest-cost option that fits.</p>`;
+  pick.textContent = "Preview " + p.name;
+  pick.onclick = () => {
+    if (p.name === "Max") capacity = p.images;
+    render();
+    openOrder(p.name);
+  };
+}
+
+function openOrder(name) {
+  chosen = name;
+  summary();
+  order.showModal();
+}
+function summary() {
+  const extra = extras()[chosen];
+  $("#order details").hidden = !!extra;
+  if (extra) {
+    $("#summary").innerHTML =
+      chosen === "Pack"
+        ? `<h3>One-time pack · ${number(extra.images)} units</h3>90 days · ${money(extra.price)} total`
+        : `<h3>Business · 10 seats</h3>${number(extra.images)} units per month · ${money(equivalent(extra))}/month per workspace<h3>${total(extra)}</h3>`;
+    return;
+  }
+  const p = plan(chosen),
+    amount = p[period],
+    discount = demoDiscount(offer, p, period);
+  $("#summary").innerHTML =
+    `<h3>${chosen} · ${quota(p)}</h3>${money(equivalent(p))}/month · ${total(p)}
+    ${discount ? "<p>First bill discount −" + money(discount) + "</p>" : ""}
+    <h3>Preview total &nbsp; ${money(amount - discount)}</h3>`;
+  $("#message").textContent = !offer
+    ? ""
+    : discount
+      ? "10% applied for the first year only."
+      : "Code not valid for this selection.";
+  $("#remove").hidden = !offer;
+}
+$("form").onsubmit = (e) => {
+  e.preventDefault();
+  offer = $("#code").value.trim().toUpperCase();
+  summary();
+  if (!offer) $("#message").textContent = "Enter a code.";
+};
+$("#remove").onclick = () => {
+  offer = $("#code").value = "";
+  summary();
+  $("#code").focus();
+};
+document
+  .querySelectorAll(".close")
+  .forEach((b) => (b.onclick = () => b.closest("dialog").close()));
+
+const key = "pf-pricing-preview";
+function remember() {
+  sessionStorage.setItem(
+    key,
+    JSON.stringify({
+      business: $("#business").value,
+      pack: $("#pack").value,
+      chosen: order.open ? chosen : null,
+      period,
+      capacity,
+      offer,
+    }),
+  );
+}
+$("#signin").onclick = remember;
+$("#account").onclick = remember;
+if (new URLSearchParams(location.search).has("resume")) {
+  const saved = JSON.parse(sessionStorage.getItem(key) || "{}");
+  sessionStorage.removeItem(key);
+  history.replaceState(null, "", "/pricing");
+  if (saved.period === "monthly") period = "monthly";
+  if (packages.some((p) => p.name === "Max" && p.images === saved.capacity))
+    capacity = saved.capacity;
+  if (saved.offer === "PREVIEW10") offer = $("#code").value = saved.offer;
+  $("#business").value = saved.business ?? 2;
+  $("#pack").value = saved.pack ?? 5;
+  if ([...names, "Business", "Pack"].includes(saved.chosen))
+    openOrder(saved.chosen);
+}
+function showUsage() {
+  $("#usage").textContent =
+    remaining +
+    " of " +
+    free.images +
+    " one-time images available. Continue offline after the limit.";
+}
+showUsage();
+render();
+fetch("/api/usage", { cache: "no-store" })
+  .then((r) => r.json())
+  .then((data) => {
+    if (!data.success || !Number.isInteger(data.limit)) throw Error();
+    free.images = data.limit;
+    remaining = data.authenticated ? data.remaining : data.limit;
+    if (data.authenticated) {
+      $("#free").textContent = "Free web demo · Current plan";
+      $("#account").textContent = "Live demo";
+      $("#account").href = "/#playground";
+      $("#signin").hidden = true;
+    }
+    showUsage();
+    render();
+  })
+  .catch(() => {
+    $("#usage").textContent =
+      "Account usage unavailable. Estimates assume the full free allowance.";
+  });

@@ -1,325 +1,47 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PixelForge — Sign in</title>
-<meta name="description" content="Sign in to PixelForge — the privacy-first image optimization studio for Windows & macOS.">
-<meta name="robots" content="noindex">
-<meta name="theme-color" content="#000000">
-<style>
-/* ============ TOKENS ============ */
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --bg:#000;--text:#fff;--text-dim:#9aa0b4;--text-faint:#5b6172;
-  --accent:#00e5c3;--accent-2:#00b4ff;--accent-glow:rgba(0,229,195,.35);
-  --green:#22c55e;--red:#ef4444;
-  --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,sans-serif;
-}
-html,body{height:100%}
-body{background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-a{color:inherit;text-decoration:none}
-button{font-family:var(--sans)}
-
-/* ============ WAVE BACKGROUND ============ */
-.wave-bg{position:fixed;inset:0;background:#000;overflow:hidden}
-.bg-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.bg-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.6),rgba(0,0,0,.32) 45%,rgba(0,0,0,.66));backdrop-filter:blur(1px);-webkit-backdrop-filter:blur(1px)}
-.wave-blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.35}
-.wave-blob.b1{width:46vw;height:26vh;left:18%;top:34%;background:radial-gradient(closest-side,rgba(255,90,150,.8),transparent 72%);animation:blobA 10s ease-in-out infinite}
-.wave-blob.b2{width:42vw;height:24vh;left:34%;top:46%;background:radial-gradient(closest-side,rgba(255,180,80,.8),transparent 72%);animation:blobB 11s ease-in-out infinite}
-.wave-blob.b3{width:40vw;height:22vh;left:50%;top:40%;background:radial-gradient(closest-side,rgba(90,255,170,.75),transparent 72%);animation:blobA 9s ease-in-out infinite reverse}
-.wave-blob.b4{width:44vw;height:24vh;left:62%;top:50%;background:radial-gradient(closest-side,rgba(80,165,255,.8),transparent 72%);animation:blobB 12s ease-in-out infinite reverse}
-@keyframes blobA{0%,100%{transform:translateX(-2%)}50%{transform:translateX(2.5%)}}
-@keyframes blobB{0%,100%{transform:translateX(2%)}50%{transform:translateX(-2.5%)}}
-.particle{position:absolute;bottom:-10px;border-radius:50%;background:rgba(255,255,255,.4);box-shadow:0 0 6px rgba(0,229,195,.6);animation:rise linear infinite}
-@keyframes rise{0%{transform:translateY(0);opacity:0}10%{opacity:.8}90%{opacity:.4}100%{transform:translateY(-100vh);opacity:0}}
-
-/* ============ CARD ============ */
-.login-stage{position:relative;z-index:1;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
-.login-modal{
-  position:relative;width:min(430px,94vw);
-  background:linear-gradient(168deg,rgba(30,32,42,.66),rgba(14,16,22,.6) 55%,rgba(10,12,16,.66));
-  backdrop-filter:blur(30px) saturate(150%);-webkit-backdrop-filter:blur(30px) saturate(150%);
-  border-radius:26px;
-  box-shadow:0 30px 90px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,255,255,.1);
-  padding:38px 32px 26px;
-  animation:modalIn .45s cubic-bezier(.2,.9,.3,1.2);
-  overflow:hidden;max-height:calc(100vh - 32px);overflow-y:auto;
-}
-/* gradient border */
-.login-modal::before{
-  content:'';position:absolute;inset:0;border-radius:26px;padding:1px;pointer-events:none;
-  background:linear-gradient(160deg,rgba(0,229,195,.65),rgba(255,255,255,.16) 40%,rgba(0,180,255,.5));
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
-  -webkit-mask-composite:xor;mask-composite:exclude;
-}
-/* turquoise glow top-left */
-.login-modal::after{
-  content:'';position:absolute;top:-34%;left:-26%;width:78%;height:88%;pointer-events:none;
-  background:radial-gradient(closest-side,rgba(0,229,195,.26),rgba(0,180,255,.06) 55%,transparent 72%);
-}
-@keyframes modalIn{from{opacity:0;transform:translateY(22px) scale(.96)}to{opacity:1;transform:none}}
-.login-head{position:relative;margin-bottom:26px}
-.login-title{font-size:1.75rem;font-weight:800;letter-spacing:-.03em;line-height:1.2}
-.login-sub{color:var(--text-dim);font-size:.92rem;margin-top:4px}
-
-/* email pill */
-.email-pill{
-  position:relative;display:flex;align-items:center;gap:12px;
-  background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.14);border-radius:999px;
-  padding:12px 12px 12px 20px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
-  transition:border-color .2s,box-shadow .2s;
-}
-.email-pill:focus-within{border-color:rgba(0,229,195,.55);box-shadow:0 0 0 3px rgba(0,229,195,.14)}
-.email-inner{flex:1;min-width:0;display:flex;flex-direction:column}
-.email-inner label{font-size:.68rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-dim)}
-.email-inner input{background:transparent;border:none;outline:none;color:#fff;font-size:.98rem;font-weight:500;width:100%;padding:2px 0 0}
-.email-inner input::placeholder{color:var(--text-faint)}
-.email-inner input.invalid{color:var(--red)}
-.go-btn{
-  flex:none;width:46px;height:46px;border-radius:50%;border:none;cursor:pointer;
-  background:linear-gradient(135deg,#00e5c3,#00b4ff);
-  color:#03221c;display:grid;place-items:center;font-size:1.1rem;font-weight:800;
-  box-shadow:0 8px 24px rgba(0,229,195,.4);transition:transform .18s,box-shadow .18s;
-}
-.go-btn:hover{transform:translateX(2px) scale(1.04);box-shadow:0 10px 30px rgba(0,229,195,.55)}
-.go-btn:disabled{opacity:.6;cursor:default;transform:none}
-.login-err{min-height:20px;margin-top:10px;font-size:.8rem;color:var(--red);text-align:center}
-
-/* name row (sign-up) */
-.name-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
-.field{position:relative}
-.field input{width:100%;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:13px 18px;font-size:.92rem;color:#fff;outline:none;transition:border-color .2s,box-shadow .2s;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-.field input::placeholder{color:var(--text-faint)}
-.field input:focus{border-color:rgba(0,229,195,.55);box-shadow:0 0 0 3px rgba(0,229,195,.14)}
-.field input.invalid{border-color:var(--red)}
-.field .ic{position:absolute;left:17px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--text-faint);pointer-events:none}
-.field.has-ic input{padding-left:44px}
-.field.phone input{padding-left:64px}
-.field .flag{position:absolute;left:17px;top:50%;transform:translateY(-50%);font-size:.95rem;pointer-events:none}
-
-/* OR divider */
-.or-divider{display:flex;align-items:center;gap:14px;margin:22px 0;color:var(--text-faint);font-size:.7rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase}
-.or-divider::before,.or-divider::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.1)}
-
-/* social buttons */
-.social-list{display:grid;gap:12px}
-.social{
-  display:flex;align-items:center;gap:12px;width:100%;padding:13px 16px;
-  background:rgba(10,12,16,.55);border:1px solid rgba(255,255,255,.12);border-radius:999px;
-  cursor:pointer;transition:all .18s;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-}
-.social:hover{border-color:rgba(255,255,255,.28);background:rgba(22,26,34,.75);transform:translateY(-1px)}
-.social svg{width:20px;height:20px;flex:none}
-.social-txt{flex:1;text-align:left;color:#fff;font-size:.92rem;font-weight:600}
-.social-go{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:.85rem;color:var(--text-dim);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);transition:all .18s}
-.social:hover .social-go{color:#fff;border-color:rgba(0,229,195,.5);background:rgba(0,229,195,.12)}
-.social:disabled{opacity:.65;cursor:default;transform:none}
-
-/* footer */
-.login-foot{margin-top:24px;text-align:center;font-size:.85rem;color:var(--text-dim)}
-.login-foot a{color:var(--accent);font-weight:700;transition:color .15s}
-.login-foot a:hover{color:#6fffe9}
-.continue-row{margin-top:12px;text-align:center}
-.continue-link{display:inline-flex;align-items:center;gap:6px;color:var(--accent);font-weight:700;font-size:.88rem;padding:9px 20px;border:1px solid rgba(0,229,195,.45);border-radius:999px;background:rgba(0,229,195,.1);transition:all .15s}
-.continue-link:hover{background:var(--accent);color:#03221c;transform:translateY(-1px)}
-
-/* ============ TOAST ============ */
-[hidden]{display:none!important}
-.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,90px);z-index:99;
-  background:rgba(17,17,28,.85);border:1px solid var(--accent);color:var(--text);
-  padding:13px 22px;border-radius:12px;font-size:.85rem;max-width:90vw;
-  box-shadow:0 12px 40px rgba(0,0,0,.55),0 0 20px var(--accent-glow);
-  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
-  opacity:0;transition:all .35s;pointer-events:none;text-align:center}
-.toast.show{transform:translate(-50%,0);opacity:1}
-
-@media(max-width:480px){.name-row{grid-template-columns:1fr}.login-modal{padding:30px 22px 22px}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Sign in to PixelForge to try the browser image optimizer.">
+  <title>Sign in | PixelForge</title>
+  <link rel="icon" href="/media/brand/pf-icon.png">
+  <link rel="stylesheet" href="/login.css">
+  <script src="/login.js" defer></script>
+<link rel="stylesheet" href="/brand.css">
 </head>
 <body>
+  <header class="topbar">
+    <a class="brand" href="/"><span class="pf-lockup"><img src="/media/brand/pf-logo.png" alt="PixelForge" width="120" height="40"></span></a>
+    <a class="back" href="/"><span aria-hidden="true">←</span> Back to site</a>
+  </header>
 
-<div class="wave-bg" aria-hidden="true">
-  <img class="bg-img" src="login-bg.png" alt="" onerror="this.style.display='none'">
-  <div class="bg-shade"></div>
-  <div class="wave-blob b1"></div><div class="wave-blob b2"></div><div class="wave-blob b3"></div><div class="wave-blob b4"></div>
-  <div id="particles"></div>
-</div>
+  <main class="layout">
+    <section class="sign-in" aria-labelledby="sign-in-title">
+      <div class="sign-in-content">
+        <h1 id="sign-in-title">Welcome to PixelForge.</h1>
+        <p class="intro">Sign in to try the browser optimizer for your sprites, textures, and other game assets.</p>
 
-<div class="toast" id="toast"></div>
-
-<main class="login-stage">
-  <div class="login-modal" role="dialog" aria-modal="true" aria-label="PixelForge sign in">
-    <div class="login-head">
-      <h2 class="login-title" id="login-title">Welcome back</h2>
-      <p class="login-sub" id="login-sub">Sign in to your account</p>
-    </div>
-
-    <form id="login-form" novalidate>
-      <div class="name-row" id="name-row" hidden>
-        <div class="field"><input id="login-fname" type="text" placeholder="First name" autocomplete="given-name"></div>
-        <div class="field"><input id="login-lname" type="text" placeholder="Last name" autocomplete="family-name"></div>
-      </div>
-
-      <div class="email-pill">
-        <div class="email-inner">
-          <label for="login-email" id="email-label">Email</label>
-          <input id="login-email" type="email" placeholder="username@gmail.com" autocomplete="email">
+        <div class="auth">
+          <div id="google-sign-in"></div>
+          <button id="demo-sign-in" class="primary" type="button" hidden>Continue in local demo</button>
+          <p class="status" id="auth-status" role="status">Loading sign-in…</p>
+          <noscript>Enable JavaScript to sign in.</noscript>
         </div>
-        <button type="submit" class="go-btn" id="login-submit" aria-label="Continue">→</button>
+
+        <a class="secondary" href="/#playground">Explore the optimizer <span aria-hidden="true">↗</span></a>
       </div>
-      <p class="login-err" id="login-err"></p>
-      <p class="continue-row" id="continue-row" hidden><a class="continue-link" href="pixelforge.html">Continue to PixelForge →</a></p>
-    </form>
+    </section>
 
-    <div class="or-divider">OR</div>
-
-    <div class="social-list">
-      <button type="button" class="social" data-social="google" aria-label="Continue with Google">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.1z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.84 14.1a6.6 6.6 0 0 1 0-4.2V7.06H2.18a11 11 0 0 0 0 9.88l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15A10.97 10.97 0 0 0 12 1 11 11 0 0 0 2.18 7.06l3.66 2.84C6.71 7.3 9.14 5.38 12 5.38z"/></svg>
-        <span class="social-txt">Continue with Google</span>
-        <span class="social-go">→</span>
-      </button>
-      <button type="button" class="social" data-social="x" aria-label="Continue with X">
-        <svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-        <span class="social-txt">Continue with X</span>
-        <span class="social-go">→</span>
-      </button>
-    </div>
-
-    <p class="login-foot" id="login-foot">Don't have an account? <a href="#" id="switch-to-signup">Sign up</a></p>
-  </div>
-</main>
-
-<script>
-// ============ PARTICLES ============
-(function () {
-  const wrap = document.getElementById('particles');
-  if (!wrap) return;
-  for (let i = 0; i < 20; i++) {
-    const p = document.createElement('span');
-    p.className = 'particle';
-    const s = 1.5 + Math.random() * 3;
-    p.style.width = p.style.height = s + 'px';
-    p.style.left = Math.random() * 100 + '%';
-    p.style.animationDuration = (8 + Math.random() * 14) + 's';
-    p.style.animationDelay = (-Math.random() * 18) + 's';
-    wrap.appendChild(p);
-  }
-})();
-
-// ============ TOAST ============
-const toastEl = document.getElementById('toast');
-let toastTimer = null;
-function showToast(msg) {
-  toastEl.textContent = msg;
-  toastEl.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 3200);
-}
-
-// ============ MODE TOGGLE ============
-let mode = 'signin'; // default: the reference design (sign in)
-const titleEl = document.getElementById('login-title');
-const subEl = document.getElementById('login-sub');
-const emailLabel = document.getElementById('email-label');
-const nameRow = document.getElementById('name-row');
-const fnameEl = document.getElementById('login-fname');
-const emailEl = document.getElementById('login-email');
-const submitBtn = document.getElementById('login-submit');
-const errEl = document.getElementById('login-err');
-const footEl = document.getElementById('login-foot');
-const continueRow = document.getElementById('continue-row');
-const form = document.getElementById('login-form');
-
-function setMode(m) {
-  mode = m;
-  const signup = m === 'signup';
-  titleEl.textContent = signup ? 'Create an account' : 'Welcome back';
-  subEl.textContent = signup ? 'Sign up to get started' : 'Sign in to your account';
-  emailLabel.textContent = signup ? 'Email' : 'Email';
-  nameRow.hidden = !signup;
-  emailEl.placeholder = 'username@gmail.com';
-  footEl.innerHTML = signup
-    ? 'Already have an account? <a href="#" id="switch-to-signin">Sign in</a>'
-    : 'Don\'t have an account? <a href="#" id="switch-to-signup">Sign up</a>';
-  const sw = document.getElementById(signup ? 'switch-to-signin' : 'switch-to-signup');
-  if (sw) sw.addEventListener('click', e => { e.preventDefault(); setMode(signup ? 'signin' : 'signup'); });
-  errEl.textContent = '';
-}
-document.getElementById('switch-to-signup').addEventListener('click', e => { e.preventDefault(); setMode('signup'); });
-
-// ============ FAKE AUTH (demo) ============
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-function markInvalid(input, bad) { input.classList.toggle('invalid', bad); return bad; }
-
-// Best-effort: exchange the local sign-in for a real server session so the
-// visitor lands on pixelforge.html already authenticated (the gate reads the
-// pf_session cookie, NOT localStorage). On the local demo server any
-// credential creates the demo session; on production a non-Google credential
-// is rejected (no cookie) and the gate's real Google sign-in takes over. Never
-// blocks the redirect — failure falls back to the previous localStorage flow.
-async function createServerSession(credential) {
-  try {
-    const ctl = new AbortController();
-    const t = setTimeout(() => ctl.abort(), 2500);
-    const r = await fetch('/api/session', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ credential }),
-      signal: ctl.signal
-    });
-    clearTimeout(t);
-    return r.ok;
-  } catch (e) {
-    return false; // no /api route (static host) or network error → localStorage flow only
-  }
-}
-
-form.addEventListener('submit', e => {
-  e.preventDefault();
-  const email = emailEl.value.trim();
-  const fname = fnameEl.value.trim();
-  let bad = false;
-  bad = markInvalid(emailEl, !EMAIL_RE.test(email)) || bad;
-  if (mode === 'signup') bad = markInvalid(fnameEl, !fname) || bad;
-  if (bad) {
-    errEl.textContent = mode === 'signup' ? 'Please fill in your name and a valid email.' : 'Enter a valid email address.';
-    return;
-  }
-  errEl.textContent = '';
-  submitBtn.disabled = true;
-  submitBtn.textContent = '✓';
-  setTimeout(() => {
-    const name = mode === 'signup' ? (fname || email.split('@')[0]) : email.split('@')[0];
-    const user = { name, email };
-    localStorage.setItem('pf_user', JSON.stringify(user));
-    // Fire-and-forget: create the server session before the redirect so
-    // pixelforge.html sees the pf_session cookie and skips the login gate.
-    createServerSession('demo:' + email);
-    showToast(mode === 'signup' ? `Welcome to PixelForge, ${name}! 🎉` : `Welcome back, ${name} 👋`);
-    if (continueRow) continueRow.hidden = false;
-    setTimeout(() => { location.href = 'pixelforge.html?logged_in=1'; }, 1400);
-  }, 900);
-});
-
-document.querySelectorAll('.social').forEach(btn => {
-  btn.addEventListener('click', () => {
-    const provider = btn.dataset.social;
-    btn.disabled = true;
-    setTimeout(() => {
-      const name = provider === 'google' ? 'Google User' : 'X User';
-      localStorage.setItem('pf_user', JSON.stringify({ name, email: 'guest@' + provider + '.com' }));
-      // Best-effort server session (see createServerSession) — same as the
-      // email flow, so the social sign-in also lands pre-authenticated.
-      createServerSession('demo:' + provider);
-      if (continueRow) continueRow.hidden = false;
-      showToast(`Signed in with ${provider === 'google' ? 'Google' : 'X'} ✓`);
-      setTimeout(() => { location.href = 'pixelforge.html?logged_in=1'; }, 1400);
-    }, 900);
-  });
-});
-</script>
+    <figure class="film">
+      <video id="forge-film" muted loop playsinline preload="none" poster="/media/forge-loop.webp" aria-label="Rotating wireframe with a moving scan line">
+        <source data-src="/media/forge-loop.mp4" type="video/mp4">
+      </video>
+      <figcaption>
+        <span>PixelForge motion study</span>
+        <button class="playback" id="playback" type="button" aria-controls="forge-film" hidden>Play video</button>
+      </figcaption>
+    </figure>
+  </main>
 </body>
 </html>

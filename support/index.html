@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Support · PixelForge</title>
+<link rel="icon" href="/media/brand/pf-icon.png">
+<link rel="stylesheet" href="/base.css">
+<link rel="stylesheet" href="/home.css">
+<script defer src="/home.js"></script>
+<link rel="stylesheet" href="/showcase.css">
+<script defer src="/support.js"></script>
+<link rel="stylesheet" href="/navigation.css">
+<script defer src="/navigation.js"></script>
+<link rel="stylesheet" href="/brand.css">
+</head>
+<body>
+
+
+<div class="toast" id="toast"></div>
+
+<!-- ============ NAV ============ -->
+<nav class="pf-nav" aria-label="Main">
+  <div class="pf-bar">
+    <a class="pf-brand" href="/" aria-label="PixelForge home"><span class="pf-lockup"><img src="/media/brand/pf-logo.png" width="111" height="37" alt=""></span></a>
+    <div class="pf-pages" id="navigation">
+      <a href="/image-optimizer/">Image Optimizer</a>
+      <a href="/ai-image-enhancer/">AI Image Enhancer</a>
+      <a href="/studio/">PixelForge Studio</a>
+      <a href="/artshrink/">ArtShrink</a>
+      <a href="/ai-video-enhancer/">AI Video Enhancer</a>
+      <a href="/ai-image-matting/">AI Image Matting</a>
+      <a href="/support/">Support</a>
+      <a href="/download.htm">Download</a>
+      <div class="pf-mobile"></div>
+    </div>
+    <div class="pf-offer">
+      <a href="/pricing">Pricing</a>
+      <div class="pf-more">
+        <a class="pf-mobile-price" href="/pricing">Pricing</a>
+        <a href="/store.htm">Store</a>
+        <a href="/#playground">Live demo</a>
+        <a id="nav-auth" href="/login">Sign in</a>
+      </div>
+    </div>
+    <button type="button" class="pf-toggle" aria-label="Navigation" aria-controls="navigation" aria-expanded="false">☰</button>
+  </div>
+</nav>
+
+<main>
+<section class="pf-gallery" id="support"><small>Aiarty artwork</small><h1>How can we help?</h1><div class="pf-help"><a href="/download.htm"><img width="355" height="190" loading="lazy" decoding="async" src="/media/preview/main03-card1.png" alt="">Install PixelForge →</a><a href="/#playground"><img width="355" height="190" loading="lazy" decoding="async" src="/media/preview/main03-card2.jpg" alt="">Try the optimizer →</a><a href="/support/#contact"><img width="355" height="190" loading="lazy" decoding="async" src="/media/preview/main03-card3.jpg" alt="">Contact support →</a></div></section>
+<section id="faq">
+  <div class="container">
+    <span class="sec-eyebrow">FAQ</span>
+    <h2 class="sec-title" style="text-align:center">Questions, answered.</h2>
+    <div class="faq-list">
+      <div class="faq-item">
+        <div class="faq-q">Is Pixelforge free? <span class="pm">+</span></div>
+        <div class="faq-a">Try up to five images in the web demo after signing in. <a href="/pricing">Compare plans →</a></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">How does the PNG Optimizer work? <span class="pm">+</span></div>
+        <div class="faq-a">It uses lossy color quantization via the WuQuant algorithm. It reduces a 32-bit RGBA image down to a 32–256 color indexed palette, applies Floyd-Steinberg dithering to mask banding, and re-encodes it as an optimized PNG. This achieves 40-90% reduction, similar to TinyPNG.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">What does the interface look like? <span class="pm">+</span></div>
+        <div class="faq-a">It features a native, 3-column macOS-style layout. A 38px title bar with traffic lights, a 60px left sidebar for switching views, a central workspace for drag-and-drop, and a 280px right sidebar containing all optimization settings, format toggles, and live stats.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Are my images uploaded anywhere? <span class="pm">+</span></div>
+        <div class="faq-a">No. All optimization runs locally on your machine. There is no cloud upload, no telemetry, no phone-home. Your images never leave your device.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Can I download multiple files at once? <span class="pm">+</span></div>
+        <div class="faq-a">Yes. After optimizing a batch, click "Download All" to automatically package everything into a single ZIP file.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Which Mac build should I use? <span class="pm">+</span></div>
+        <div class="faq-a">This DMG is for Apple Silicon Macs. Check About This Mac for your chip type. The preview build is unsigned.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CONTACT ============ -->
+<section id="contact">
+  <div class="container">
+    <span class="sec-eyebrow">Contact</span>
+    <h2 class="sec-title">Questions? <em>Say hello.</em></h2>
+    <p class="sec-sub">Reach out for support, feature requests, or just to say hi. We read everything — and we reply within a day.</p>
+    <div class="contact-wrap">
+      <div class="contact-info">
+        <h3>Let's talk</h3>
+        <p>Whether you hit a snag with a preset or want to suggest a new format, we're here. Your images never leave your machine — only your message travels.</p>
+        <div class="ci-row"><span class="ic">✉</span> <a href="mailto:support@example.com">support@example.com</a></div>
+        <div class="ci-row"><span class="ic">⏱</span> Replies within 1 business day</div>
+        <div class="ci-row"><span class="ic">🔒</span> No account, no tracking, 100% private</div>
+      </div>
+      <form class="contact-form" id="contact-form" novalidate>
+        <div class="cf-field">
+          <label for="cf-name">Name</label>
+          <input id="cf-name" name="name" type="text" placeholder="Jane Designer" required>
+        </div>
+        <div class="cf-field">
+          <label for="cf-email">Email</label>
+          <input id="cf-email" name="email" type="email" placeholder="you@example.com" required>
+        </div>
+        <div class="cf-field">
+          <label for="cf-msg">Message</label>
+          <textarea id="cf-msg" name="message" placeholder="Tell us what's on your mind…" required></textarea>
+        </div>
+        <input type="text" name="botcheck" class="cf-hp" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center">Send message →</button>
+        <p class="cf-note" id="cf-note">We'll reply within a day — your message goes straight to our inbox.</p>
+      </form>
+    </div>
+  </div>
+</section>
+</main>
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="container">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a href="/" class="logo">
+          <span class="pf-lockup"><img src="/media/brand/pf-logo.png" alt="PixelForge" class="logo-img" width="132" height="44"></span>
+        </a>
+        <p>Image Processing Studio. Built for designers, developers and anyone who ships a lot of pixels. Free, offline, and private by design.</p>
+      </div>
+      <div class="foot-col">
+        <h5>Product</h5>
+        <a href="/#playground">Live Demo</a>
+        <a href="/#features">Presets</a>
+        <a href="/#formats">Formats</a>
+        <a href="/download.htm">Download</a>
+        <a href="/pricing">Pricing</a>
+      </div>
+      <div class="foot-col">
+        <h5>Resources</h5>
+        <a aria-current="page" href="/support/">Support</a>
+        <a href="/ai-video-enhancer/">Video gallery</a>
+        <a href="/store.htm">Store</a>
+        <a href="/support/#faq">FAQ</a>
+      </div>
+      <div class="foot-col">
+        <h5>Legal</h5>
+        <a href="#">Terms</a>
+        <a href="#">Privacy</a>
+        <a href="/support/#contact">Contact</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Pixelforge. The Image Optimization Studio.</span>
+      <span>Built with care · Windows & macOS</span>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

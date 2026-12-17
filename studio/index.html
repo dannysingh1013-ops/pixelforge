@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PixelForge Studio | PixelForge</title>
+<link rel="icon" href="/media/brand/pf-icon.png">
+<link rel="stylesheet" href="/base.css">
+<link rel="stylesheet" href="/home.css">
+<script defer src="/home.js"></script>
+<link rel="stylesheet" href="/showcase.css">
+
+<link rel="stylesheet" href="/navigation.css">
+<script defer src="/navigation.js"></script>
+<link rel="stylesheet" href="/feature.css">
+<script defer src="/feature.js"></script>
+<link rel="stylesheet" href="/brand.css">
+</head>
+<body>
+
+
+<div class="toast" id="toast"></div>
+
+<!-- ============ NAV ============ -->
+<nav class="pf-nav" aria-label="Main">
+  <div class="pf-bar">
+    <a class="pf-brand" href="/" aria-label="PixelForge home"><span class="pf-lockup"><img src="/media/brand/pf-logo.png" width="111" height="37" alt=""></span></a>
+    <div class="pf-pages" id="navigation">
+      <a href="/image-optimizer/">Image Optimizer</a>
+      <a href="/ai-image-enhancer/">AI Image Enhancer</a>
+      <a href="/studio/">PixelForge Studio</a>
+      <a href="/artshrink/">ArtShrink</a>
+      <a href="/ai-video-enhancer/">AI Video Enhancer</a>
+      <a href="/ai-image-matting/">AI Image Matting</a>
+      <a href="/support/">Support</a>
+      <a href="/download.htm">Download</a>
+      <div class="pf-mobile"></div>
+    </div>
+    <div class="pf-offer">
+      <a href="/pricing">Pricing</a>
+      <div class="pf-more">
+        <a class="pf-mobile-price" href="/pricing">Pricing</a>
+        <a href="/store.htm">Store</a>
+        <a href="/#playground">Live demo</a>
+        <a id="nav-auth" href="/login">Sign in</a>
+      </div>
+    </div>
+    <button type="button" class="pf-toggle" aria-label="Navigation" aria-controls="navigation" aria-expanded="false">☰</button>
+  </div>
+</nav>
+
+<main class="feature studio-page">
+<header class="feature-hero">
+<div class="pitch"><span>Studio extensions · Preview</span><h1>PixelForge Studio</h1><h2>From sprite edges to material maps.</h2><p>Recolor sprites, repair transparent edges and build textures. Check the results and GPU memory estimates before export.</p>
+<div class="actions"><a class="plan-link" href="#tools">Explore tools</a><a href="/download.htm">Download →</a></div></div>
+<a class="hero-screen" href="#tools"><img src="/media/features/tool2.webp" width="1440" height="900" alt="PixelForge Studio workspace"></a></header>
+<section class="toolbox" id="tools">
+<h2>Explore the workspace</h2>
+<div class="tool-layout"><div class="tool-list"><button type="button" aria-pressed="true" data-image="/media/features/tool2.webp" data-copy="Select a sprite color and map it to a new shade. Adjust tolerance to include nearby shades while preserving transparency.">Sprite Palette Swapper</button>
+<button type="button" aria-pressed="false" data-image="/media/features/tool0.webp" data-copy="Extend edge colors into transparent pixels to prevent dark seams when sprites are filtered or scaled.">Alpha Bleed Fixer</button>
+<button type="button" aria-pressed="false" data-image="/media/features/tool1.webp" data-copy="Inspect the colors along transparent edges for signs of straight or premultiplied alpha before choosing a blend mode.">Alpha Mode Inspector</button>
+<button type="button" aria-pressed="false" data-image="/media/features/tool3.webp" data-copy="Pack separate grayscale maps into the red, green, blue and alpha channels of one texture.">Channel Packer</button>
+<button type="button" aria-pressed="false" data-image="/media/features/tool4.webp" data-copy="Generate normal, ambient occlusion, roughness, metalness and height maps from one image. Preview the maps individually or pack an ORM texture.">PBR Author</button>
+<button type="button" aria-pressed="false" data-image="/media/features/tool5.webp" data-copy="Upscale source art before exporting it for a higher resolution display.">AI Enhance</button>
+<button type="button" aria-pressed="false" data-image="/media/features/tool6.webp" data-copy="Validate assets before export and review warnings while the source is still open.">ForgeGuard</button>
+<button type="button" aria-pressed="false" data-image="/media/features/tool7.webp" data-copy="Estimate how much memory a texture will occupy on the GPU and compare texture formats.">GPU Texture Memory</button></div>
+<figure aria-live="polite"><a class="screen" href="/media/features/tool2.webp" target="_blank" rel="noopener"><img src="/media/features/tool2.webp" alt="Sprite Palette Swapper workspace" width="1440" height="900"><span>Full size ↗</span></a>
+<figcaption><h3>Sprite Palette Swapper</h3><p>Select a sprite color and map it to a new shade. Adjust tolerance to include nearby shades while preserving transparency.</p></figcaption></figure></div></section>
+</main>
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="container">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a href="/" class="logo">
+          <span class="pf-lockup"><img src="/media/brand/pf-logo.png" alt="PixelForge" class="logo-img" width="132" height="44"></span>
+        </a>
+        <p>Image Processing Studio. Built for designers, developers and anyone who ships a lot of pixels. Free, offline, and private by design.</p>
+      </div>
+      <div class="foot-col">
+        <h5>Product</h5>
+        <a href="/#playground">Live Demo</a>
+        <a href="/#features">Presets</a>
+        <a href="/#formats">Formats</a>
+        <a href="/download.htm">Download</a>
+        <a href="/pricing">Pricing</a>
+      </div>
+      <div class="foot-col">
+        <h5>Resources</h5>
+        <a href="/support/">Support</a>
+        <a href="/ai-video-enhancer/">Video gallery</a>
+        <a href="/store.htm">Store</a>
+        <a href="/support/#faq">FAQ</a>
+      </div>
+      <div class="foot-col">
+        <h5>Legal</h5>
+        <a href="#">Terms</a>
+        <a href="#">Privacy</a>
+        <a href="/support/#contact">Contact</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Pixelforge. The Image Optimization Studio.</span>
+      <span>Built with care · Windows & macOS</span>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

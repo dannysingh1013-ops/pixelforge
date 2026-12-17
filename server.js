@@ -91,7 +91,7 @@ async function handleApi(req, res, urlPath) {
   // real gate; null here → the frontend shows the demo sign-in button).
   if (urlPath === '/api/usage' && req.method === 'GET') {
     const user = demoUserFor(req);
-    if (!user) return json(res, 200, { success: true, configured: true, authenticated: false, limit: FREE_LIMIT, googleClientId: null });
+    if (!user) return json(res, 200, { success: true, configured: true, authenticated: false, limit: FREE_LIMIT, googleClientId: null, localDemo: true });
     const usage = usageFor(user.sub);
     return json(res, 200, {
       success: true, configured: true, authenticated: true,
@@ -141,6 +141,12 @@ async function handleApi(req, res, urlPath) {
   json(res, 404, { success: false, code: 'NOT_FOUND' });
 }
 
+// Only serve the two local preview installers. Keep the transfer folder private.
+const builds = new Map([
+  ['/builds/Pixelforge.Setup.3.1.0.exe', 'Pixelforge Setup 3.1.0.exe'],
+  ['/builds/Pixelforge-3.1.0-arm64.dmg', 'mac/Pixelforge-3.1.0-arm64.dmg'],
+]);
+
 const server = http.createServer((req, res) => {
   let urlPath;
   try {
@@ -149,11 +155,38 @@ const server = http.createServer((req, res) => {
     res.writeHead(400); return res.end('Bad request');
   }
 
+  if (builds.has(urlPath) && ['127.0.0.1', 'localhost'].includes(HOST)) {
+    if (!['GET', 'HEAD'].includes(req.method)) {
+      res.writeHead(405); return res.end();
+    }
+    const file = path.join(ROOT, '../01_LATEST_BUILD', builds.get(urlPath));
+    return fs.stat(file, (err, stat) => {
+      if (err || !stat.isFile()) {
+        res.writeHead(404); return res.end('Local installer missing');
+      }
+      res.writeHead(200, {
+        'Content-Type': 'application/octet-stream',
+        'Content-Length': stat.size,
+        'Content-Disposition': 'attachment; filename="' + path.basename(urlPath) + '"',
+      });
+      if (req.method === 'HEAD') return res.end();
+      const stream = fs.createReadStream(file);
+      res.on('close', () => stream.destroy());
+      stream.on('error', () => res.destroy()).pipe(res);
+    });
+  }
+
   if (urlPath.startsWith('/api/')) {
     return handleApi(req, res, urlPath).catch(() => json(res, 500, { success: false, code: 'SERVER_ERROR' }));
   }
 
   if (urlPath === '/' || urlPath === '') urlPath = '/pixelforge.html';
+  if (urlPath === '/login') urlPath = '/login.html';
+  if (urlPath === '/pricing') urlPath = '/pricing.html';
+
+  if (/^\/(image-optimizer|studio|artshrink|ai-image-enhancer|ai-video-enhancer|ai-image-matting|support)\/?$/.test(urlPath)) {
+    urlPath = urlPath.replace(/\/?$/, '/index.html');
+  }
 
   const filePath = path.normalize(path.join(ROOT, urlPath));
   const rel = path.relative(ROOT, filePath);
@@ -165,17 +198,36 @@ const server = http.createServer((req, res) => {
       return res.end('Not found: ' + urlPath);
     }
     const ext = path.extname(filePath).toLowerCase();
-    res.writeHead(200, {
+    const headers = {
       'Content-Type': MIME[ext] || 'application/octet-stream',
       'Cache-Control': 'no-cache',
-    });
-    fs.createReadStream(filePath).pipe(res);
+      'Content-Length': stats.size,
+    };
+    let range;
+    if (headers['Content-Type'].startsWith('video/')) {
+      headers['Accept-Ranges'] = 'bytes';
+      if (req.headers.range) {
+        const parts = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range);
+        const start = parts?.[1] ? Number(parts[1]) : Math.max(0, stats.size - Number(parts?.[2]));
+        const end = parts?.[1] && parts[2] ? Math.min(Number(parts[2]), stats.size - 1) : stats.size - 1;
+        if (!parts || !Number.isSafeInteger(start) || start > end) {
+          res.writeHead(416, { 'Content-Range': 'bytes */' + stats.size });
+          return res.end();
+        }
+        range = { start, end };
+        headers['Content-Range'] = 'bytes ' + start + '-' + end + '/' + stats.size;
+        headers['Content-Length'] = end - start + 1;
+      }
+    }
+    res.writeHead(range ? 206 : 200, headers);
+    if (req.method === 'HEAD') return res.end();
+    fs.createReadStream(filePath, range).pipe(res);
   });
 });
 
 server.listen(PORT, HOST, () => {
   console.log(`✅ PixelForge dev server running:`);
   console.log(`   Main site:  http://${HOST}:${PORT}/`);
-  console.log(`   Login page: http://${HOST}:${PORT}/login.html`);
+  console.log(`   Login page: http://${HOST}:${PORT}/login`);
   console.log(`   Demo gate:  /api/usage · /api/session · /api/process · /api/logout (in-memory, 5 uses)`);
 });
