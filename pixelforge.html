@@ -40,6 +40,7 @@ if (typeof destination === 'string') location.replace(destination);
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <link rel="stylesheet" href="/base.css">
 <link rel="stylesheet" href="/home.css">
+<script defer src="/media/diagrams/lottie_light.min.js"></script>
 <script defer src="/home.js"></script>
 <script src="/builds.js"></script>
 <link rel="stylesheet" href="/navigation.css">
@@ -84,7 +85,7 @@ if (typeof destination === 'string') location.replace(destination);
   <h1>PixelForge — Image Tools for Creators</h1>
   <p>Compress images, upscale photos and prepare game art. <br>Work locally on your Mac or Windows PC.</p>
   <div class="products">
-    <article class="product">
+    <article class="product" data-tool="image-optimizer">
       <img class="product-icon" src="/media/product-icons/image-optimizer.svg" width="96" height="96" alt="">
       <h2>Image Optimizer</h2>
       <p>Compress entire folders and preserve transparent edges on your artwork.</p>
@@ -96,7 +97,7 @@ if (typeof destination === 'string') location.replace(destination);
       <p>Upscale photos by 2× or 4× and use a dedicated 4× model for anime.</p>
       <a href="/ai-image-enhancer/">Learn More</a>
     </article>
-    <article class="product">
+    <article class="product" data-tool="studio">
       <img class="product-icon" src="/media/product-icons/studio.svg" width="96" height="96" alt="">
       <h2>PixelForge Studio</h2>
       <p>Repair sprite edges, swap colors and build material maps.</p>
@@ -110,7 +111,7 @@ if (typeof destination === 'string') location.replace(destination);
       <p>See how denoising and upscaling bring out details in moving footage.</p>
       <a href="/ai-video-enhancer/">Learn More</a>
     </article>
-    <article class="product">
+    <article class="product" data-tool="artshrink">
       <img class="product-icon" src="/media/product-icons/artshrink.svg" width="96" height="96" alt="">
       <h2>ArtShrink</h2>
       <p>Set file size targets, find duplicates and plan texture memory.</p>
