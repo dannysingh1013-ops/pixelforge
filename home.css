@@ -34,25 +34,21 @@ body{background:#050506;color:white;animation:none}
   .studio>p br{display:none}
 }
 
-.product{background-size:100% 100%;background-position:center;aspect-ratio:436/658;padding-inline:4%}
-.product:first-child{background-image:url(/media/preview/product-diagram-video.jpg)}
-.product:nth-child(2){background-image:url(/media/preview/product-diagram-enhancer.jpg)}
-.product:nth-child(3){background-image:url(/media/preview/product-diagram-matting.jpg)}
-.pf-mark{width:22%;margin:0 auto 14px;transition:transform .35s}
-.product:hover .pf-mark{transform:scale(1.09)}
+.product {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-inline: 0;
+}
+.product h2, .product p { padding-inline: 5%; }
+.product-icon {
+  width: clamp(64px, 6vw, 96px);
+  height: auto;
+  margin-bottom: 16px;
+}
+.product > a { margin: auto 0 clamp(26px, 3vw, 46px); }
 .pf-credit{display:block;color:#999;margin:18px auto}
 .pf-credit a{color:#78baff}
-@media(min-width:801px) and (max-width:1060px){.product{aspect-ratio:.55}.product p{font-size:14px;margin-bottom:12px}}
-@media(max-width:425px){.product h2{font-size:25px}.product p{font-size:15px;margin-bottom:12px}.pf-mark{width:19%}.product{aspect-ratio:.61}}
-.pf-diagram{position:absolute;inset:0;pointer-events:none;z-index:-1}
-.product{container-type:inline-size}
-.pf-key{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;line-height:1.12;font-size:3.55cqw;pointer-events:none;color:rgba(var(--glow),.85);text-shadow:0 1px 4px #000}
-.product:nth-child(2) .pf-key:not(:last-child){transform:translate(-50%,-50%) skewY(-30deg);color:#d5c5ff}
-.product:last-child .pf-key{font-size:3.1cqw}
-.product:last-child .pf-key:nth-last-child(4){font-size:5.4cqw;white-space:normal;max-width:25%;color:#ffdda2}
-.product{background-color:var(--base)}
-
-.pf-mark{height:auto;aspect-ratio:1}
 @media(max-width:480px){
   .studio h1{font-size:clamp(30px,9vw,38px)}
   .studio>p{font-size:16px}
@@ -69,4 +65,3 @@ body{background:#050506;color:white;animation:none}
 @media(max-width:800px){footer{backdrop-filter:none}}
 .studio .plan-link{margin:6px}
 .products+.products{margin-top:max(20px,1.7vw)}
-.product .pf-mark{display:block}

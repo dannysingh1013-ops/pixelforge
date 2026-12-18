@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 96 96">
+  <defs>
+    <linearGradient id="rim" x2="55%" y2="100%">
+      <stop stop-color="#ffcc88"/>
+      <stop offset=".53" stop-color="#ffb045"/><stop offset="1" stop-color="#8d6534"/>
+    </linearGradient>
+    <linearGradient id="face" x2="70%" y2="100%">
+      <stop stop-color="#ab7939"/><stop offset=".55" stop-color="#503d2b"/><stop offset="1" stop-color="#2d2116"/>
+    </linearGradient>
+    <path id="symbol" d="m48 24 26 14-26 14-26-14zM23 49l25 14 25-14M23 60l25 14 25-14"/>
+  </defs>
+  <rect x="2" y="3" width="92" height="91" rx="22" fill="#20170e"/>
+  <rect x="2" y="1" width="92" height="91" rx="22" fill="url(#rim)"/>
+  <rect x="4" y="3" width="88" height="87" rx="20" fill="url(#face)"/>
+  <path d="M9 28v-4A18 18 0 0 1 27 6h30" fill="none" stroke="#fff" stroke-opacity=".20" stroke-linecap="round"/>
+  <g fill="none" stroke-width="4.1" stroke-linecap="round" stroke-linejoin="round">
+    <use xlink:href="#symbol" transform="translate(0 .9)" stroke="#100a05" opacity=".4"/>
+    <use xlink:href="#symbol" stroke="#fffdfb"/>
+  </g>
+</svg>
