@@ -55,14 +55,14 @@ if (window.lottie) {
   });
 }
 
-// Play each five-second illustration once when it comes into view.
+// Animate visible previews while motion is enabled.
 const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 document.querySelectorAll('.feature-preview').forEach(video => {
   let visible = false;
   function updatePlayback() {
     if (!visible || document.hidden || motionPreference.matches) {
       video.pause();
-    } else if (!video.ended) {
+    } else {
       video.play().catch(() => {}); // Autoplay restrictions leave the poster visible.
     }
   }

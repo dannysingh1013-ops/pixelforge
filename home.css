@@ -72,6 +72,7 @@ body{background:#050506;color:white;animation:none}
 .product .product-icon{display:block}
 
 .product.product-with-video {
+  background-image: linear-gradient(to bottom, var(--surface), var(--base) 56%);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -84,5 +85,5 @@ body{background:#050506;color:white;animation:none}
   width: 100%;
   height: auto;
   margin-top: auto;
-  mask-image: linear-gradient(transparent, black 8%);
+  mask-image: linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.12) 1.5%, rgb(0 0 0 / 0.88) 4.5%, black 6%);
 }
