@@ -40,6 +40,17 @@ if (!canvas || reduceMotion.matches) {
     new THREE.LineBasicMaterial({ color: 0x78baff, transparent: true, opacity: 0.16 })
   );
   group.add(connector);
+  const temporalGroup = new THREE.Group();
+  [0, 1, 2, 3].forEach((index) => {
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(1.75 + index * 0.32, 0.008, 8, 96),
+      new THREE.MeshBasicMaterial({ color: colors[index % colors.length], transparent: true, opacity: 0.12 - index * 0.018 })
+    );
+    ring.rotation.set(0.7 + index * 0.08, index * 0.32, index * 0.2);
+    ring.position.set(0, -0.5 + index * 0.05, -2.2 - index * 0.2);
+    temporalGroup.add(ring);
+  });
+  group.add(temporalGroup);
   const particles = new THREE.BufferGeometry();
   const points = new Float32Array(180 * 3);
   for (let i = 0; i < points.length; i += 3) {
@@ -64,6 +75,8 @@ if (!canvas || reduceMotion.matches) {
     group.position.y = scrollValue * 0.42;
     tileGroup.rotation.z = Math.sin(elapsed * 0.22) * 0.035;
     tileGroup.position.x = Math.sin(elapsed * 0.16) * 0.08;
+    temporalGroup.rotation.z = elapsed * 0.018 + scrollValue * 0.12;
+    temporalGroup.rotation.x = Math.sin(elapsed * 0.11) * 0.04;
     camera.position.z = 8 - scrollValue * 0.22;
     renderer.render(scene, camera);
     requestAnimationFrame(frame);
