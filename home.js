@@ -10,6 +10,22 @@ if (resolution) {
   showDimensions();
 }
 
+// Give scrolling priority over the secondary card animations.
+let pageScrolling = false;
+let scrollIdleTimer;
+const scrollSubscribers = new Set();
+function updateScrollState(scrolling) {
+  if (pageScrolling === scrolling) return;
+  pageScrolling = scrolling;
+  scrollSubscribers.forEach(sync => sync());
+}
+function onPageScroll() {
+  updateScrollState(true);
+  clearTimeout(scrollIdleTimer);
+  scrollIdleTimer = setTimeout(() => updateScrollState(false), 180);
+}
+window.addEventListener('scroll', onPageScroll, { passive: true });
+
 // Aiarty reference diagrams. The lightweight player does not run expressions.
 if (window.lottie) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
@@ -42,10 +58,11 @@ if (window.lottie) {
     let visible = false;
     function sync() {
       if (reduce.matches) animation.goToAndStop(60,true);
-      else if (visible && !document.hidden) animation.play();
+      else if (visible && !document.hidden && !pageScrolling) animation.play();
       else animation.pause();
     }
     document.addEventListener('visibilitychange', sync);
+    scrollSubscribers.add(sync);
     reduce.addEventListener('change', sync);
     animation.addEventListener('DOMLoaded', sync);
     new IntersectionObserver(([entry]) => {
@@ -66,7 +83,6 @@ function mountLoom(container) {
   let visible = false;
   let paused = false;
   let loading = false;
-  let scrollTimer = 0;
   let engine, video;
 
   function useVideo() {
@@ -123,7 +139,7 @@ function mountLoom(container) {
       return;
     }
     if (engine) {
-      engine.scrollFrameLimit = !!scrollTimer;
+      engine.scrollFrameLimit = pageScrolling;
       engine.start();
     }
     video?.play().catch(() => {
@@ -139,17 +155,7 @@ function mountLoom(container) {
   }
 
   toggle.addEventListener('click', () => setPaused(!paused));
-  function limitRenderingDuringScroll() {
-    if (!visible || paused || motionPreference.matches) return;
-    const starting = !scrollTimer;
-    clearTimeout(scrollTimer);
-    scrollTimer = setTimeout(() => {
-      scrollTimer = 0;
-      sync();
-    }, 120);
-    if (starting) sync();
-  }
-  window.addEventListener('scroll', limitRenderingDuringScroll, { passive: true });
+  scrollSubscribers.add(sync);
   motionPreference.addEventListener('change', sync);
   document.addEventListener('visibilitychange', sync);
   new IntersectionObserver(([entry]) => {
@@ -161,7 +167,7 @@ function mountLoom(container) {
 document.querySelectorAll('.feature-preview').forEach(video => {
   let visible = false;
   function updatePlayback() {
-    if (!visible || document.hidden || motionPreference.matches) {
+    if (!visible || document.hidden || motionPreference.matches || pageScrolling) {
       video.pause();
     } else {
       video.play().catch(() => {}); // Autoplay restrictions leave the poster visible.
@@ -174,12 +180,14 @@ document.querySelectorAll('.feature-preview').forEach(video => {
   observer.observe(video);
   motionPreference.addEventListener('change', updatePlayback);
   document.addEventListener('visibilitychange', updatePlayback);
+  scrollSubscribers.add(updatePlayback);
 });
 
 // Cinetic-style parallax tilt keeps the product surfaces feeling physical.
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches && matchMedia('(pointer:fine)').matches) {
   document.querySelectorAll('.product').forEach(card => {
     card.addEventListener('pointermove', event => {
+      if (pageScrolling || motionPreference.matches) return;
       const bounds = card.getBoundingClientRect();
       const x = (event.clientX - bounds.left) / bounds.width - 0.5;
       const y = (event.clientY - bounds.top) / bounds.height - 0.5;
