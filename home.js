@@ -65,9 +65,13 @@ function mountLoom(container) {
   const toggle = container.querySelector('.pf-loom-toggle');
   let visible = false;
   let paused = false;
-  let video;
+  let loading = false;
+  let engine, video;
 
-  function loadVideo() {
+  function useVideo() {
+    // The same scene, rendered offline for software GPUs and browsers without WebGL2.
+    engine?.dispose();
+    engine = null;
     video = document.createElement('video');
     video.muted = video.loop = video.playsInline = true;
     video.poster = '/media/temporal-loom.webp';
@@ -79,14 +83,45 @@ function mountLoom(container) {
     stage.replaceChildren(video);
   }
 
+  async function load() {
+    loading = true;
+    try {
+      const canvas = document.createElement('canvas');
+      const gl = canvas.getContext('webgl2', { alpha: false, powerPreference: 'high-performance' });
+      const info = gl?.getExtension('WEBGL_debug_renderer_info');
+      const gpu = info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : '';
+      if (!gl?.getExtension('EXT_color_buffer_float') || /swiftshader|llvmpipe|software/i.test(gpu)) {
+        gl?.getExtension('WEBGL_lose_context')?.loseContext();
+        useVideo();
+      } else {
+        const { LoomEngine } = await import('/media/temporal-loom.js');
+        engine = new LoomEngine(stage, { canvas, quality: 'low' });
+        // Match the poster immediately, then send a wave through the lit lattice.
+        engine.seek(4, 8);
+        engine.surge();
+        canvas.addEventListener('webglcontextlost', () => {
+          useVideo();
+          sync();
+        }, { once: true });
+      }
+    } catch (error) {
+      console.warn('Using the rendered Temporal Loom loop.', error);
+      useVideo();
+    }
+    loading = false;
+    sync();
+  }
+
   function sync() {
     const active = visible && !document.hidden && !motionPreference.matches && !paused;
-    if (!video && active) loadVideo();
-    toggle.hidden = motionPreference.matches || !video || !!video?.error;
+    if (!engine && !video && !loading && active) return load();
+    toggle.hidden = motionPreference.matches || (!engine && !video) || !!video?.error;
     if (!active) {
+      engine?.stop();
       video?.pause();
       return;
     }
+    engine?.start();
     video?.play().catch(() => {
       if (video.paused && visible && !document.hidden && !motionPreference.matches) setPaused(true);
     });
