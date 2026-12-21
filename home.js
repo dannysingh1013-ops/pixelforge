@@ -74,3 +74,16 @@ document.querySelectorAll('.feature-preview').forEach(video => {
   motionPreference.addEventListener('change', updatePlayback);
   document.addEventListener('visibilitychange', updatePlayback);
 });
+
+// Cinetic-style parallax tilt keeps the product surfaces feeling physical.
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches && matchMedia('(pointer:fine)').matches) {
+  document.querySelectorAll('.product').forEach(card => {
+    card.addEventListener('pointermove', event => {
+      const bounds = card.getBoundingClientRect();
+      const x = (event.clientX - bounds.left) / bounds.width - 0.5;
+      const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+      card.style.transform = `perspective(1100px) rotateX(${(-y * 2.2).toFixed(2)}deg) rotateY(${(x * 2.2).toFixed(2)}deg) translateY(-3px)`;
+    });
+    card.addEventListener('pointerleave', () => { card.style.transform = ''; });
+  });
+}

@@ -14,7 +14,7 @@ body{background:#050506;color:white;animation:none}
 .pf-motion-rail i::after{content:"";position:absolute;inset:-2px auto -2px -35%;width:34%;background:linear-gradient(90deg,transparent,#fff,transparent);filter:blur(1px);animation:pf-rail-sweep 2.8s cubic-bezier(.4,0,.2,1) infinite}
 @keyframes pf-rail-sweep{to{transform:translateX(420%)}}
 .products{display:grid;grid-template-columns:repeat(3,1fr);width:min(94%,1650px);margin:auto;gap:1.7vw}
-.product{--glow:85,153,255;--surface:#233669;--base:#01081a;position:relative;isolation:isolate;overflow:hidden;border-radius:clamp(24px,3vw,46px);background:linear-gradient(168deg,var(--surface),var(--base) 59%);padding:clamp(26px,3vw,46px) 5% 0;box-shadow:inset 0 1px 0 #ffffff22;transition:transform .4s}
+.product{--glow:85,153,255;--surface:#233669;--base:#01081a;position:relative;isolation:isolate;overflow:hidden;border-radius:clamp(24px,3vw,46px);background:linear-gradient(168deg,var(--surface),var(--base) 59%);padding:clamp(26px,3vw,46px) 5% 0;box-shadow:inset 0 1px 0 #ffffff22,0 20px 80px rgba(var(--glow),.06);transition:transform .4s,box-shadow .4s;transform-style:preserve-3d;will-change:transform}
 .product:nth-child(2){--glow:180,123,255;--surface:#4f418e;--base:#0b051b}
 .product:nth-child(3){--glow:255,176,69;--surface:#503d2b;--base:#100a05}
 .product:hover{transform:translateY(-5px)}
