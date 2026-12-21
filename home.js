@@ -66,6 +66,7 @@ function mountLoom(container) {
   let visible = false;
   let paused = false;
   let loading = false;
+  let scrollTimer = 0;
   let engine, video;
 
   function useVideo() {
@@ -113,7 +114,7 @@ function mountLoom(container) {
   }
 
   function sync() {
-    const active = visible && !document.hidden && !motionPreference.matches && !paused;
+    const active = visible && !document.hidden && !motionPreference.matches && !paused && !scrollTimer;
     if (!engine && !video && !loading && active) return load();
     toggle.hidden = motionPreference.matches || (!engine && !video) || !!video?.error;
     if (!active) {
@@ -135,6 +136,17 @@ function mountLoom(container) {
   }
 
   toggle.addEventListener('click', () => setPaused(!paused));
+  function suspendDuringScroll() {
+    if (!visible || paused || motionPreference.matches) return;
+    const starting = !scrollTimer;
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(() => {
+      scrollTimer = 0;
+      sync();
+    }, 120);
+    if (starting) sync();
+  }
+  window.addEventListener('scroll', suspendDuringScroll, { passive: true });
   motionPreference.addEventListener('change', sync);
   document.addEventListener('visibilitychange', sync);
   new IntersectionObserver(([entry]) => {
