@@ -424,6 +424,7 @@ const PRESETS = {
   Tiny:     { colors: 32,  dither: 0.0 },
 };
 let currentPreset = 'High'; // Default preset
+let currentOptUrl = null;
 
 document.querySelectorAll('.pg-preset-btn').forEach(btn => {
   btn.addEventListener('click', () => {
@@ -630,6 +631,7 @@ async function handleFile(file) {
       optSizeEl.textContent = "Processing...";
       optSizeEl.style.color = "var(--accent-bright)";
       optPrevEl.style.backgroundImage = "none";
+      if (currentOptUrl) { URL.revokeObjectURL(currentOptUrl); currentOptUrl = null; }
       // New run → old result link must not stay clickable.
       downloadBtn.setAttribute('disabled', 'disabled');
       downloadBtn.classList.add('disabled');
@@ -644,6 +646,11 @@ async function handleFile(file) {
         let exportType = file.type === 'image/png' ? 'image/png' : 'image/webp';
         
         canvas.toBlob(async (blob) => {
+          if (!blob) {
+            optSizeEl.textContent = 'Could not export this image. Please try another file.';
+            optSizeEl.style.color = 'var(--red)';
+            return;
+          }
           const optSize = blob.size;
           const optUrl = URL.createObjectURL(blob);
           // Server-authoritative gate: atomically consumes one of the 5 free uses.
@@ -653,6 +660,7 @@ async function handleFile(file) {
           else { optSizeEl.style.color = "var(--red)"; }
 
           optPrevEl.style.backgroundImage = `url(${optUrl})`;
+          currentOptUrl = optUrl;
           downloadBtn.href = optUrl;
           let ext = exportType === 'image/png' ? 'png' : 'webp';
           downloadBtn.download = `pixelforge-optimized.${ext}`;
@@ -896,9 +904,14 @@ async function gateDemo() {
   let data = null;
   try {
     const r = await fetch('/api/usage', { headers: { Accept: 'application/json' }, cache: 'no-store' });
+    if (!r.ok) throw new Error('Usage service unavailable');
     data = await r.json();
   } catch (e) { data = null; }
-  if (!data || data.configured === false) { PF_AUTH.state = 'disabled'; updateUsagePill(null); return true; }
+  if (!data || data.success !== true) {
+    showToast('The demo is temporarily unavailable. Please try again.');
+    return false;
+  }
+  if (data.configured === false) { PF_AUTH.state = 'disabled'; updateUsagePill(null); return true; }
   PF_AUTH.state = 'enabled';
   if (data.googleClientId && data.googleClientId !== PF_AUTH.googleClientId) {
     PF_AUTH.googleClientId = data.googleClientId;
@@ -920,13 +933,16 @@ async function consumeDemoUse() {
     if (!r.ok) {
       if (data && data.code === 'AUTH_REQUIRED') { showGatePopup(); return false; }
       if (data && data.code === 'FREE_LIMIT_REACHED') { showLimitPopup(); return false; }
-      return true; // NOT_CONFIGURED / transient server issue → don't break the demo
+      showToast('The demo is temporarily unavailable. Please try again.');
+      return false;
     }
+    if (!data || data.success !== true) { showToast('The demo is temporarily unavailable. Please try again.'); return false; }
     updateUsagePill({ configured: true, authenticated: true, count: data.count, remaining: data.remaining, limit: data.limit });
     if (data.remaining <= 0) setTimeout(showLimitPopup, 700); // 5th use consumed
     return true;
   } catch (e) {
-    return true; // network failure → don't punish the user
+    showToast('The demo is temporarily unavailable. Please try again.');
+    return false;
   }
 }
 
@@ -935,13 +951,15 @@ async function consumeDemoUse() {
   let data = null;
   try {
     const r = await fetch('/api/usage', { headers: { Accept: 'application/json' }, cache: 'no-store' });
+    if (!r.ok) throw new Error('Usage service unavailable');
     data = await r.json();
-  } catch (e) { /* plain static server without /api → feature off */ }
-  if (!data || data.configured === false) {
+  } catch (e) { /* Keep the demo unavailable until the usage service responds. */ }
+  if (data && data.success === true && data.configured === false) {
     PF_AUTH.state = 'disabled';
     if (usagePill) usagePill.style.display = 'none';
     return;
   }
+  if (!data || data.success !== true) { PF_AUTH.state = 'unknown'; return; }
   PF_AUTH.state = 'enabled';
   PF_AUTH.googleClientId = data.googleClientId || null;
   if (PF_AUTH.googleClientId) initGIS(PF_AUTH.googleClientId);

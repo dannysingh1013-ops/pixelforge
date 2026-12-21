@@ -1,10 +1,19 @@
 // ============ FAQ ACCORDION ============
 document.querySelectorAll('.faq-item').forEach(item=>{
   const q=item.querySelector('.faq-q');
+  const answer=item.querySelector('.faq-a');
   q.addEventListener('click',()=>{
     const open=item.classList.contains('open');
-    document.querySelectorAll('.faq-item').forEach(i=>i.classList.remove('open'));
-    if(!open)item.classList.add('open');
+    document.querySelectorAll('.faq-item').forEach(i=>{
+      i.classList.remove('open');
+      i.querySelector('.faq-q').setAttribute('aria-expanded','false');
+      i.querySelector('.faq-a').hidden=true;
+    });
+    if(!open){
+      item.classList.add('open');
+      q.setAttribute('aria-expanded','true');
+      answer.hidden=false;
+    }
   });
 });
 /* Contact form — delivered via Web3Forms (free form backend; browser-only API).
@@ -33,7 +42,7 @@ document.querySelectorAll('.faq-item').forEach(item=>{
       var subject=encodeURIComponent('[PixelForge] Message from '+name);
       var body=encodeURIComponent('Name: '+name+'\nEmail: '+email+'\n\n'+msg);
       var a=document.createElement('a');
-      a.href='mailto:support@example.com?subject='+subject+'&body='+body;
+      a.href='mailto:danielsinghnegi@gmail.com?subject='+subject+'&body='+body;
       document.body.appendChild(a);a.click();a.remove();
       note.textContent='✓ Opening your email app — hit send there and we\'ll reply within a day.';
       note.classList.add('ok');
@@ -57,10 +66,10 @@ document.querySelectorAll('.faq-item').forEach(item=>{
         note.classList.add('ok');
         form.reset();
       }else{
-        note.textContent='⚠ Couldn\'t send ('+(data&&data.message?data.message:'unknown error')+'). Please email support@example.com directly.';
+        note.textContent='⚠ Couldn\'t send ('+(data&&data.message?data.message:'unknown error')+'). Please email danielsinghnegi@gmail.com directly.';
       }
     }).catch(function(){
-      note.textContent='⚠ Network error — please try again, or email support@example.com.';
+      note.textContent='⚠ Network error — please try again, or email danielsinghnegi@gmail.com.';
     }).finally(function(){btn.disabled=false;btn.textContent='Send message →';});
   });
   function mark(id){var el=document.getElementById(id);el.classList.add('invalid');el.addEventListener('input',function(){el.classList.remove('invalid');},{once:true});}

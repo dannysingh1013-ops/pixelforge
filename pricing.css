@@ -787,3 +787,9 @@ header {
 
 :host { display: block; padding-bottom: 24px; }
 :host [id] { scroll-margin-top: 84px; }
+.pf-market-note { display:flex; align-items:center; justify-content:space-between; gap:24px; margin:0 0 72px; padding:26px 30px; border:1px solid #49306a; border-radius:18px; background:linear-gradient(105deg,#171027,#0b0912); }
+.pf-market-note-label { color:#be91ff; font-size:12px; letter-spacing:.12em; text-transform:uppercase; }
+.pf-market-note h2 { margin-top:8px; font-size:clamp(20px,2vw,28px); }
+.pf-market-note p { max-width:760px; margin-top:7px; color:#c1c6d1; }
+.pf-market-note .btn { flex:none; }
+@media (max-width:740px) { .pf-market-note { display:block; padding:22px; } .pf-market-note .btn { display:inline-flex; margin-top:18px; } }

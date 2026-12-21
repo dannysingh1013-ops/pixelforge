@@ -163,11 +163,13 @@ table.compare .yes{color:var(--green)}table.compare .no{color:var(--text-faint)}
 .step .num{font-size:2.4rem;font-weight:800;color:var(--accent);font-family:var(--mono);line-height:1;margin-bottom:14px}
 .faq-list{max-width:760px;margin:0 auto}
 .faq-item{border-bottom:1px solid var(--border);padding:0}
-.faq-q{padding:22px 0;display:flex;justify-content:space-between;align-items:center; cursor:pointer;font-size:1rem;font-weight:600;user-select:none}
+.faq-q{width:100%;padding:22px 0;display:flex;justify-content:space-between;align-items:center;cursor:pointer;font:600 1rem var(--sans);color:inherit;text-align:left;background:none;border:0;user-select:none}
+.faq-q:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .faq-q .pm{color:var(--accent);font-size:1.2rem;transition:transform .2s}
 .faq-item.open .faq-q .pm{transform:rotate(45deg)}
-.faq-a{max-height:0;overflow:hidden;transition:max-height .3s ease;color:var(--text-dim);font-size:.9rem}
-.faq-item.open .faq-a{max-height:240px;padding-bottom:22px}
+.faq-a{color:var(--text-dim);font-size:.9rem}
+.faq-a[hidden]{display:none}
+.faq-item.open .faq-a{padding-bottom:22px}
 
 /* ============ CONTACT ============ */
 .contact-wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:44px;align-items:start}

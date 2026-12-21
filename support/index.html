@@ -56,28 +56,28 @@
     <h2 class="sec-title" style="text-align:center">Questions, answered.</h2>
     <div class="faq-list">
       <div class="faq-item">
-        <div class="faq-q">Is Pixelforge free? <span class="pm">+</span></div>
-        <div class="faq-a">Try up to five images in the web demo after signing in. <a href="/pricing">Compare plans →</a></div>
+        <button type="button" class="faq-q" aria-expanded="false" aria-controls="faq-answer-1">Is Pixelforge free? <span class="pm">+</span></button>
+        <div class="faq-a" id="faq-answer-1" hidden>Try up to five images in the web demo after signing in. <a href="/pricing">Compare plans →</a></div>
       </div>
       <div class="faq-item">
-        <div class="faq-q">How does the PNG Optimizer work? <span class="pm">+</span></div>
-        <div class="faq-a">It uses lossy color quantization via the WuQuant algorithm. It reduces a 32-bit RGBA image down to a 32–256 color indexed palette, applies Floyd-Steinberg dithering to mask banding, and re-encodes it as an optimized PNG. This achieves 40-90% reduction, similar to TinyPNG.</div>
+        <button type="button" class="faq-q" aria-expanded="false" aria-controls="faq-answer-2">How does the PNG Optimizer work? <span class="pm">+</span></button>
+        <div class="faq-a" id="faq-answer-2" hidden>It uses lossy color quantization via the WuQuant algorithm. It reduces a 32-bit RGBA image down to a 32–256 color indexed palette, applies Floyd-Steinberg dithering to mask banding, and re-encodes it as an optimized PNG. This achieves 40-90% reduction, similar to TinyPNG.</div>
       </div>
       <div class="faq-item">
-        <div class="faq-q">What does the interface look like? <span class="pm">+</span></div>
-        <div class="faq-a">It features a native, 3-column macOS-style layout. A 38px title bar with traffic lights, a 60px left sidebar for switching views, a central workspace for drag-and-drop, and a 280px right sidebar containing all optimization settings, format toggles, and live stats.</div>
+        <button type="button" class="faq-q" aria-expanded="false" aria-controls="faq-answer-3">What does the interface look like? <span class="pm">+</span></button>
+        <div class="faq-a" id="faq-answer-3" hidden>It features a native, 3-column macOS-style layout. A 38px title bar with traffic lights, a 60px left sidebar for switching views, a central workspace for drag-and-drop, and a 280px right sidebar containing all optimization settings, format toggles, and live stats.</div>
       </div>
       <div class="faq-item">
-        <div class="faq-q">Are my images uploaded anywhere? <span class="pm">+</span></div>
-        <div class="faq-a">No. All optimization runs locally on your machine. There is no cloud upload, no telemetry, no phone-home. Your images never leave your device.</div>
+        <button type="button" class="faq-q" aria-expanded="false" aria-controls="faq-answer-4">Are my images uploaded anywhere? <span class="pm">+</span></button>
+        <div class="faq-a" id="faq-answer-4" hidden>No. All optimization runs locally on your machine. There is no cloud upload, no telemetry, no phone-home. Your images never leave your device.</div>
       </div>
       <div class="faq-item">
-        <div class="faq-q">Can I download multiple files at once? <span class="pm">+</span></div>
-        <div class="faq-a">Yes. After optimizing a batch, click "Download All" to automatically package everything into a single ZIP file.</div>
+        <button type="button" class="faq-q" aria-expanded="false" aria-controls="faq-answer-5">Can I download multiple files at once? <span class="pm">+</span></button>
+        <div class="faq-a" id="faq-answer-5" hidden>Yes. After optimizing a batch, click "Download All" to automatically package everything into a single ZIP file.</div>
       </div>
       <div class="faq-item">
-        <div class="faq-q">Which Mac build should I use? <span class="pm">+</span></div>
-        <div class="faq-a">This DMG is for Apple Silicon Macs. Check About This Mac for your chip type. The preview build is unsigned.</div>
+        <button type="button" class="faq-q" aria-expanded="false" aria-controls="faq-answer-6">Which Mac build should I use? <span class="pm">+</span></button>
+        <div class="faq-a" id="faq-answer-6" hidden>This DMG is for Apple Silicon Macs. Check About This Mac for your chip type. The preview build is unsigned.</div>
       </div>
     </div>
   </div>
@@ -93,7 +93,7 @@
       <div class="contact-info">
         <h3>Let's talk</h3>
         <p>Whether you hit a snag with a preset or want to suggest a new format, we're here. Your images never leave your machine — only your message travels.</p>
-        <div class="ci-row"><span class="ic">✉</span> <a href="mailto:support@example.com">support@example.com</a></div>
+        <div class="ci-row"><span class="ic">✉</span> <a href="mailto:danielsinghnegi@gmail.com">danielsinghnegi@gmail.com</a></div>
         <div class="ci-row"><span class="ic">⏱</span> Replies within 1 business day</div>
         <div class="ci-row"><span class="ic">🔒</span> No account, no tracking, 100% private</div>
       </div>
@@ -112,7 +112,7 @@
         </div>
         <input type="text" name="botcheck" class="cf-hp" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
         <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center">Send message →</button>
-        <p class="cf-note" id="cf-note">We'll reply within a day — your message goes straight to our inbox.</p>
+        <p class="cf-note" id="cf-note">We'll open your email app so you can send the message.</p>
       </form>
     </div>
   </div>
