@@ -88,18 +88,3 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches && matchMedia('(poin
   });
 }
 
-const functionPipeline = document.querySelectorAll('.pf-function');
-if (functionPipeline.length) {
-  let activeFunction = 0;
-  let pipelineTimer;
-  const setFunction = index => {
-    activeFunction = index;
-    functionPipeline.forEach((button, buttonIndex) => button.classList.toggle('is-active', buttonIndex === index));
-  };
-  const cycleFunctions = () => { setFunction((activeFunction + 1) % functionPipeline.length); };
-  const startPipeline = () => { clearInterval(pipelineTimer); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) pipelineTimer = setInterval(cycleFunctions, 2800); };
-  functionPipeline.forEach((button, index) => {
-    button.addEventListener('click', () => { setFunction(index); startPipeline(); });
-  });
-  startPipeline();
-}
