@@ -13,24 +13,18 @@ if (resolution) {
 // Aiarty reference diagrams. The lightweight player does not run expressions.
 if (window.lottie) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  document.querySelectorAll('.product').forEach(card => {
+  document.querySelectorAll('.product:not(.product-with-video)').forEach(card => {
     const i = Array.from(card.parentElement.children).indexOf(card);
     const holder = document.createElement('div');
     holder.className = 'pf-diagram';
     holder.setAttribute('aria-hidden', 'true');
     card.append(holder);
     const labels = [
-      [['Restore Details',50,62],['4K',71,70],['Super Resolution',23,77],['Frame Interpolation',73,82],['720p',20,88],['Noise Removal',50,94]],
+      [['Lossless PNG',50,62],['WebP',71,70],['Batch Export',23,77],['Preserve Alpha',73,82],['JPEG',20,88],['Quality Check',50,94]],
       [['Denoise',9,71],['Deblur',28,72],['Upscale',47,70],['More Detail',72,70],['Super Resolution',73,89]],
-      [['Refine Edge',21,94],['E-commerce',11,79],['Creation',20,65],['Semi-transparency',50,62],['Photography',80,65],['Alpha Matting',50,79],['Effects',74,84],['Design',90,79],['Brushes',79,94]]
+      [['PBR Maps',21,94],['Sprites',11,79],['Palette',20,65],['Channels',50,62],['Textures',80,65],['Studio',50,79],['Alpha',74,84],['GPU',90,79],['Validate',79,94]]
     ];
-    const custom = {
-      'image-optimizer':['Lossless PNG','WebP','Batch Export','Preserve Alpha','JPEG','Quality Check'],
-      studio:['PBR Maps','Sprites','Palette','Channels','Textures','Studio','Alpha','GPU','Validate'],
-      artshrink:['Budget','Quality','Scale','Duplicates','Texture Memory']
-    }[card.dataset.tool];
-    for (const [index,[label,x,y]] of labels[i].entries()) {
-      const text = custom?.[index] || label;
+    for (const [text,x,y] of labels[i]) {
       const tag = document.createElement('span');
       tag.className = 'pf-key';
       tag.setAttribute('aria-hidden','true');
@@ -60,3 +54,23 @@ if (window.lottie) {
     }).observe(card);
   });
 }
+
+// Play each five-second illustration once when it comes into view.
+const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+document.querySelectorAll('.feature-preview').forEach(video => {
+  let visible = false;
+  function updatePlayback() {
+    if (!visible || document.hidden || motionPreference.matches) {
+      video.pause();
+    } else if (!video.ended) {
+      video.play().catch(() => {}); // Autoplay restrictions leave the poster visible.
+    }
+  }
+  const observer = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    updatePlayback();
+  });
+  observer.observe(video);
+  motionPreference.addEventListener('change', updatePlayback);
+  document.addEventListener('visibilitychange', updatePlayback);
+});
