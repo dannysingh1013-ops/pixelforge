@@ -5,6 +5,11 @@ body{background:#050506;color:white;animation:none}
 .studio{text-align:center;padding:52px 0 0;background:repeating-linear-gradient(90deg,#0002 0,transparent 6vw,#ffffff05 6.1vw),radial-gradient(ellipse at 50% 68%,#48271177,transparent 65%);width:100%}
 .studio h1{font-size:clamp(38px,4.12vw,72px);line-height:1.13;letter-spacing:-.047em;font-weight:600;padding:0 4%}
 .studio>p{font-size:clamp(18px,1.62vw,27px);line-height:1.42;letter-spacing:-.019em;color:#b9b9bd;max-width:51em;margin:6px auto 48px;width:92%}
+.pf-motion-rail{display:flex;align-items:center;justify-content:center;gap:clamp(10px,1.2vw,20px);width:min(92%,720px);margin:-22px auto 42px;color:#9ea7bb;font-size:clamp(10px, .82vw, 13px);letter-spacing:.16em;text-transform:uppercase}
+.pf-motion-rail span{white-space:nowrap;opacity:.78}
+.pf-motion-rail i{position:relative;display:block;width:clamp(46px,7vw,94px);height:1px;overflow:hidden;background:linear-gradient(90deg,rgba(120,186,255,.15),rgba(120,186,255,.85),rgba(180,123,255,.18))}
+.pf-motion-rail i::after{content:"";position:absolute;inset:-2px auto -2px -35%;width:34%;background:linear-gradient(90deg,transparent,#fff,transparent);filter:blur(1px);animation:pf-rail-sweep 2.8s cubic-bezier(.4,0,.2,1) infinite}
+@keyframes pf-rail-sweep{to{transform:translateX(420%)}}
 .products{display:grid;grid-template-columns:repeat(3,1fr);width:min(94%,1650px);margin:auto;gap:1.7vw}
 .product{--glow:85,153,255;--surface:#233669;--base:#01081a;position:relative;isolation:isolate;overflow:hidden;border-radius:clamp(24px,3vw,46px);background:linear-gradient(168deg,var(--surface),var(--base) 59%);padding:clamp(26px,3vw,46px) 5% 0;box-shadow:inset 0 1px 0 #ffffff22;transition:transform .4s}
 .product:nth-child(2){--glow:180,123,255;--surface:#4f418e;--base:#0b051b}
@@ -28,6 +33,8 @@ body{background:#050506;color:white;animation:none}
 @media(max-width:800px){
 .products{grid-template-columns:1fr;gap:20px;width:min(92%,510px)}
 .product h2{font-size:30px}.product p{min-height:0;font-size:17px}.studio{padding:36px 0 0}.studio>p{margin:16px auto 30px}
+.pf-motion-rail{gap:8px;margin:-8px auto 28px;font-size:9px;letter-spacing:.1em}
+.pf-motion-rail i{width:24px}
 }
 @media(max-width:800px){
   .studio>p{font-size:17px;text-wrap:balance}
