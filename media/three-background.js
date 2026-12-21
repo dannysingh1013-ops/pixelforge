@@ -23,34 +23,6 @@ if (!canvas || reduceMotion.matches) {
     mesh.rotation.set(index * 0.6, index * 0.9, index * 0.2);
     group.add(mesh);
   });
-  // Three floating processing tiles echo the site's Optimize, Enhance and Studio tools.
-  const tileGroup = new THREE.Group();
-  [-1, 0, 1].forEach((position, index) => {
-    const tile = new THREE.Mesh(
-      new THREE.BoxGeometry(1.05, 1.05, 0.16),
-      new THREE.MeshBasicMaterial({ color: colors[index], wireframe: true, transparent: true, opacity: 0.2 })
-    );
-    tile.position.set(position * 2.2, 1.6 - index * 0.35, -1.2);
-    tile.rotation.set(0.4 + index * 0.15, -0.35 + index * 0.25, index * 0.18);
-    tileGroup.add(tile);
-  });
-  group.add(tileGroup);
-  const connector = new THREE.Line(
-    new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-3.1, 1.6, -1.15), new THREE.Vector3(0, 1.25, -1.15), new THREE.Vector3(3.1, .9, -1.15)]),
-    new THREE.LineBasicMaterial({ color: 0x78baff, transparent: true, opacity: 0.16 })
-  );
-  group.add(connector);
-  const temporalGroup = new THREE.Group();
-  [0, 1, 2, 3].forEach((index) => {
-    const ring = new THREE.Mesh(
-      new THREE.TorusGeometry(1.75 + index * 0.32, 0.008, 8, 96),
-      new THREE.MeshBasicMaterial({ color: colors[index % colors.length], transparent: true, opacity: 0.12 - index * 0.018 })
-    );
-    ring.rotation.set(0.7 + index * 0.08, index * 0.32, index * 0.2);
-    ring.position.set(0, -0.5 + index * 0.05, -2.2 - index * 0.2);
-    temporalGroup.add(ring);
-  });
-  group.add(temporalGroup);
   const particles = new THREE.BufferGeometry();
   const points = new Float32Array(180 * 3);
   for (let i = 0; i < points.length; i += 3) {
@@ -73,10 +45,6 @@ if (!canvas || reduceMotion.matches) {
     group.rotation.y = elapsed * 0.055 + scrollValue * 0.22;
     group.rotation.x = Math.sin(elapsed * 0.18) * 0.05 + scrollValue * 0.035;
     group.position.y = scrollValue * 0.42;
-    tileGroup.rotation.z = Math.sin(elapsed * 0.22) * 0.035;
-    tileGroup.position.x = Math.sin(elapsed * 0.16) * 0.08;
-    temporalGroup.rotation.z = elapsed * 0.018 + scrollValue * 0.12;
-    temporalGroup.rotation.x = Math.sin(elapsed * 0.11) * 0.04;
     camera.position.z = 8 - scrollValue * 0.22;
     renderer.render(scene, camera);
     requestAnimationFrame(frame);
