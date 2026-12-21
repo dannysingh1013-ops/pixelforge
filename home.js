@@ -114,7 +114,7 @@ function mountLoom(container) {
   }
 
   function sync() {
-    const active = visible && !document.hidden && !motionPreference.matches && !paused && !scrollTimer;
+    const active = visible && !document.hidden && !motionPreference.matches && !paused;
     if (!engine && !video && !loading && active) return load();
     toggle.hidden = motionPreference.matches || (!engine && !video) || !!video?.error;
     if (!active) {
@@ -122,7 +122,10 @@ function mountLoom(container) {
       video?.pause();
       return;
     }
-    engine?.start();
+    if (engine) {
+      engine.scrollFrameLimit = !!scrollTimer;
+      engine.start();
+    }
     video?.play().catch(() => {
       if (video.paused && visible && !document.hidden && !motionPreference.matches) setPaused(true);
     });
@@ -136,7 +139,7 @@ function mountLoom(container) {
   }
 
   toggle.addEventListener('click', () => setPaused(!paused));
-  function suspendDuringScroll() {
+  function limitRenderingDuringScroll() {
     if (!visible || paused || motionPreference.matches) return;
     const starting = !scrollTimer;
     clearTimeout(scrollTimer);
@@ -146,7 +149,7 @@ function mountLoom(container) {
     }, 120);
     if (starting) sync();
   }
-  window.addEventListener('scroll', suspendDuringScroll, { passive: true });
+  window.addEventListener('scroll', limitRenderingDuringScroll, { passive: true });
   motionPreference.addEventListener('change', sync);
   document.addEventListener('visibilitychange', sync);
   new IntersectionObserver(([entry]) => {

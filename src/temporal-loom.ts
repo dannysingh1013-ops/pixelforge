@@ -2771,6 +2771,8 @@ export class LoomEngine {
 
   // ------------------------------------------------------------------ public API
 
+  scrollFrameLimit = false;
+
   start(): void {
     if (this.running) return;
     this.running = true;
@@ -2779,9 +2781,11 @@ export class LoomEngine {
       if (!this.running) return;
       this.raf = requestAnimationFrame(loop);
       const raw = Math.max(0, (now - this.last) / 1000);
+      // Keep all visual settings while reserving browser time for scrolling.
+      if (this.scrollFrameLimit && raw < 1 / 30 - 0.001) return;
       this.last = now;
       this.frame(Math.min(0.05, raw));
-      this.measure(raw);
+      if (!this.scrollFrameLimit) this.measure(raw);
     };
     this.raf = requestAnimationFrame(loop);
   }
