@@ -517,10 +517,11 @@ main .btn:hover,
   border: 1px solid #28568f;
   border-radius: 16px;
   background: linear-gradient(165deg, #19335f, #0d1320 66%, #090a0b);
-  padding: 0 17px 62px;
-  min-height: 106px;
+  padding: 0 17px 12px;
+  min-height: 0;
 }
-.unlimited summary {
+.unlimited summary,
+.unlimited-summary {
   padding: 12px 0 8px;
   display: flex;
   justify-content: space-between;
@@ -534,7 +535,7 @@ main .btn:hover,
   color: #bbb;
 }
 .models {
-  margin: -63px 18px 11px;
+  margin: 4px 18px 4px;
   line-height: 26px;
   pointer-events: none;
 }
@@ -548,7 +549,7 @@ main .btn:hover,
   color: #999;
 }
 #Basic .models {
-  text-decoration: line-through;
+  text-decoration: none;
 }
 article ul {
   padding-left: 16px;
@@ -627,10 +628,10 @@ aside .btn {
     display: none;
   }
   .unlimited {
-    padding-inline: 10px;
+    padding: 0 10px 10px;
   }
   .models {
-    margin-inline: 10px;
+    margin: 4px 10px 2px;
   }
   .price strong {
     font-size: 30px;

@@ -43,6 +43,11 @@ const quota = (p) =>
 const order = $("#order");
 
 const levels = packages.filter((p) => p.name === "Max");
+const featureSets = {
+  Basic: ["Image Optimizer", "Batch export", "PNG, JPEG and WebP"],
+  Pro: ["Image Optimizer", "AI Image Enhancer", "PixelForge Studio", "ArtShrink"],
+  Max: ["All Pro features", "Video Enhancer", "Image Matting", "Priority updates"],
+};
 const flame =
   '<svg width="12" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1C3 10 17 11 6 8c-7 13 11 20 14 8C22 10 16 9 12 1Z"/></svg>';
 $("#cards").innerHTML = names
@@ -56,9 +61,9 @@ ${name === "Max" ? '<div class="ends">' + levels.map((p) => "<span>" + p.images 
 <div class="price"></div></div>
 <button class="btn" aria-haspopup="dialog">Get ${name} &nbsp; →</button>
 <div class="saving"></div>
-<details class="unlimited"><summary><b>∞ &nbsp;Unlimited</b><span>${name === "Basic" ? "Pro & Max" : "7 days"}  ›</span></summary>
-<div>Preview benefit for Pro and Max only. No models are activated.</div></details>
-<div class="models"><div>◉ &nbsp; Nano Banana 3</div><div>◒ &nbsp; Kling Image 4.0</div></div>
+<div class="unlimited"><div class="unlimited-summary"><b>∞ &nbsp;Unlimited</b><span>${name === "Basic" ? "Pro & Max" : "7 days"}  ›</span></div>
+<div>Includes the PixelForge features listed below.</div>
+<div class="models">${(featureSets[name] || []).map((feature) => `<div>✓ &nbsp; ${feature}</div>`).join("")}</div></div>
 <ul></ul></article>`,
   )
   .join("");
@@ -122,13 +127,7 @@ function render() {
       ? ["40% off", "50% off", "70% off"][i]
       : ["", "17% off", "25% off"][i];
     card(".units").textContent = number(p.images) + " units / month";
-    const generations = i === 0 ? 200 : Math.floor(p.images / 24.89);
-    card(".estimate").innerHTML =
-      "~" +
-      number(generations) +
-      " Nano Banana 2.1 generations<br>~" +
-      Math.floor(p.images / 305) +
-      " Seedance 2.5 videos";
+    card(".estimate").textContent = (featureSets[name] || []).slice(0, 2).join(" · ");
     card(".price").innerHTML =
       (list > equivalent(p) ? "<del>" + money(list) + "</del> " : "") +
       "<strong>" +
@@ -219,20 +218,12 @@ function compare() {
         (p) => (p.name === "Max" ? "40k / 60k / 80k / 100k" : "Fixed"),
       ],
       ["Optimized image", () => "1 use"],
-      [
-        "Nano Banana 2.1",
-        (p) =>
-          p === free
-            ? "Unavailable"
-            : "~" + number(Math.floor(p.images / 24.89)) + " images",
-      ],
-      [
-        "Seedance 2.5",
-        (p) =>
-          p === free
-            ? "Unavailable"
-            : "~" + number(Math.floor(p.images / 305)) + " videos",
-      ],
+      ["Image Optimizer", () => "Included"],
+      ["AI Image Enhancer", (p) => (p === free || p.name === "Basic" ? "Unavailable" : "Included")],
+      ["PixelForge Studio", (p) => (p === free || p.name === "Basic" ? "Unavailable" : "Included")],
+      ["ArtShrink", (p) => (p === free || p.name === "Basic" ? "Unavailable" : "Included")],
+      ["Video Enhancer", (p) => (p.name === "Max" ? "Included" : "Unavailable")],
+      ["Image Matting", (p) => (p.name === "Max" ? "Included" : "Unavailable")],
       [
         "Unlimited preview",
         (p) => (["Pro", "Max"].includes(p.name) ? "7 days" : "Unavailable"),
@@ -274,7 +265,7 @@ function compare() {
 $("#work").onchange = $("#volume").oninput = recommend;
 function recommend() {
   const input = $("#volume"),
-    n = Math.ceil(input.valueAsNumber * Number($("#work").value)),
+    n = Math.ceil(input.valueAsNumber),
     pick = $("#pick");
   const result = $("#result");
   pick.hidden = false;
