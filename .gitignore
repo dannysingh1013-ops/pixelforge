@@ -36,6 +36,7 @@ recovery-codes.txt
 *.mp4
 !media/forge-loop.mp4
 !media/preview/ai-video.mp4
+!media/card-previews/*.mp4
 login-ref-glass.png
 pixelforge-optimized.webp
 .vercel
