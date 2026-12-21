@@ -41,6 +41,7 @@ if (typeof destination === 'string') location.replace(destination);
 <link rel="stylesheet" href="/base.css">
 <link rel="stylesheet" href="/home.css">
 <script defer src="/media/diagrams/lottie_light.min.js"></script>
+<script type="module" src="/media/three-background.js"></script>
 <script defer src="/home.js"></script>
 <script src="/builds.js"></script>
 <link rel="stylesheet" href="/navigation.css">
@@ -48,6 +49,9 @@ if (typeof destination === 'string') location.replace(destination);
 <link rel="stylesheet" href="/brand.css">
 </head>
 <body>
+
+<canvas id="pf-3d-bg" aria-hidden="true"></canvas>
+<div class="pf-3d-vignette" aria-hidden="true"></div>
 
 
 <div class="toast" id="toast"></div>
