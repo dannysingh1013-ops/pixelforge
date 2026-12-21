@@ -4,6 +4,7 @@
   "private": true,
   "description": "PixelForge — official website and login page. Static site + Google login with a server-side 5-image demo limit (Vercel Functions + Neon Postgres).",
   "scripts": {
+    "build:loom": "esbuild src/temporal-loom.ts --bundle --format=esm --minify --outfile=media/temporal-loom.js",
     "start": "node server.js",
     "dev": "node server.js",
     "serve": "node server.js",
@@ -12,5 +13,9 @@
   },
   "dependencies": {
     "pg": "^8.13.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "three": "0.188.0"
   }
 }

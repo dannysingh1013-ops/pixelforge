@@ -5,6 +5,7 @@
 # Local-only reference assets (not part of the website)
 *.mp4
 !media/forge-loop.mp4
+!media/temporal-loom.mp4
 !media/preview/ai-video.mp4
 !media/card-previews/*.mp4
 login-ref-glass.png

@@ -83,6 +83,15 @@ if (typeof destination === 'string') location.replace(destination);
 <header class="studio" id="top">
   <h1>PixelForge — Image Tools for Creators</h1>
   <p>Compress images, upscale photos and prepare game art. <br>Work locally on your Mac or Windows PC.</p>
+  <div class="pf-loom">
+    <div class="pf-loom-stage" aria-hidden="true"></div>
+    <button class="pf-loom-toggle" type="button" hidden aria-label="Pause background animation">
+      <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="currentColor">
+        <path class="pause" d="M5 3h3v14H5zm7 0h3v14h-3z"/>
+        <path class="play" d="M5 3l12 7-12 7z"/>
+      </svg>
+    </button>
+  </div>
   <div class="pf-motion-rail" aria-label="PixelForge workflow">
     <span>Import asset</span><i aria-hidden="true"></i><span>Refine detail</span><i aria-hidden="true"></i><span>Ship clean art</span>
   </div>
