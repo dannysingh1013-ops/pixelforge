@@ -1,0 +1,287 @@
+/* PixelForge purple theme and homepage hero. */
+@font-face {
+  font-family: 'PixelForge DM Sans Bold';
+  src: url('/media/fonts/dm-sans-bold-latin.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+body {
+  background-color: #03020c;
+  background-image:
+    radial-gradient(ellipse 44% 34% at 50% 28%, rgba(111, 43, 224, .27), transparent 78%),
+    radial-gradient(ellipse 30% 22% at 50% 76%, rgba(64, 42, 157, .13), transparent 85%);
+}
+
+.studio,
+.feature-hero {
+  background-color: #03020c;
+  background-image:
+    radial-gradient(ellipse 34% 31% at 50% 32%, rgba(119, 39, 237, .46), transparent 82%),
+    radial-gradient(ellipse 45% 45% at 50% 58%, rgba(40, 31, 153, .32), transparent 85%),
+    linear-gradient(90deg, #03020c 0%, #0a0620 20%, #100b32 50%, #0a0620 80%, #03020c 100%);
+}
+
+:is(h1, .sec-title, .pf-gallery h1, .pf-gallery h2) {
+  font-family: Inter, 'Helvetica Neue', Arial, sans-serif;
+  font-weight: 650;
+  letter-spacing: -.045em;
+  line-height: 1.06;
+  color: #f3f1ff;
+  text-wrap: balance;
+}
+
+:is(.studio h1, .pitch h1, .pf-gallery h1, .sec-title) {
+  background: linear-gradient(105deg, #f5f3ff 10%, #f5f3ff 38%, #c5b4ff 60%, #a66cf2 85%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+:is(.studio > p, .pitch p, .sec-sub) {
+  color: #d4d0e5;
+}
+
+/* The supplied reference frames one centered title against a dark violet stage. */
+.studio {
+  padding-top: clamp(70px, 8vw, 116px);
+}
+.studio .pf-hero-intro {
+  display: inline-flex;
+  white-space: nowrap;
+  margin-top: 14px;
+  padding: 6px 14px;
+  border: 1px solid rgba(168, 122, 255, .34);
+  border-radius: 999px;
+  background: rgba(18, 11, 45, .82);
+  color: #d7c5ff;
+  font-size: 12px;
+  letter-spacing: .04em;
+}
+.studio h1 {
+  width: min(90%, 900px);
+  margin: 20px auto 0;
+  padding: 18px 20px;
+  border: 1px solid rgba(118, 78, 242, .6);
+  box-shadow: 0 0 0 1px rgba(27, 16, 83, .45), inset 0 0 34px rgba(89, 48, 193, .08);
+  background: rgba(8, 6, 27, .35);
+  color: #f4f0ff;
+  font-size: clamp(38px, 4.8vw, 70px);
+  line-height: 1.04;
+}
+.studio h1 em {
+  font-style: normal;
+  color: #b994ff;
+}
+.studio > p {
+  margin: 22px auto 18px;
+}
+.studio .pf-hero-cta {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 11px 19px;
+  border-radius: 8px;
+  background: linear-gradient(95deg, #6942db, #8d58f0);
+  color: white;
+  font-size: 15px;
+  font-weight: 600;
+}
+.pf-nav {
+  background: #05030f;
+  border-bottom: 1px solid rgba(136, 91, 230, .18);
+}
+.pf-nav .pf-bar {
+  width: min(96%, 1380px);
+  margin-inline: auto;
+}
+.pf-nav .pf-pages a,
+.pf-nav .pf-offer > a {
+  font-size: 13px;
+}
+.pf-nav .pf-pages a:hover,
+.pf-nav .pf-offer > a:hover {
+  color: #c7a5ff;
+}
+.studio .products .product {
+  background: radial-gradient(ellipse at 50% 0%, rgba(68, 40, 145, .18), transparent 57%), #070613;
+  border: 1px solid rgba(138, 98, 218, .23);
+  box-shadow: inset 0 1px rgba(195, 165, 255, .11), 0 20px 55px #0006;
+}
+.studio .product > a {
+  background: linear-gradient(100deg, #6439d5, #8a53ea);
+}
+.studio .product > a:hover {
+  background: linear-gradient(100deg, #7951ee, #a371ff);
+}
+@media (max-width: 800px) {
+  .studio { padding-top: 48px; }
+  .studio h1 { width: 92%; font-size: clamp(30px, 8vw, 42px); padding: 16px 12px; }
+}
+
+/* Homepage hero preview based on the supplied full-width violet reference. */
+.pf-nav {
+  background: #080510;
+  border-bottom: 0;
+}
+.pf-nav .pf-bar {
+  position: relative;
+  height: 78px;
+  width: min(94%, 1840px);
+}
+.pf-nav .pf-brand {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+}
+.pf-nav .pf-pages {
+  gap: clamp(15px, 1.6vw, 34px);
+}
+.pf-nav .pf-pages a,
+.pf-nav .pf-offer > a {
+  color: #d2cdda;
+  font-size: clamp(12px, 1vw, 17px);
+  font-weight: 400;
+}
+.pf-nav .pf-offer {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-left: auto;
+}
+.pf-nav .pf-offer > a {
+  padding: 10px 18px;
+  border-radius: 10px;
+  background: #292631;
+  color: white;
+}
+.pf-nav .pf-offer > .pf-nav-download {
+  background: #f6f4f7;
+  color: #121015;
+}
+.studio {
+  position: relative;
+  overflow: hidden;
+  padding-top: clamp(75px, 7vw, 145px);
+  background:
+    radial-gradient(ellipse 58% 440px at 50% 355px, rgba(67, 28, 142, .65), transparent 85%),
+    radial-gradient(ellipse 40% 330px at 50% 720px, rgba(48, 20, 122, .3), transparent 86%),
+    #05030d;
+}
+.studio::before {
+  display: none;
+}
+.studio .pf-hero-intro {
+  position: relative;
+  z-index: 2;
+  margin: 0 auto 45px;
+  padding: 10px 22px;
+  border-color: rgba(221, 202, 255, .52);
+  background: rgba(195, 163, 232, .14);
+  color: #eee3fa;
+  font-size: 16px;
+  letter-spacing: -.015em;
+}
+.studio h1 {
+  width: min(94%, 1260px);
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  background: none;
+  color: #f5e7ff;
+  -webkit-text-fill-color: initial;
+  font-size: clamp(48px, 5.4vw, 108px);
+  font-family: 'PixelForge DM Sans Bold', 'Helvetica Neue', Arial, sans-serif;
+  font-weight: 700;
+  letter-spacing: -.065em;
+  line-height: 1.08;
+}
+.studio h1 em {
+  background: linear-gradient(90deg, #eee0ff, #a04cf4);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.studio > p {
+  width: min(92%, 620px);
+  margin: 42px auto 34px;
+  color: #e7daed;
+  font-size: clamp(16px, 1.4vw, 21px);
+  line-height: 1.5;
+}
+.studio .pf-hero-cta {
+  padding: 16px 30px;
+  border-radius: 12px;
+  background: linear-gradient(110deg, #ad4de8, #6225a2);
+  font-size: 18px;
+  font-weight: 500;
+}
+.studio .pf-loom {
+  height: clamp(230px, 28vw, 450px);
+}
+.studio .pf-loom-stage {
+  opacity: .84;
+  mask-image: linear-gradient(transparent, #0008 20%, black 43% 59%, transparent 90%);
+}
+.studio .pf-motion-rail { margin-bottom: 60px; }
+@media (max-width: 1180px) {
+  .pf-nav .pf-bar { height: 64px; }
+  .pf-nav .pf-brand { left: 50%; }
+  .pf-nav .pf-pages { background: #0b0715; }
+  .pf-nav .pf-offer { display: none; }
+  .pf-nav .pf-toggle { margin-left: auto; }
+  .studio { padding-top: 80px; }
+  .studio .pf-hero-intro { margin-bottom: 34px; }
+  .studio h1 { font-size: clamp(46px, 6vw, 76px); }
+}
+@media (max-width: 600px) {
+  .studio { padding-top: 68px; }
+  .studio .pf-hero-intro { font-size: 12px; margin-bottom: 32px; }
+  .studio h1 { width: 95%; font-size: clamp(35px, 9.2vw, 54px); letter-spacing: -.06em; }
+  .studio > p { margin: 27px auto 26px; font-size: 16px; }
+  .studio .pf-hero-cta { font-size: 15px; padding: 13px 21px; }
+  .studio .pf-loom { height: 245px; }
+}
+
+/* Restore the original PixelForge product navigation in the preview. */
+.pf-nav {
+  background: #050505;
+}
+.pf-nav .pf-bar {
+  width: auto;
+  height: 51px;
+  margin-inline: max(12px, env(safe-area-inset-left));
+}
+.pf-nav .pf-brand {
+  position: static;
+  transform: none;
+  margin-right: auto;
+}
+.pf-nav .pf-pages {
+  gap: clamp(14px, 1.35vw, 28px);
+}
+.pf-nav .pf-pages a,
+.pf-nav .pf-offer > a {
+  color: #999;
+  font-size: clamp(11px, .88vw, 14px);
+  font-weight: 500;
+}
+.pf-nav .pf-offer {
+  display: block;
+  margin-left: clamp(14px, 1.35vw, 28px);
+}
+.pf-nav .pf-offer > a {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: #999;
+}
+@media (max-width: 1180px) {
+  .pf-nav .pf-bar { height: 56px; margin-inline: 8px; }
+  .pf-nav .pf-pages { background: #090909; }
+  .pf-nav .pf-offer { display: none; }
+}

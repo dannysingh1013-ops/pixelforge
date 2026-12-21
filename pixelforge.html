@@ -46,6 +46,7 @@ if (typeof destination === 'string') location.replace(destination);
 <link rel="stylesheet" href="/navigation.css">
 <script defer src="/navigation.js"></script>
 <link rel="stylesheet" href="/brand.css">
+<link rel="stylesheet" href="/theme.css">
 </head>
 <body>
 
@@ -81,8 +82,10 @@ if (typeof destination === 'string') location.replace(destination);
 
 <!-- ============ HERO ============ -->
 <header class="studio" id="top">
-  <h1>PixelForge — Image Tools for Creators</h1>
+  <div class="pf-hero-intro">PixelForge for creators</div>
+  <h1><span>Image Tools for</span><br><span>Creators with <em>PixelForge</em></span></h1>
   <p>Compress images, upscale photos and prepare game art. <br>Work locally on your Mac or Windows PC.</p>
+  <a class="pf-hero-cta" href="/download.htm">Get PixelForge <span aria-hidden="true">→</span></a>
   <div class="pf-loom">
     <div class="pf-loom-stage" aria-hidden="true"></div>
     <button class="pf-loom-toggle" type="button" hidden aria-label="Pause background animation">
@@ -95,7 +98,7 @@ if (typeof destination === 'string') location.replace(destination);
   <div class="pf-motion-rail" aria-label="PixelForge workflow">
     <span>Import asset</span><i aria-hidden="true"></i><span>Refine detail</span><i aria-hidden="true"></i><span>Ship clean art</span>
   </div>
-  <div class="products">
+  <div class="products" id="features">
     <article class="product" data-tool="image-optimizer">
       <img class="product-icon" src="/media/product-icons/image-optimizer.svg" width="96" height="96" alt="">
       <h2>Image Optimizer</h2>
