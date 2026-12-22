@@ -2,7 +2,10 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   const layer = document.createElement('div');
   layer.setAttribute('aria-hidden', 'true');
   // Bloom renders a black backdrop; screen blending preserves the page below.
-  layer.style.cssText = 'position:fixed;inset:0;z-index:2147483646;pointer-events:none;overflow:hidden;mix-blend-mode:screen;background:transparent;';
+  layer.style.cssText = 'position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;mix-blend-mode:screen;background:transparent;';
+  const style = document.createElement('style');
+  style.textContent = 'body{isolation:isolate}.studio{position:relative;z-index:auto!important;isolation:auto!important}.studio>*{position:relative;z-index:1}body>main,body>section,body>footer,body>header:not(.studio){position:relative;z-index:1}';
+  document.head.append(style);
   const canvas = document.createElement('canvas');
   canvas.style.cssText = 'display:block;width:100%;height:100%;pointer-events:none';
   layer.append(canvas);
