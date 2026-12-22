@@ -5,6 +5,7 @@
 // them from the GitHub Releases API via refreshChecksumsFromGitHub).
 const PF_CONFIG = {
   version: '3.1.0',
+  releasePending: true,
   downloads: [
     {
       id: 'windows', platform: 'Windows', icon: 'win', badge: '.exe', file: 'Pixelforge.Setup.3.1.0.exe',
@@ -25,6 +26,17 @@ const PF_CONFIG = {
     }
   ]
 };
+
+// Keep advertised v3.1.0 until its installers are supplied. Never send users to
+// the known missing release assets (including dynamically rendered demo CTAs).
+document.addEventListener('click', event => {
+  const link = event.target.closest?.('a[href]');
+  if (PF_CONFIG.releasePending && link && PF_CONFIG.downloads.some(d => link.href === new URL(d.url, location.href).href)) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    alert('PixelForge v3.1.0 installers are awaiting release. Please check back soon or contact danielsinghnegi@gmail.com.');
+  }
+}, true);
 
 if (['127.0.0.1', 'localhost'].includes(location.hostname)) {
   for (const item of PF_CONFIG.downloads) item.url = '/builds/' + item.file;

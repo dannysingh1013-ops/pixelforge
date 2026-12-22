@@ -25,9 +25,9 @@ function renderDownloads() {
       </div>
       <div class="dl-meta">
         <span>📦 ${d.size}</span>
-        <span>SHA-256 ✓</span>
+        <span>${PF_CONFIG.releasePending ? 'Awaiting release' : 'SHA-256 ✓'}</span>
       </div>
-      <a href="${d.url}" class="dl-btn" rel="noopener">↓ ${d.cta}</a>
+      <a href="${d.url}" class="dl-btn" rel="noopener">${PF_CONFIG.releasePending ? 'v' + PF_CONFIG.version + ' — coming soon' : '↓ ' + d.cta}</a>
     </article>
   `).join('');
 }
@@ -61,6 +61,12 @@ document.querySelector('.sha-panel').addEventListener('click', e => {
 function renderChecksums() {
   const rows = document.getElementById('sha-rows');
   if (!rows) return;
+  if (PF_CONFIG.releasePending) {
+    rows.textContent = 'Verified checksums will be available when v' + PF_CONFIG.version + ' installers are published.';
+    const status = document.querySelector('.sha-head .ok');
+    if (status) status.textContent = 'Awaiting release';
+    return;
+  }
   rows.innerHTML = PF_CONFIG.downloads.map(d => `
     <div class="sha-row" data-hash="${d.sha256}">
       <div class="sha-file">${d.file}</div>
@@ -81,6 +87,7 @@ function formatSize(bytes) {
 }
 
 async function refreshChecksumsFromGitHub() {
+  if (PF_CONFIG.releasePending) return;
   try {
     const repo = PF_CONFIG.downloads[0].url.split('/releases/')[0].replace('https://github.com/', '');
     const tag = `v${PF_CONFIG.version}`;
