@@ -183,6 +183,7 @@ const server = http.createServer((req, res) => {
   if (urlPath === '/' || urlPath === '') urlPath = '/pixelforge.html';
   if (urlPath === '/login') urlPath = '/login.html';
   if (urlPath === '/pricing') urlPath = '/pricing.html';
+  if (/^\/compress\/?$/.test(urlPath)) urlPath = '/compress.html';
 
   if (/^\/(image-optimizer|studio|artshrink|ai-image-enhancer|ai-video-enhancer|ai-image-matting|support)\/?$/.test(urlPath)) {
     urlPath = urlPath.replace(/\/?$/, '/index.html');

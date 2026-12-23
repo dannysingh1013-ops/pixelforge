@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PixelPress by PixelForge · Free online image compressor</title>
+<meta name="description" content="Compress or convert still PNG, JPEG and WebP images locally in your browser.">
+<link rel="icon" href="/media/brand/pf-icon.png"><link rel="stylesheet" href="/compress.css">
+<link rel="stylesheet" href="/compress-upload.css">
+<style>.comparison{overflow-x:auto}.comparison table{width:100%;border-collapse:collapse;font-size:.92rem}.comparison td,.comparison th{text-align:left;padding:12px 8px;border-bottom:1px solid #44324e}.comparison thead{color:#dfc4ff}.comparison td{min-width:80px}</style>
+<style>
+.switch-view,.plan-cards{display:none}
+@media(max-width:600px){
+  .switch-view{display:inline-block;padding:8px 12px;margin-bottom:8px}
+  .pair{display:block}.pair figure:nth-child(2),.pair.export-view figure:first-child{display:none}
+  .pair.export-view figure:nth-child(2){display:block}
+  .plan-cards{display:grid;gap:8px;margin:16px 0}
+  .plan-cards p{margin:0;padding:12px;border:1px solid #463655;border-radius:10px}
+}
+</style></head><body><header><a href="/" aria-label="PixelForge home"><img src="/media/brand/pf-logo.png" alt="PixelForge"></a><nav><a href="/pricing">Pricing</a><a href="/download.htm">Download desktop</a></nav></header>
+<main><h1>PixelPress</h1><p>Make PNG, JPG, and WebP images smaller, right in your browser.</p>
+<section id="drop" aria-label="Choose images">
+<label class="upload-stage">
+  <input id="files" type="file" accept="image/png,image/jpeg,image/webp" multiple aria-label="Choose images" aria-describedby="upload-limits">
+  <span class="upload-copy">
+    <strong>Drop your images here</strong>
+    <span id="upload-limits">PNG, JPG or WebP · Up to 5 MB each</span>
+    <span class="upload-button"><span aria-hidden="true">↑</span> Choose images</span>
+  </span>
+</label>
+<div class="upload-settings"><label>Output format <select id="format"><option value="original">Keep original format</option><option value="webp">Convert to WebP</option><option value="png">Convert to PNG</option><option value="jpeg">Convert to JPEG</option></select></label><span id="allowance"></span></div>
+<p id="matte" hidden><label>JPEG background <input id="matte-color" type="color" value="#ffffff"></label><br>Transparent pixels use this color.</p>
+</section>
+<p id="status" role="status"></p><section id="results" aria-label="Compression results"></section>
+<template id="result"><article><h2></h2><p class="sizes"></p><details><summary>Compare and zoom</summary>
+<label>Zoom <select><option value="1">Fit</option><option value="2">2×</option><option value="4">4×</option></select></label>
+<button type="button" class="switch-view">Show compressed</button>
+<div class="pair"><figure><figcaption>Original</figcaption><div><img alt="Original image"></div></figure><figure><figcaption>Export</figcaption><div><img alt="Exported image"></div></figure></div></details><a class="save">Download</a></article></template>
+<aside id="web-pro"><h2>Compare PixelPress plans</h2><p>Free compression and conversion between PNG, JPEG and WebP are available now. The table shows the planned full offering. Annual prices are in USD.</p>
+<div class="plan-cards"><p><strong>Free · $0</strong><br>20 compressions per session · 5 MB per file</p><p><strong>Pro · $39/year planned</strong><br>Unlimited compressions · 75 MB per file</p><p><strong>Ultra · $149/year planned</strong><br>Folder uploads · 150 MB per file</p></div>
+<details id="plan-details"><summary>Compare all features</summary><div class="comparison"><table><thead><tr><th>Web feature</th><th>Free</th><th>Pro</th><th>Ultra</th></tr></thead><tbody>
+<tr><th>Annual price</th><td>$0</td><td>$39</td><td>$149</td></tr>
+<tr><th>Compressions per session</th><td>20</td><td>Unlimited</td><td>Unlimited</td></tr>
+<tr><th>File size limit</th><td>5 MB</td><td>75 MB</td><td>150 MB</td></tr>
+<tr><th>Conversions per session</th><td>3</td><td>3</td><td>Unlimited</td></tr>
+<tr><th>Background removals</th><td>5/day · 150/month</td><td>20/day · 600/month</td><td>30/day · 900/month</td></tr>
+<tr><th>Removal resolution</th><td>HD</td><td>HD</td><td>4K</td></tr>
+<tr><th>Processing speed</th><td>Standard</td><td>Faster</td><td>Fastest</td></tr>
+<tr><th>Detailed website image report</th><td>Included</td><td>Included</td><td>Included</td></tr>
+<tr><th>Ad-free plan</th><td>—</td><td>Included</td><td>Included</td></tr>
+<tr><th>Folder upload and smallest-format download</th><td>—</td><td>—</td><td>Included</td></tr>
+</tbody></table></div></details>
+<p>Planned format coverage across all tiers includes PNG, JPEG, WebP, AVIF, JPEG XL, HEIC and SVG. Background removal, website reports and paid features are in planning.</p>
+<a href="mailto:danielsinghnegi@gmail.com?subject=PixelForge%20Web%20Pro%20waitlist">Join the Pro waitlist</a> · <a href="mailto:danielsinghnegi@gmail.com?subject=PixelForge%20Web%20Ultra%20waitlist">Join the Ultra waitlist</a></aside></main>
+<script type="module" src="/compress.js"></script><script type="module" src="/cursor-overlay.js"></script></body></html>
