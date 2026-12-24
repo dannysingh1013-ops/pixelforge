@@ -6,11 +6,8 @@
 <link rel="stylesheet" href="/compress-upload.css">
 <style>.comparison{overflow-x:auto}.comparison table{width:100%;border-collapse:collapse;font-size:.92rem}.comparison td,.comparison th{text-align:left;padding:12px 8px;border-bottom:1px solid #44324e}.comparison thead{color:#dfc4ff}.comparison td{min-width:80px}</style>
 <style>
-.switch-view,.plan-cards{display:none}
+.plan-cards{display:none}
 @media(max-width:600px){
-  .switch-view{display:inline-block;padding:8px 12px;margin-bottom:8px}
-  .pair{display:block}.pair figure:nth-child(2),.pair.export-view figure:first-child{display:none}
-  .pair.export-view figure:nth-child(2){display:block}
   .plan-cards{display:grid;gap:8px;margin:16px 0}
   .plan-cards p{margin:0;padding:12px;border:1px solid #463655;border-radius:10px}
 }
@@ -20,19 +17,34 @@
 <label class="upload-stage">
   <input id="files" type="file" accept="image/png,image/jpeg,image/webp" multiple aria-label="Choose images" aria-describedby="upload-limits">
   <span class="upload-copy">
-    <strong>Drop your images here</strong>
+    <strong>Compare your images</strong>
     <span id="upload-limits">PNG, JPG or WebP · Up to 5 MB each</span>
     <span class="upload-button"><span aria-hidden="true">↑</span> Choose images</span>
   </span>
 </label>
-<div class="upload-settings"><label>Output format <select id="format"><option value="original">Keep original format</option><option value="webp">Convert to WebP</option><option value="png">Convert to PNG</option><option value="jpeg">Convert to JPEG</option></select></label><span id="allowance"></span></div>
-<p id="matte" hidden><label>JPEG background <input id="matte-color" type="color" value="#ffffff"></label><br>Transparent pixels use this color.</p>
+<fieldset id="settings"><legend>Optimization settings</legend>
+<label>Output format <select id="format"><option value="original">Original</option><option value="jpeg">JPEG</option><option value="png">PNG</option><option value="webp">WebP</option><option value="webp-target">WebP · target 70–80% reduction</option></select></label>
+<label>Compression preset <select id="png-preset"><option value="256">High Quality</option><option value="128" selected>Balanced</option><option value="64">Small File</option><option value="32">Tiny</option><option value="0">Lossless PNG</option></select></label>
+<label>JPEG / WebP quality <output for="export-quality">85%</output><input id="export-quality" type="range" min="1" max="100" value="85"></label>
+<p>Original resolution preserved</p>
+<div id="png-controls"><h3>PNG optimizer</h3><small>Small File targets 70% savings and Tiny targets 80%. Actual savings depend on the artwork.</small>
+<label>Color palette <output for="palette">128</output><input id="palette" type="range" min="2" max="256" value="128"></label>
+<label>Dithering strength <output for="dither">0.50</output><input id="dither" type="range" min="0" max="1" step="0.01" value="0.50"></label>
+<label><input id="alpha" type="checkbox" checked> Preserve alpha</label>
+<label><input id="optimize" type="checkbox" checked> Optimize PNG colors</label></div>
+<label><input id="flatten" type="checkbox"> Flatten transparency</label>
+<label id="matte" hidden>Background color <input id="matte-color" type="color" value="#ffffff"></label>
+<details><summary>Advanced options</summary>
+<label><input id="strip" type="checkbox" checked> Always strip source metadata</label><small>Re-encoded files omit source metadata. Turn this off to allow a smaller original file to pass through.</small>
+<label id="jpeg-control"><input id="progressive" type="checkbox"> Progressive JPEG</label></details>
+</fieldset><small id="allowance"></small>
 </section>
-<p id="status" role="status"></p><section id="results" aria-label="Compression results"></section>
-<template id="result"><article><h2></h2><p class="sizes"></p><details><summary>Compare and zoom</summary>
-<label>Zoom <select><option value="1">Fit</option><option value="2">2×</option><option value="4">4×</option></select></label>
-<button type="button" class="switch-view">Show compressed</button>
-<div class="pair"><figure><figcaption>Original</figcaption><div><img alt="Original image"></div></figure><figure><figcaption>Export</figcaption><div><img alt="Exported image"></div></figure></div></details><a class="save">Download</a></article></template>
+<p id="status" role="status"></p><p id="totals" hidden></p><section id="results" aria-label="Compression results"></section>
+<template id="result"><article class="inspector">
+<div class="tools"><h2></h2><div class="magnify" hidden><button aria-label="Zoom out">−</button><output></output><button aria-label="Zoom in">+</button><button>Fit</button></div><a class="save" hidden>Download output</a><button class="close" aria-label="Close comparison" hidden>×</button></div>
+<div class="panels"><section><h3>Original <span class="original-size"></span></h3><div class="pane" tabindex="0"><img alt="Original image" draggable="false"></div></section>
+<section><h3>Output <span class="output-size">Processing…</span></h3><div class="pane" tabindex="0"><img alt="Compressed output" draggable="false" hidden></div></section></div>
+<p class="sizes" role="status"></p></article></template>
 <aside id="web-pro"><h2>Compare PixelPress plans</h2><p>Free compression and conversion between PNG, JPEG and WebP are available now. The table shows the planned full offering. Annual prices are in USD.</p>
 <div class="plan-cards"><p><strong>Free · $0</strong><br>20 compressions per session · 5 MB per file</p><p><strong>Pro · $39/year planned</strong><br>Unlimited compressions · 75 MB per file</p><p><strong>Ultra · $149/year planned</strong><br>Folder uploads · 150 MB per file</p></div>
 <details id="plan-details"><summary>Compare all features</summary><div class="comparison"><table><thead><tr><th>Web feature</th><th>Free</th><th>Pro</th><th>Ultra</th></tr></thead><tbody>
