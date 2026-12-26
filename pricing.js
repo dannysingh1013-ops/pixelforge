@@ -9,7 +9,7 @@ import {
 
 const $ = (selector) => document.querySelector(selector);
 const number = (value) => value.toLocaleString("en-US");
-import { money, estimatedINR } from "./currency.js";
+import { money, estimatedINR, currency } from "./currency.js";
 document.addEventListener("currencychange", render);
 const names = demoCatalog.map((p) => p.name);
 const compared = new Set(names);
@@ -297,7 +297,8 @@ function openOrder(name) {
   order.showModal();
 }
 function summary() {
-  $("#inr-total").textContent = "Estimated test total " + estimatedINR(checkoutPrice(paymentSelection()));
+  $("#inr-total").hidden = currency === "INR";
+  $("#inr-total").textContent = "Estimated INR total " + estimatedINR(checkoutPrice(paymentSelection()));
   const extra = extras()[chosen];
   $("#order details").hidden = !!extra;
   if (extra) {
@@ -313,7 +314,7 @@ function summary() {
   $("#summary").innerHTML =
     `<h3>${chosen} · ${quota(p)}</h3>${money(equivalent(p))}/month · ${total(p)}
     ${discount ? "<p>First bill discount −" + money(discount) + "</p>" : ""}
-    <h3>Preview total &nbsp; ${money(amount - discount)}</h3>`;
+    <h3>Total &nbsp; ${money(amount - discount)}</h3>`;
   $("#message").textContent = !offer
     ? ""
     : discount
@@ -506,7 +507,7 @@ async function startCheckout() {
       modal:{ondismiss:() => {
         if (finished) return;
         order.showModal();
-        $("#pay-status").textContent = failure || "Checkout closed. You can retry when ready.";
+        $("#pay-status").textContent = failure || "Checkout closed.";
       }},
     });
     checkout.on("payment.failed", event => {

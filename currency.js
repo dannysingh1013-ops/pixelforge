@@ -7,7 +7,7 @@ const rates = {USD:1, INR:92.78, GBP:0.78216, EUR:0.93534, CAD:1.4356, AUD:1.536
 let date = '2026-12-26';
 let country = new Intl.Locale(navigator.language).region;
 let formatter;
-let currency;
+export let currency;
 const key = 'pixelforge-currency';
 selector.add(new Option('Automatic', 'auto'));
 for (const code of Object.keys(rates)) selector.add(new Option(code, code));
@@ -25,7 +25,7 @@ function apply() {
   selector.options[0].text = 'Automatic · ' + automatic;
   currency = selector.value === 'auto' ? automatic : selector.value;
   formatter = new Intl.NumberFormat(currency === 'INR' ? 'en-IN' : navigator.language, {
-    style: 'currency', currency, minimumFractionDigits: 0
+    style: 'currency', currency, minimumFractionDigits: currency === "INR" ? 2 : 0
   });
   document.querySelector('#rate-note').textContent = currency === 'USD' ? 'USD base prices' : currency + ' estimates · rates as of ' + date;
   for (const node of document.querySelectorAll('[data-usd]')) {
