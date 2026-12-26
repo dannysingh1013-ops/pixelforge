@@ -90,7 +90,7 @@ async function refreshChecksumsFromGitHub() {
   if (PF_CONFIG.releasePending) return;
   try {
     const repo = PF_CONFIG.downloads[0].url.split('/releases/')[0].replace('https://github.com/', '');
-    const tag = `v${PF_CONFIG.version}`;
+    const tag = PF_CONFIG.releaseTag;
     const res = await fetch(`https://api.github.com/repos/${repo}/releases/tags/${tag}`, {
       headers: { 'Accept': 'application/vnd.github+json' },
       signal: AbortSignal.timeout(8000)
