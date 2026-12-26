@@ -1,3 +1,6 @@
+const threadCount = 16;
+const trailMs = 220;
+
 function startTrails(canvas) {
   const ctx = canvas.getContext('2d');
   const points = [];
@@ -11,20 +14,20 @@ function startTrails(canvas) {
   }
   function draw(now) {
     ctx.clearRect(0, 0, innerWidth, innerHeight);
-    while (points.length && now - points[0].time > 450) points.shift();
+    while (points.length && now - points[0].time > trailMs) points.shift();
     frame = 0;
     if (points.length < 2) return;
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < threadCount; i++) {
       ctx.beginPath();
       for (const p of points) {
         const age = Math.max(0, now - p.time);
-        const angle = i * Math.PI / 3 + age / 65;
+        const angle = i * 2 * Math.PI / threadCount + age / 65;
         const radius = Math.min(14, age / 10);
         ctx.lineTo(p.x + radius * Math.cos(angle), p.y + radius * Math.sin(angle));
       }
       ctx.strokeStyle = 'hsl(' + (hue + i * 17) + ' 95% 70%)';
-      ctx.globalAlpha = Math.min(1, (450 - now + points.at(-1).time) / 250);
-      ctx.lineWidth = 1.4;
+      ctx.globalAlpha = Math.min(1, (trailMs - now + points.at(-1).time) / 110);
+      ctx.lineWidth = 0.75;
       ctx.stroke();
     }
     frame = requestAnimationFrame(draw);
@@ -56,6 +59,7 @@ async function syncCursor() {
   if (!pageActive) return;
   const layer = document.createElement('div');
   layer.setAttribute('aria-hidden', 'true');
+  layer.className = 'pf-cursor';
   // Bloom renders a black backdrop; screen blending preserves the page below.
   layer.style.cssText = 'position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;mix-blend-mode:screen;background:transparent;';
   const style = document.createElement('style');
@@ -82,7 +86,7 @@ async function syncCursor() {
     if (software) return fallback();
     const {default:TubesCursor} = await import('/media/tubes-library.js');
     if (generation !== cursorGeneration) return;
-    const app = TubesCursor(canvas, {tubes:{count:6,minRadius:0.002,maxRadius:0.018,colors:['#5e72e4','#8965e0','#f5365c'],lights:{intensity:200,colors:['#21d4fd','#b721ff','#f4d03f','#11cdef']}}});
+    const app = TubesCursor(canvas, {tubes:{count:threadCount,minRadius:0.0015,maxRadius:0.011,minTubularSegments:17,maxTubularSegments:51,lerp:0.65,noise:0.03,colors:['#5e72e4','#8965e0','#f5365c'],lights:{intensity:200,colors:['#21d4fd','#b721ff','#f4d03f','#11cdef']}}});
     const randomColors = count => Array.from({length:count}, () => '#' + Math.floor(Math.random()*0x1000000).toString(16).padStart(6,'0'));
     const changeColors = () => {
       app.tubes.setColors(randomColors(3));

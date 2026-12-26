@@ -1,0 +1,96 @@
+#pf-appearance {
+  display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;
+  border-radius:50%;border:1px solid #ffffff38;background:#1c1926;color:#f7efff;
+  padding:0;margin:0 0 0 12px;cursor:pointer;-webkit-app-region:no-drag;
+}
+#pf-appearance:is(:hover,:focus-visible){outline:2px solid #9966ed;outline-offset:1px}
+body > #pf-appearance{position:fixed;top:12px;right:12px;z-index:10}
+.pf-light #pf-appearance{background:#f5f1ff;color:#542995;border-color:#dcd1f0}
+@media(max-width:1180px){.pf-bar #pf-appearance{order:-1;margin:0 6px 0 0}.pf-bar .pf-brand{order:-2}}
+@media(max-width:520px){body>header:has(>nav){flex-wrap:wrap;row-gap:6px}body>header>nav{font-size:12px}}
+html.pf-light {
+  color-scheme:light; background:#fff;
+  --ink:#211839;--copy:#514b65;--violet:#6524b6;--edge:#ded8ed;
+  --bg:#fff;--bg-card:#fff;--panel:#fff;--line:var(--edge);--border:var(--edge);
+  --text:var(--ink);--muted:var(--copy);--text-dim:var(--copy);--mint:var(--violet);
+  --bg-window:#fbfaff;--bg-panel:#fff;--bg-input:#fff;--bg-modal:#fff;--bg-toolbar:#f6f4fc;
+  --text-primary:var(--ink);--text-secondary:var(--copy);--text-muted:var(--copy);
+}
+.pf-light body,.pf-light .studio,.pf-light .feature-hero,.pf-light .layout {
+  color:var(--ink);background:radial-gradient(ellipse 62% 460px at 50% 240px,#e8dbff,transparent),#fff;
+}
+.pf-light :is(.pf-nav,.pf-nav .pf-bar,body>header,.topbar,.pf-pages.visible){
+  background:#fff;color:var(--ink);border-color:var(--edge)
+}
+.pf-light .pf-lockup::after,.pf-light header>a>img[src*="pf-logo"]{filter:brightness(0)}
+.pf-light :is(.pf-nav .pf-pages a,.pf-nav .pf-offer>a,.pf-nav .pf-toggle,.back,header nav a){color:var(--copy)}
+.pf-light .pf-nav a:is(:hover,[aria-current]){color:var(--violet)}
+.pf-light :is(.studio h1,.feature-hero h1,.pf-gallery h1,.sec-title,h1,.sign-in h1,.title){
+  color:var(--ink);-webkit-text-fill-color:currentColor
+}
+.pf-light .studio h1 em{background-image:linear-gradient(105deg,#45218a,#8825db)}
+.pf-light :is(.studio>p,.sec-sub,.pf-motion-rail,.pitch p,.intro,.secondary,main>p,.dl-note,.sign-in p){color:var(--copy)}
+.pf-light :is(.studio .pf-hero-intro,.sec-eyebrow,.eyebrow){background:#f7f3ff;color:var(--violet);border-color:#d9c5fa}
+.pf-light .studio .pf-loom-stage{mask-image:linear-gradient(transparent,#000 40% 60%,transparent 88%)}
+.pf-light :is(.product,.product h2,.product h3,.unlimited,.pf-stage,.comparison,footer,.inspector){color:#faf8ff}
+.pf-light :is(.product,.unlimited,.pf-stage,footer,.inspector){color-scheme:dark;--text:#fff;--text-dim:#c5bed6;--muted:#c5bed6}
+.pf-light :is(.panel,.plan-cards article,.sha-panel,.faq-item,.cf-field input,.cf-field textarea,dialog,.currency-bar select){
+  background:#fff;color:var(--ink);border-color:var(--edge)
+}
+.pf-light :is(.panel,.plan-cards article){box-shadow:0 8px 30px #45218a0c}
+.pf-light :is(.panel h3,.panel .price,.panel .units,.faq-q,.faq-a,.pf-gallery h2,.pf-help h2,.currency-bar,.models+ul){color:var(--ink)}
+.pf-light :is(.btn.primary,.pf-hero-cta,.plan-link,.upload-button){color:white;background-color:var(--violet)}
+.pf-light :is(.estimate,.saving,.ends,.bill,.panel small,.pf-market-note,.plan-cards p){color:var(--copy)}
+.pf-light .pf-gallery,.pf-light .pf-help{background:transparent;color:var(--ink)}
+.pf-light #drop{background:linear-gradient(135deg,#faf8ff,#eee7ff);border-color:#9878ce;color:var(--ink)}
+.pf-light #drop :is(p,small,strong,h2,span):not(.upload-button){color:var(--copy)}
+/* The WebGL bloom buffer is black. Blend its light counterpart onto white. */
+.pf-light .pf-cursor{mix-blend-mode:multiply!important;filter:invert(1) hue-rotate(180deg)}
+.pf-light .sign-in,.pf-light .upload-stage,.pf-light #Basic .panel,
+.pf-light #Pro .panel,.pf-light #finder .pair,.pf-light #packs .pair,
+.pf-light .pf-market-note,.pf-light .bill,.pf-light thead th,.pf-light .group th{
+  background:#f8f6ff;color:var(--ink);border-color:var(--edge)
+}
+.pf-light #Pro .panel{background:linear-gradient(150deg,#e4efff,#fff)}
+.pf-light #Pro .panel::before,.pf-light .panel::before{opacity:.14}
+.pf-light :is(#Pro .price,.price strong,.panel p,.ends .active,.pf-market-note p,
+  .pf-market-note-label,td,.tools a,.sign-in .secondary,.pitch .actions a:not(.plan-link),
+  .pf-gallery .sec-sub,.faq-a p,#order small,.panel li){color:var(--copy)}
+.pf-light :is(.panel .price strong,#drop .upload-copy strong){color:var(--ink)}
+.pf-light :is(.btn,.primary,.switch button,.popular,.unlimited,.scales,.levels div){color:white}
+.pf-light .btn,.pf-light .btn.primary{background:#6324b2;color:#fff}
+.pf-light .btn:hover{background:#461886}
+.pf-light .switch button[aria-pressed=true]{color:#452180}
+.pf-light .pf-hero-cta{position:relative;z-index:2}
+.pf-light .studio .pf-loom-stage{mask-image:linear-gradient(transparent 12%,#000 44% 58%,transparent 88%)}
+.pf-light :is(#web-pro,#png-controls,.plan-cards article){background:#f8f6ff;color:var(--ink);border-color:var(--edge)}
+.pf-light #png-controls :is(p,small,label),.pf-light #allowance{color:var(--copy)}
+.pf-light :is(#methods label,#methods label:has(:checked),#order input:not([type=radio])){background:#f7f5ff;color:var(--ink)}
+.pf-light #methods label:has(:checked){border-color:var(--violet);background:#ede5ff}
+.pf-light .pf-nav .pf-pages.visible a{color:var(--ink)}
+.pf-light .pf-nav .pf-pages.visible a:hover{color:var(--violet)}
+@media(max-width:520px){
+  body>header:has(>nav) img{max-width:86px}
+  body>header>nav{display:flex;gap:8px}
+  body>header>nav a{margin:0;font-size:11px}
+  body>header #pf-appearance{margin-left:2px}
+}
+.pf-light :is(.wrap ul,.wrap p,.wrap .tools,.saving b,.preview,.pf-gallery small,
+  .pf-choices button,.tool-list button,.sec-sub,.pf-gallery>p,#web-pro p,
+  #settings output,#settings summary,#png-controls output,#web-pro td,.pitch small){
+  color:var(--copy)
+}
+.pf-light :is(.pf-choices button,.tool-list button,#settings select,.upload-settings select,
+  #web-pro select,.currency-bar select,.wrap select){background:white;color:var(--ink);border-color:var(--edge)}
+.pf-light :is(.pf-choices,.tool-list) button[aria-pressed=true]{color:white;background:var(--violet)}
+.pf-light .panel small{color:white}
+.pf-light #Pro small{color:#164cad}
+.pf-light .wrap .switch button[aria-pressed=true]{background:white;color:var(--violet)}
+.pf-light footer{background:#12101d}
+.pf-light footer :is(a,p,.foot-bottom){color:#d2cde0}
+.pf-light footer .pf-lockup::after{filter:none}
+.pf-light .pf-nav .pf-bar .pf-brand{margin-right:auto}
+@media(max-width:1180px){
+  .pf-nav .pf-bar .pf-toggle{margin-left:0}
+  .pf-bar #pf-appearance{margin-left:auto}
+}
