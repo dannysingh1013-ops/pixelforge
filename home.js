@@ -80,7 +80,6 @@ if (loom) mountLoom(loom);
 function mountLoom(container) {
   const stage = container.querySelector('.pf-loom-stage');
   const toggle = container.querySelector('.pf-loom-toggle');
-  const motionBlocked = () => motionPreference.matches && !document.documentElement.hasAttribute('data-pf-motion');
   let visible = false;
   let paused = false;
   let loading = false;
@@ -104,11 +103,6 @@ function mountLoom(container) {
   async function load() {
     loading = true;
     try {
-      if (new URLSearchParams(location.search).get('effects') === 'lite') {
-        useVideo();
-        loading = false;
-        return sync();
-      }
       const canvas = document.createElement('canvas');
       const gl = canvas.getContext('webgl2', { alpha: false, powerPreference: 'high-performance' });
       const info = gl?.getExtension('WEBGL_debug_renderer_info');
@@ -126,11 +120,10 @@ function mountLoom(container) {
         let last = 0, stalls = 0;
         function observeFrames(now) {
           if (!engine) return;
-          const playing = visible && !document.hidden && !paused && !motionBlocked();
+          const playing = visible && !document.hidden && !paused;
           stalls = playing && last && now - last > 250 ? stalls + 1 : 0;
           last = playing ? now : 0;
           if (stalls >= 5) {
-            window.dispatchEvent(new Event('pf-slow-renderer'));
             useVideo();
             sync();
             return;
@@ -153,9 +146,9 @@ function mountLoom(container) {
   }
 
   function sync() {
-    const active = visible && !document.hidden && !motionBlocked() && !paused;
+    const active = visible && !document.hidden && !paused;
     if (!engine && !video && !loading && active) return load();
-    toggle.hidden = motionBlocked() || (!engine && !video) || !!video?.error;
+    toggle.hidden = (!engine && !video) || !!video?.error;
     if (!active) {
       engine?.stop();
       video?.pause();
@@ -166,7 +159,7 @@ function mountLoom(container) {
       engine.start();
     }
     video?.play().catch(() => {
-      if (video.paused && visible && !document.hidden && !motionBlocked()) setPaused(true);
+      if (video.paused && visible && !document.hidden) setPaused(true);
     });
   }
 
@@ -178,9 +171,7 @@ function mountLoom(container) {
   }
 
   toggle.addEventListener('click', () => setPaused(!paused));
-  window.addEventListener('pf-motion-change', sync);
   scrollSubscribers.add(sync);
-  motionPreference.addEventListener('change', sync);
   document.addEventListener('visibilitychange', sync);
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;

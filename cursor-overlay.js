@@ -46,8 +46,6 @@ function startTrails(canvas) {
   };
 }
 
-let lightweight = new URLSearchParams(location.search).get('effects') === 'lite';
-const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 let cleanupCursor = () => {};
 let cursorGeneration = 0;
 let pageActive = true;
@@ -55,7 +53,7 @@ async function syncCursor() {
   const generation = ++cursorGeneration;
   cleanupCursor();
   cleanupCursor = () => {};
-  if ((motionPreference.matches && !effectsEnabled) || !pageActive) return;
+  if (!pageActive) return;
   const layer = document.createElement('div');
   layer.setAttribute('aria-hidden', 'true');
   // Bloom renders a black backdrop; screen blending preserves the page below.
@@ -75,7 +73,6 @@ async function syncCursor() {
     cleanupCursor = () => { stop(); layer.remove(); style.remove(); };
   }
   try {
-    if (lightweight) return fallback();
     const gl = document.createElement('canvas').getContext('webgl2');
     if (!gl) return fallback();
     const info = gl.getExtension('WEBGL_debug_renderer_info');
@@ -100,33 +97,6 @@ async function syncCursor() {
     if (generation === cursorGeneration) fallback();
   }
 }
-window.addEventListener('pf-slow-renderer', () => {
-  lightweight = true;
-  syncCursor();
-}, { once: true });
-let effectsEnabled = false;
-try { effectsEnabled = sessionStorage.getItem('pf-effects') === 'on'; } catch {}
-const effectsButton = document.createElement('button');
-effectsButton.type = 'button';
-effectsButton.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:20;border:1px solid #9672de;border-radius:24px;background:#171224;color:white;padding:11px 16px;font:500 14px system-ui;cursor:pointer';
-document.body.append(effectsButton);
-function updateEffects() {
-  effectsButton.hidden = !motionPreference.matches;
-  effectsButton.textContent = effectsEnabled ? 'Disable effects' : 'Enable effects';
-  document.documentElement.toggleAttribute('data-pf-motion', effectsEnabled);
-  window.dispatchEvent(new Event('pf-motion-change'));
-  syncCursor();
-}
-effectsButton.addEventListener('click', () => {
-  effectsEnabled = !effectsEnabled;
-  try { sessionStorage.setItem('pf-effects', effectsEnabled ? 'on' : 'off'); } catch {}
-  updateEffects();
-});
-motionPreference.addEventListener('change', () => {
-  effectsEnabled = false;
-  try { sessionStorage.removeItem('pf-effects'); } catch {}
-  updateEffects();
-});
 window.addEventListener('pagehide', () => { pageActive = false; syncCursor(); });
 window.addEventListener('pageshow', event => { if(event.persisted) { pageActive = true; syncCursor(); } });
-updateEffects();
+syncCursor();
