@@ -1,7 +1,7 @@
 let snapshot;
 let refreshAfter = 0;
 
-module.exports = async function currency(req, res) {
+async function getRates() {
   if (Date.now() >= refreshAfter) {
     try {
       const response = await fetch('https://api.frankfurter.dev/v2/rates?base=USD&quotes=INR,GBP,EUR,AUD,CAD,JPY,AED', {
@@ -20,7 +20,14 @@ module.exports = async function currency(req, res) {
       refreshAfter = Date.now() + 300000;
     }
   }
+  return snapshot;
+}
+
+module.exports = async function currency(req, res) {
+  const snapshot = await getRates();
   res.setHeader('Cache-Control', 'private, no-store');
   res.setHeader('Content-Type', 'application/json');
   res.end(JSON.stringify({country: req.headers['x-vercel-ip-country'], ...snapshot}));
 };
+
+module.exports.getRates = getRates;

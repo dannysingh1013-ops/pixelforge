@@ -40,3 +40,35 @@ export function demoDiscount(code, p, period) {
     ? Math.round(p.yearly / 10)
     : 0;
 }
+
+const businesses = [20, 40, 80, 160, 240, 400, 500, 750, 1000, 1500];
+export function extraPlans(index, count) {
+  const k = businesses[index];
+  return {
+    Business: {
+      name: "Business",
+      images: k * 1000,
+      monthly: k * 250,
+      yearly: k * 1440,
+    },
+    Pack: {
+      name: "Pack",
+      images: count * 2000,
+      price: Math.round((count * 1999) / 5),
+    },
+  };
+}
+
+export function checkoutPrice({chosen, period, images, offer}) {
+  if (!['monthly', 'yearly'].includes(period) || !Number.isSafeInteger(images)) return null;
+  if (chosen === 'Pack') {
+    const count = images / 2000;
+    return Number.isInteger(count) && count >= 1 && count <= 250 ? extraPlans(0,count).Pack.price : null;
+  }
+  if (chosen === 'Business') {
+    const index = businesses.indexOf(images / 1000);
+    return index >= 0 ? extraPlans(index,1).Business[period] : null;
+  }
+  const plan = packages.find(p => p.name === chosen && p.images === images);
+  return plan ? plan[period] - demoDiscount(offer, plan, period) : null;
+}

@@ -802,3 +802,27 @@ header {
 @media (min-width: 741px) and (max-width: 960px) {
   #cards .price strong { font-size: clamp(21px, 2.85vw, 27px); }
 }
+#order [hidden] { display:none; }
+#pay-status { overflow-wrap:anywhere; }
+#order { width:min(780px,96vw); max-height:92dvh; overflow:auto; }
+.checkout-grid { display:grid; grid-template-columns:1fr 1fr; gap:24px; margin:22px 0; }
+#methods { min-width:0; border:0; padding:0; margin:0; }
+#methods legend,#inr-total { font-weight:700; }
+#methods label { display:flex; align-items:center; gap:12px; border:1px solid #423954; padding:14px; margin:10px 0; border-radius:12px; cursor:pointer; }
+#methods label:has(:checked) { border-color:#ab80ff; background:#291c44; }
+#methods input { width:17px; height:17px; margin:0; accent-color:#9760ef; }
+#order small { display:block; color:#c4bed2; line-height:1.45; margin-top:4px; }
+.bill { min-width:0; background:#171326; border-radius:16px; padding:18px; }
+.bill #summary { padding:0; background:transparent; }
+.bill .row { display:flex; flex-wrap:wrap; gap:6px; }
+.bill .row input { flex:1; min-width:70px; }
+#receipt { text-align:center; }
+.checkmark { margin:auto; border-radius:50%; width:56px; line-height:56px; color:#75f7b0; background:#153c33; font-size:30px; }
+#receipt dl { display:grid; grid-template-columns:auto 1fr; gap:12px; text-align:left; }
+#receipt dd { margin:0; text-align:right; overflow-wrap:anywhere; }
+@media(max-width:660px) {
+  #order,#receipt { padding:18px; }
+  .checkout-grid { grid-template-columns:100%; gap:14px; }
+  #methods label { padding:10px; }
+  #order .eyebrow { padding-right:24px; }
+}

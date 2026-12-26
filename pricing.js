@@ -1,4 +1,6 @@
 import {
+  checkoutPrice,
+  extraPlans,
   demoCatalog,
   packages,
   cheapest,
@@ -7,7 +9,7 @@ import {
 
 const $ = (selector) => document.querySelector(selector);
 const number = (value) => value.toLocaleString("en-US");
-import { money } from "./currency.js";
+import { money, estimatedINR } from "./currency.js";
 document.addEventListener("currencychange", render);
 const names = demoCatalog.map((p) => p.name);
 const compared = new Set(names);
@@ -57,23 +59,8 @@ ${name === "Max" ? '<div class="ends">' + levels.map((p) => "<span>" + p.images 
 <ul></ul></article>`,
   )
   .join("");
-const businesses = [20, 40, 80, 160, 240, 400, 500, 750, 1000, 1500];
 function extras() {
-  const k = businesses[+$("#business").value],
-    count = +$("#pack").value;
-  return {
-    Business: {
-      name: "Business",
-      images: k * 1000,
-      monthly: k * 250,
-      yearly: k * 1440,
-    },
-    Pack: {
-      name: "Pack",
-      images: count * 2000,
-      price: Math.round((count * 1999) / 5),
-    },
-  };
+  return extraPlans(+$("#business").value, +$("#pack").value);
 }
 function updateExtras() {
   const { Business: b, Pack: pack } = extras();
@@ -294,12 +281,23 @@ function recommend() {
   };
 }
 
+let resumePayment = false;
+let authenticated = false;
+const pendingPayments = new Map();
+function paymentSelection() {
+  const item = extras()[chosen] || plan(chosen);
+  return {chosen, period, offer, images:item.images};
+}
 function openOrder(name) {
+  $("#pay-status").textContent = "";
   chosen = name;
+  $("#pay").hidden = !authenticated;
+  $("#pay").textContent = pendingPayments.has(JSON.stringify(paymentSelection())) ? "Retry verification" : "Continue to Razorpay";
   summary();
   order.showModal();
 }
 function summary() {
+  $("#inr-total").textContent = "Estimated test total " + estimatedINR(checkoutPrice(paymentSelection()));
   const extra = extras()[chosen];
   $("#order details").hidden = !!extra;
   if (extra) {
@@ -343,6 +341,7 @@ function remember() {
   sessionStorage.setItem(
     key,
     JSON.stringify({
+      method: $("#methods input:checked").value,
       business: $("#business").value,
       pack: $("#pack").value,
       chosen: order.open ? chosen : null,
@@ -358,6 +357,9 @@ if (new URLSearchParams(location.search).has("resume")) {
   const saved = JSON.parse(sessionStorage.getItem(key) || "{}");
   sessionStorage.removeItem(key);
   history.replaceState(null, "", "/pricing");
+  for (const radio of document.querySelectorAll("#methods input")) {
+    if (radio.value === saved.method) radio.checked = true;
+  }
   if (saved.period === "monthly") period = "monthly";
   if (packages.some((p) => p.name === "Max" && p.images === saved.capacity))
     capacity = saved.capacity;
@@ -365,7 +367,8 @@ if (new URLSearchParams(location.search).has("resume")) {
   $("#business").value = saved.business ?? 2;
   $("#pack").value = saved.pack ?? 5;
   if ([...names, "Business", "Pack"].includes(saved.chosen))
-    openOrder(saved.chosen);
+    resumePayment = true;
+  if (resumePayment) openOrder(saved.chosen);
 }
 function showUsage() {
   $("#usage").textContent =
@@ -386,7 +389,10 @@ fetch("/api/usage", { cache: "no-store" })
       $("#free").textContent = "Free web demo · Current plan";
       $("#account").textContent = "Live demo";
       $("#account").href = "/#playground";
+      authenticated = true;
       $("#signin").hidden = true;
+      $("#pay").hidden = false;
+      if (resumePayment && order.open) startCheckout();
     }
     showUsage();
     render();
@@ -395,3 +401,125 @@ fetch("/api/usage", { cache: "no-store" })
     $("#usage").textContent =
       "Account usage unavailable. Estimates assume the full free allowance.";
   });
+
+let checkoutScript;
+function loadCheckout() {
+  if (window.Razorpay) return Promise.resolve();
+  if (!checkoutScript) {
+    checkoutScript = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = "https://checkout.razorpay.com/v1/checkout.js";
+      script.onload = resolve;
+      script.onerror = () => {
+        checkoutScript = null;
+        reject(new Error("Razorpay could not load. Check your connection and retry."));
+      };
+      document.head.append(script);
+    });
+  }
+  return checkoutScript;
+}
+
+async function paymentRequest(endpoint, body) {
+  const response = await fetch("/api/" + endpoint, {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(body),
+  });
+  const result = await response.json();
+  if (!response.ok) {
+    if (response.status === 401 && result.message?.includes("sign in")) {
+      $("#signin").hidden = false;
+      $("#pay").hidden = true;
+    }
+    throw new Error(result.message || "Payment service unavailable.");
+  }
+  return result;
+}
+
+async function verifyPayment(selection) {
+  const button = $("#pay");
+  button.disabled = true;
+  $("#pay-status").textContent = "Checking payment…";
+  try {
+    const result = await paymentRequest("verify-payment", pendingPayments.get(selection));
+    if (!result.success) throw new Error("Verification incomplete.");
+    const receipt = $("#receipt");
+    const fields = receipt.querySelector("dl");
+    fields.replaceChildren();
+    for (const [title, value] of [
+      ["Plan", result.plan],
+      ["Test amount", (result.amount / 100).toLocaleString("en-IN", {style:"currency",currency:"INR"})],
+      ["Method", result.method.toUpperCase()],
+      ["Payment ID", result.paymentId],
+      ["Order ID", result.orderId],
+      ["Payment time", new Date(result.created * 1000).toLocaleString()],
+    ]) {
+      const label = document.createElement("dt");
+      const detail = document.createElement("dd");
+      label.textContent = title;
+      detail.textContent = value;
+      fields.append(label, detail);
+    }
+    order.close();
+    receipt.showModal();
+    pendingPayments.delete(selection);
+    button.hidden = true;
+  } catch (error) {
+    $("#pay-status").textContent = error.message;
+    button.textContent = "Retry verification";
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function startCheckout() {
+  const button = $("#pay");
+  if (button.disabled) return;
+  const request = paymentSelection();
+  const selection = JSON.stringify(request);
+  if (pendingPayments.has(selection)) return verifyPayment(selection);
+  button.disabled = true;
+  $("#pay-status").textContent = "Preparing secure checkout…";
+  try {
+    await loadCheckout();
+    const data = await paymentRequest("create-order", request);
+    if (!order.open || chosen !== request.chosen || period !== request.period ||
+        offer !== request.offer || (extras()[chosen] || plan(chosen)).images !== request.images) return;
+    let finished = false;
+    let failure;
+    const method = $("#methods input:checked").value;
+    const checkout = new window.Razorpay({
+      config: {display: {
+        blocks: {preferred: {name:"Preferred payment method", instruments:[{method}]}},
+        sequence:["block.preferred"], preferences:{show_default_blocks:true},
+      }},
+      key:data.key_id, order_id:data.order_id, amount:data.amount, currency:data.currency,
+      name:"PixelForge", description:chosen + " · " + (chosen === "Pack" ? "One-time pack" : period),
+      theme:{color:"#7242d7"},
+      handler: response => {
+        finished = true;
+        pendingPayments.set(selection, response);
+        order.showModal();
+        verifyPayment(selection);
+      },
+      modal:{ondismiss:() => {
+        if (finished) return;
+        order.showModal();
+        $("#pay-status").textContent = failure || "Checkout closed. You can retry when ready.";
+      }},
+    });
+    checkout.on("payment.failed", event => {
+      failure = event.error?.description || "Payment failed. Please retry.";
+      $("#pay-status").textContent = failure;
+    });
+    order.close();
+    checkout.open();
+  } catch (error) {
+    if (!order.open) order.showModal();
+    $("#pay-status").textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+}
+$("#pay").onclick = startCheckout;

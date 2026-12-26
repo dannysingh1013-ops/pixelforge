@@ -1,35 +1,11 @@
-const film = document.getElementById('forge-film');
-const playback = document.getElementById('playback');
-const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
-const filmSource = film.querySelector('source');
-
-async function playFilm() {
-  playback.hidden = false;
-  if (!filmSource.src) {
-    filmSource.src = filmSource.dataset.src;
-    film.load();
-  }
-  try {
-    await film.play();
-  } catch {
-    playback.textContent = 'Play video';
-  }
+const fromPricing = new URLSearchParams(location.search).get('from') === 'pricing';
+if (fromPricing) {
+  document.querySelector('#sign-in-title').textContent = 'Sign in to PixelForge';
+  document.querySelector('.intro').textContent = 'Continue to your plan and Razorpay test checkout.';
+  const back = document.querySelector('.secondary');
+  back.href = '/pricing';
+  back.textContent = 'Back to plans';
 }
-
-playback.addEventListener('click', () => {
-  if (film.paused) playFilm();
-  else film.pause();
-});
-film.addEventListener('play', () => { playback.textContent = 'Pause video'; });
-film.addEventListener('pause', () => { playback.textContent = 'Play video'; });
-filmSource.addEventListener('error', () => { playback.hidden = true; });
-motionPreference.addEventListener('change', event => {
-  if (event.matches) film.pause();
-});
-
-playback.hidden = false;
-if (!motionPreference.matches) playFilm();
-
 const googleSlot = document.getElementById('google-sign-in');
 const demo = document.getElementById('demo-sign-in');
 const status = document.getElementById('auth-status');
@@ -41,7 +17,7 @@ function returnToSite(user) {
   } catch {
     // The site can still recover the account from its session cookie.
   }
-  location.replace(new URLSearchParams(location.search).get('from') === 'pricing' ? '/pricing?resume=1' : '/');
+  location.replace(fromPricing ? '/pricing?resume=1' : '/pricing');
 }
 
 async function signIn(credential) {
@@ -59,6 +35,11 @@ async function signIn(credential) {
     const data = await response.json();
     if (!response.ok || !data.success || !data.user) {
       status.textContent = data.message || 'Sign-in failed. Please try again.';
+      return;
+    }
+    const session = await fetch('/api/usage', {cache:'no-store'}).then(r => r.json());
+    if (!session.authenticated) {
+      status.textContent = 'Allow site cookies and try signing in again.';
       return;
     }
     returnToSite(data.user);

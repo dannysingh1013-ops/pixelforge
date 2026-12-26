@@ -15,6 +15,8 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
+const configPath = path.join(require('os').homedir(), '.config', 'pixelforge', '.env');
+if (fs.existsSync(configPath)) process.loadEnvFile(configPath);
 const ROOT = __dirname;
 const HOST = process.env.PF_HOST || '127.0.0.1';
 const PORT = Number(process.env.PF_PORT) || 8080;
@@ -147,7 +149,7 @@ const builds = new Map([
   ['/builds/Pixelforge-3.1.0-arm64.dmg', 'mac/Pixelforge-3.1.0-arm64.dmg'],
 ]);
 
-const server = http.createServer((req, res) => {
+const server = http.createServer(async (req, res) => {
   let urlPath;
   try {
     urlPath = decodeURIComponent(new URL(req.url, `http://${req.headers.host || HOST}`).pathname);
@@ -176,6 +178,13 @@ const server = http.createServer((req, res) => {
     });
   }
 
+  if (urlPath === '/api/create-order' || urlPath === '/api/verify-payment') {
+    req.localTestUser = demoUserFor(req);
+    if (!req.localTestUser) return json(res, 401, {message:'Please sign in.'});
+    try { req.body = JSON.parse(await readBody(req)); }
+    catch { return json(res, 400, {message:'Invalid JSON.'}); }
+    return require('./api/_checkout')[urlPath.endsWith('create-order') ? 'create' : 'verify'](req, res);
+  }
   if (urlPath === '/api/currency') return require('./api/currency')(req, res);
   if (urlPath.startsWith('/api/')) {
     return handleApi(req, res, urlPath).catch(() => json(res, 500, { success: false, code: 'SERVER_ERROR' }));
@@ -192,7 +201,7 @@ const server = http.createServer((req, res) => {
 
   const filePath = path.normalize(path.join(ROOT, urlPath));
   const rel = path.relative(ROOT, filePath);
-  if (rel.startsWith('..') || path.isAbsolute(rel)) { res.writeHead(403); return res.end('Forbidden'); }
+  if (rel.split(path.sep).some(part => part.startsWith('.')) || rel.startsWith('..') || path.isAbsolute(rel)) { res.writeHead(403); return res.end('Forbidden'); }
 
   fs.stat(filePath, (err, stats) => {
     if (err || !stats.isFile()) {

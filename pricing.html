@@ -34,7 +34,7 @@
         <a class="pf-mobile-price" href="/pricing">Pricing</a>
         <a href="/store.htm">Store</a>
         <a href="/#playground">Live demo</a>
-        <a id="account" href="/login.html?from=pricing">Sign in</a>
+        <a id="account" href="/login?from=pricing">Sign in</a>
       </div>
     </div>
     <button type="button" class="pf-toggle" aria-label="Navigation" aria-controls="navigation" aria-expanded="false">☰</button>
@@ -243,11 +243,19 @@
     </footer>
     <dialog id="order" aria-labelledby="orderTitle">
       <button class="close" aria-label="Close summary">×</button>
-      <div class="eyebrow">Pricing preview</div>
-      <h2 id="orderTitle">Order summary</h2>
+      <div class="eyebrow">PixelForge · Razorpay test mode</div>
+      <h2 id="orderTitle">Review your order</h2>
+      <div class="checkout-grid">
+        <fieldset id="methods"><legend>Payment preference</legend>
+          <label><input type="radio" name="method" value="upi" checked><span>UPI<small>Google Pay, PhonePe or CRED</small></span></label>
+          <label><input type="radio" name="method" value="card"><span>Credit or debit card<small>Enter card details in Razorpay</small></span></label>
+          <label><input type="radio" name="method" value="netbanking"><span>Netbanking<small>Choose your bank in Razorpay</small></span></label>
+          <small>Razorpay shows eligible apps and other methods for your device. Test mode simulates payments.</small>
+        </fieldset>
+        <div class="bill">
       <div id="summary"></div>
       <details>
-        <summary>Try a demo offer code</summary>
+        <summary>Apply a promo code</summary>
         <form>
           <label for="code"
             >PREVIEW10 · 10% off the first yearly Pro bill</label
@@ -260,15 +268,20 @@
         </form>
         <div id="message" role="status"></div>
       </details>
-      <p>
-        This is a preview. No payment will be taken and your access stays the
-        same.
-      </p>
-      <a class="btn primary" id="signin" href="/login.html?from=pricing"
-        >Sign in and return to preview</a
-      >
+      <p id="inr-total"></p>
+      <small>One-time INR test payment. No real charge or subscription.</small>
+      </div></div>
+      <p id="pay-status" role="status"></p>
+      <a class="btn primary" id="signin" href="/login?from=pricing">Sign in to checkout</a>
+      <button class="btn primary" id="pay" hidden>Continue to Razorpay</button>
       <button class="btn close">Back to plans</button>
     </dialog>
+  <dialog id="receipt" aria-labelledby="paid-title">
+    <div class="checkmark" aria-hidden="true">✓</div>
+    <h2 id="paid-title">Test payment successful</h2>
+    <p>No money was charged. Your plan stays the same.</p>
+    <dl></dl><button class="btn primary close">Back to plans</button>
+  </dialog>
   <script type="module" src="/cursor-overlay.js"></script>
 </body>
 </html>

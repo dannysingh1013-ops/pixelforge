@@ -46,3 +46,7 @@ fetch('/api/currency').then(response => response.json()).then(data => {
   }
   apply();
 }).catch(() => {});
+
+export function estimatedINR(cents) {
+  return (cents * rates.INR / 100).toLocaleString('en-IN', {style:'currency',currency:'INR'});
+}

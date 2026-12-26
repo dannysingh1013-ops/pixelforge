@@ -16,7 +16,8 @@
     "@jsquash/oxipng": "^2.3.0",
     "fast-png": "^6.4.0",
     "image-q": "^4.0.0",
-    "pg": "^8.13.0"
+    "pg": "^8.13.0",
+    "razorpay": "^2.9.9"
   },
   "devDependencies": {
     "esbuild": "0.28.2",
