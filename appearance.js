@@ -22,6 +22,7 @@
     }
     button.onclick = () => {
       const light = root.classList.toggle('pf-light');
+      window.dispatchEvent(new Event("pf-theme-change"));
       try { localStorage.setItem(key, light ? 'light' : 'dark'); } catch {}
       render();
     };

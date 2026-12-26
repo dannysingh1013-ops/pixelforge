@@ -44,8 +44,7 @@ html.pf-light {
 .pf-light .pf-gallery,.pf-light .pf-help{background:transparent;color:var(--ink)}
 .pf-light #drop{background:linear-gradient(135deg,#faf8ff,#eee7ff);border-color:#9878ce;color:var(--ink)}
 .pf-light #drop :is(p,small,strong,h2,span):not(.upload-button){color:var(--copy)}
-/* The WebGL bloom buffer is black. Blend its light counterpart onto white. */
-.pf-light .pf-cursor{mix-blend-mode:multiply!important;filter:invert(1) hue-rotate(180deg)}
+.pf-light .pf-cursor{display:none}
 .pf-light .sign-in,.pf-light .upload-stage,.pf-light #Basic .panel,
 .pf-light #Pro .panel,.pf-light #finder .pair,.pf-light #packs .pair,
 .pf-light .pf-market-note,.pf-light .bill,.pf-light thead th,.pf-light .group th{
@@ -94,3 +93,56 @@ html.pf-light {
   .pf-nav .pf-bar .pf-toggle{margin-left:0}
   .pf-bar #pf-appearance{margin-left:auto}
 }
+
+/* Light surfaces and text. Keep white lettering on artwork and solid buttons. */
+html.pf-light {
+  --ink:#171327;
+  --copy:#39344d;
+  --violet:#541aa2;
+  --bg-elev:#f5f3fa;
+  --border-soft:#dfdaea;
+  --text-faint:#544e67;
+  --accent-bright:#54249f;
+  --green:#08673d;
+  --red:#a82340;
+}
+.pf-light :is(.feature-hero,.studio,.layout) {
+  background:radial-gradient(ellipse 65% 440px at 50% 240px,#ede5ff,transparent),#fff;
+}
+.pf-light #enhance {
+  background:radial-gradient(ellipse at center,#ede7ff,transparent 72%),#fff;
+}
+.pf-light :is(.studio h1 em,.sec-title em) {
+  background-image:linear-gradient(100deg,#421578,#6a1ab1);
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+.pf-light :is(.pitch>span,.sample figcaption a,.pf-credit a,.profile-card .tier,
+  .format-col h4,.pg-dropzone .icon,.ci-row :is(a,.ic),.faq-q .pm,.dl-version,
+  .dl-note a,.sha-copy,#enhance output,#web-pro summary,#web-pro a:not(.action),
+  .pf-gallery small,.pf-gallery>a,.pitch .actions a+a){color:var(--violet)}
+.pf-light :is(.feature p,.pf-credit,.pg-algo,.pipeline-mock .info .st,
+  .pipeline-mock .head .t,#web-pro th,#finder #result,#finder #result p,
+  .currency-bar small,.faq-a,.pf-gallery p){color:var(--copy)}
+.pf-light .sha-head .ok{color:#08673d}
+.pf-light :is(#finder #result,.pipeline-mock,.pg-toolbar,.pg-dropzone){background:#f7f5ff;border-color:var(--edge)}
+.pf-light :is(.compare span,.screen span,.pf-label){color:white;background:#100c22e6}
+.pf-light .foot-col h5{color:#fff}
+.pf-light :is(.dl-btn,.pf-hero-cta,.product>a,.btn-primary,.plan-link,.upload-button){
+  background:linear-gradient(110deg,#7231bc,#502094);color:white
+}
+.pf-light #drop .upload-button span{color:white}
+.pf-light .currency-bar #rate-note{color:#422178;background:#eae2fd}
+.pf-light :is(.cf-field input,.cf-field textarea,#order input)::placeholder{color:#605970;opacity:1}
+.pf-light :is(.feature .scales,.unlimited,.inspector,.pf-stage,footer){--text-faint:#c7c2da;--accent-bright:#ceb3ff}
+.pf-light .feature footer p{color:#d2cde0}
+.pf-light #loadingScreen{background:#fff}
+.pf-light #loadingScreen :is(.loading-version,.loading-tagline){color:var(--copy)}
+.pf-light :is(#finder input:not([type=range]),#order input:not([type=radio]),.filters input:not([type=checkbox])){
+  color:var(--ink);background:#fff;border-color:#9286ac
+}
+.pf-light dialog :is(p,small,.close:not(.btn)),.pf-light #order small{color:var(--copy)}
+.pf-light #order .bill{background:#f2edff;color:var(--ink)}
+.pf-light #order #summary{color:var(--ink);background:transparent}
+.pf-light .unlimited .models,.pf-light #Basic .models,.pf-light #Basic .unlimited b{color:#edf1ff}
+.pf-light .inspector .tools .save{color:white;background:#6026ab}

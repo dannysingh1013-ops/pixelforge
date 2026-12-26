@@ -56,7 +56,7 @@ async function syncCursor() {
   const generation = ++cursorGeneration;
   cleanupCursor();
   cleanupCursor = () => {};
-  if (!pageActive) return;
+  if (!pageActive || document.documentElement.classList.contains('pf-light')) return;
   const layer = document.createElement('div');
   layer.setAttribute('aria-hidden', 'true');
   layer.className = 'pf-cursor';
@@ -101,6 +101,7 @@ async function syncCursor() {
     if (generation === cursorGeneration) fallback();
   }
 }
+window.addEventListener('pf-theme-change', syncCursor);
 window.addEventListener('pagehide', () => { pageActive = false; syncCursor(); });
 window.addEventListener('pageshow', event => { if(event.persisted) { pageActive = true; syncCursor(); } });
 syncCursor();
