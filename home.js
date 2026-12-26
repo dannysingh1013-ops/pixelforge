@@ -104,6 +104,11 @@ function mountLoom(container) {
   async function load() {
     loading = true;
     try {
+      if (new URLSearchParams(location.search).get('effects') === 'lite') {
+        useVideo();
+        loading = false;
+        return sync();
+      }
       const canvas = document.createElement('canvas');
       const gl = canvas.getContext('webgl2', { alpha: false, powerPreference: 'high-performance' });
       const info = gl?.getExtension('WEBGL_debug_renderer_info');
@@ -117,7 +122,24 @@ function mountLoom(container) {
         // Match the poster immediately, then send a wave through the lit lattice.
         engine.seek(4, 8);
         engine.surge();
+        // Fall back only after sustained stalls in a visible, playing scene.
+        let last = 0, stalls = 0;
+        function observeFrames(now) {
+          if (!engine) return;
+          const playing = visible && !document.hidden && !paused && !motionBlocked();
+          stalls = playing && last && now - last > 250 ? stalls + 1 : 0;
+          last = playing ? now : 0;
+          if (stalls >= 5) {
+            window.dispatchEvent(new Event('pf-slow-renderer'));
+            useVideo();
+            sync();
+            return;
+          }
+          requestAnimationFrame(observeFrames);
+        }
+        requestAnimationFrame(observeFrames);
         canvas.addEventListener('webglcontextlost', () => {
+          if (!engine) return;
           useVideo();
           sync();
         }, { once: true });

@@ -46,6 +46,7 @@ function startTrails(canvas) {
   };
 }
 
+let lightweight = new URLSearchParams(location.search).get('effects') === 'lite';
 const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 let cleanupCursor = () => {};
 let cursorGeneration = 0;
@@ -74,6 +75,7 @@ async function syncCursor() {
     cleanupCursor = () => { stop(); layer.remove(); style.remove(); };
   }
   try {
+    if (lightweight) return fallback();
     const gl = document.createElement('canvas').getContext('webgl2');
     if (!gl) return fallback();
     const info = gl.getExtension('WEBGL_debug_renderer_info');
@@ -98,6 +100,10 @@ async function syncCursor() {
     if (generation === cursorGeneration) fallback();
   }
 }
+window.addEventListener('pf-slow-renderer', () => {
+  lightweight = true;
+  syncCursor();
+}, { once: true });
 let effectsEnabled = false;
 try { effectsEnabled = sessionStorage.getItem('pf-effects') === 'on'; } catch {}
 const effectsButton = document.createElement('button');
