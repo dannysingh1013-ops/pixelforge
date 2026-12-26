@@ -1,3 +1,51 @@
+function startTrails(canvas) {
+  const ctx = canvas.getContext('2d');
+  const points = [];
+  let frame, hue = 260;
+  function resize() {
+    const scale = Math.min(devicePixelRatio, 2);
+    canvas.width = innerWidth * scale;
+    canvas.height = innerHeight * scale;
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    ctx.lineCap = 'round';
+  }
+  function draw(now) {
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    while (points.length && now - points[0].time > 450) points.shift();
+    frame = 0;
+    if (points.length < 2) return;
+    for (let i = 0; i < 6; i++) {
+      ctx.beginPath();
+      for (const p of points) {
+        const age = Math.max(0, now - p.time);
+        const angle = i * Math.PI / 3 + age / 65;
+        const radius = Math.min(14, age / 10);
+        ctx.lineTo(p.x + radius * Math.cos(angle), p.y + radius * Math.sin(angle));
+      }
+      ctx.strokeStyle = 'hsl(' + (hue + i * 17) + ' 95% 70%)';
+      ctx.globalAlpha = Math.min(1, (450 - now + points.at(-1).time) / 250);
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+    }
+    frame = requestAnimationFrame(draw);
+  }
+  function move(e) {
+    points.push({x:e.clientX, y:e.clientY, time:performance.now()});
+    if (!frame) frame = requestAnimationFrame(draw);
+  }
+  function recolor() { hue = (hue + 137) % 360; }
+  resize();
+  window.addEventListener('resize', resize);
+  document.addEventListener('pointermove', move, {passive:true});
+  document.addEventListener('click', recolor, true);
+  return () => {
+    cancelAnimationFrame(frame);
+    window.removeEventListener('resize', resize);
+    document.removeEventListener('pointermove', move);
+    document.removeEventListener('click', recolor, true);
+  };
+}
+
 const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 let cleanupCursor = () => {};
 let cursorGeneration = 0;
@@ -19,7 +67,16 @@ async function syncCursor() {
   layer.append(canvas);
   document.body.append(layer);
   cleanupCursor = () => { layer.remove(); style.remove(); };
+  function fallback() {
+    const replacement = canvas.cloneNode();
+    canvas.replaceWith(replacement);
+    const stop = startTrails(replacement);
+    cleanupCursor = () => { stop(); layer.remove(); style.remove(); };
+  }
   try {
+    const gl = document.createElement('canvas').getContext('webgl2');
+    if (!gl) return fallback();
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
     const {default:TubesCursor} = await import('/media/tubes-library.js');
     if (generation !== cursorGeneration) return;
     const app = TubesCursor(canvas, {tubes:{count:6,minRadius:0.002,maxRadius:0.018,colors:['#5e72e4','#8965e0','#f5365c'],lights:{intensity:200,colors:['#21d4fd','#b721ff','#f4d03f','#11cdef']}}});
@@ -33,7 +90,9 @@ async function syncCursor() {
       document.removeEventListener('click', changeColors, true);
       app.dispose();layer.remove();style.remove();
     };
-  } catch (error) {layer.remove();style.remove();console.warn('Cursor unavailable',error);}
+  } catch (error) {
+    if (generation === cursorGeneration) fallback();
+  }
 }
 motionPreference.addEventListener('change', syncCursor);
 window.addEventListener('pagehide', () => { pageActive = false; syncCursor(); });
