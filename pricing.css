@@ -794,3 +794,11 @@ header {
 .pf-market-note p { max-width:760px; margin-top:7px; color:#c1c6d1; }
 .pf-market-note .btn { flex:none; }
 @media (max-width:740px) { .pf-market-note { display:block; padding:22px; } .pf-market-note .btn { display:inline-flex; margin-top:18px; } }
+
+#cards .price strong {
+  display: inline-block;
+  white-space: nowrap;
+}
+@media (min-width: 741px) and (max-width: 960px) {
+  #cards .price strong { font-size: clamp(21px, 2.85vw, 27px); }
+}

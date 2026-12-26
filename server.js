@@ -176,6 +176,7 @@ const server = http.createServer((req, res) => {
     });
   }
 
+  if (urlPath === '/api/currency') return require('./api/currency')(req, res);
   if (urlPath.startsWith('/api/')) {
     return handleApi(req, res, urlPath).catch(() => json(res, 500, { success: false, code: 'SERVER_ERROR' }));
   }

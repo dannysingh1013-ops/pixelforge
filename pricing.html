@@ -12,7 +12,7 @@
 <script defer src="/navigation.js"></script>
 <link rel="stylesheet" href="/brand.css">
 <link rel="stylesheet" href="/theme.css">
-</head>
+<link rel="stylesheet" href="/currency.css"></head>
   <body>
     <nav class="pf-nav" aria-label="Main">
   <div class="pf-bar">
@@ -51,10 +51,11 @@
         ><a href="#packs">Looking for top-ups?</a>
       </div>
       <h1>For Individual Creators</h1>
+      <div class="currency-bar"><label>Currency <select id="currency"></select></label><small id="rate-note"></small></div>
       <section id="cards" aria-label="Individual plans"></section>
       <div class="center">
         <a href="#compare">Compare features ↓</a>
-        <p>Sample plans in USD. No charges or changes to your account.</p>
+        <p>Sample plans. No charges or changes to your account.</p>
       </div>
       <aside class="row">
         <div>
@@ -222,12 +223,12 @@
         <div>
           <span class="pf-market-note-label">Recommended launch pricing</span>
           <h2>Price PixelForge around its full desktop suite.</h2>
-          <p>$79 one-time for the current suite, with a $59 launch offer. Once video enhancement and image matting ship fully, consider $119–149 one-time.</p>
+          <p><span data-usd="79">$79</span> one-time for the current suite, with a <span data-usd="59">$59</span> launch offer. Once video enhancement and image matting ship fully, consider <span data-usd="119">$119</span>–<span data-usd="149">$149</span> one-time.</p>
         </div>
         <a class="btn" href="/support/#contact">Discuss plans →</a>
       </aside>
       <aside class="pf-market-note" aria-label="Web compressor pricing">
-        <div><h2>PixelPress plans</h2><p>Start free. Planned annual subscriptions are $39 for Web Pro and $149 for Web Ultra.</p></div>
+        <div><h2>PixelPress plans</h2><p>Start free. Planned annual subscriptions are <span data-usd="39">$39</span> for Web Pro and <span data-usd="149">$149</span> for Web Ultra.</p></div>
         <a class="btn" href="/compress#web-pro">Compare web plans →</a>
       </aside>
     </main>

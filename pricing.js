@@ -7,18 +7,8 @@ import {
 
 const $ = (selector) => document.querySelector(selector);
 const number = (value) => value.toLocaleString("en-US");
-const usd = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-  minimumFractionDigits: 0,
-});
-const money = (cents) =>
-  cents % 100
-    ? (cents / 100).toLocaleString("en-US", {
-        style: "currency",
-        currency: "USD",
-      })
-    : usd.format(cents / 100);
+import { money } from "./currency.js";
+document.addEventListener("currencychange", render);
 const names = demoCatalog.map((p) => p.name);
 const compared = new Set(names);
 const free = { name: "Free", images: 5, monthly: 0, yearly: 0 };
