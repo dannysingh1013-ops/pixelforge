@@ -26,7 +26,7 @@ function onPageScroll() {
 }
 window.addEventListener('scroll', onPageScroll, { passive: true });
 
-// Aiarty reference diagrams. The lightweight player does not run expressions.
+// Feature reference diagrams. The lightweight player does not run expressions.
 if (window.lottie) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   document.querySelectorAll('.product:not(.product-with-video)').forEach(card => {
