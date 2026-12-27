@@ -70,6 +70,6 @@
   content: "";
   position: absolute;
   inset: 17.37% 18.59% 18.95% 22.54%;
-  background: url('/media/brand/pf-logo.png') center / 72% auto no-repeat,
+  background: url('/media/brand/pf-support-logo.png') center / 72% auto no-repeat,
     radial-gradient(ellipse at 50% 110%, #50238a, #100c20 80%);
 }
