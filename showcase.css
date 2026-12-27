@@ -56,3 +56,20 @@
   .pf-gallery small{text-wrap:balance;display:block;font-size:13px}
   .pf-frame,#videos video{border-radius:14px}
 }
+
+/* Keep the screen aligned with the monitor in the 355 × 190 desk photo. */
+.pf-help .install-monitor {
+  display: block;
+  position: relative;
+  aspect-ratio: 355 / 190;
+  margin-bottom: 16px;
+  border-radius: 18px;
+  background: url('/media/preview/main03-card1.png') center / cover;
+}
+.install-monitor::after {
+  content: "";
+  position: absolute;
+  inset: 17.37% 18.59% 18.95% 22.54%;
+  background: url('/media/brand/pf-logo.png') center / 72% auto no-repeat,
+    radial-gradient(ellipse at 50% 110%, #50238a, #100c20 80%);
+}
