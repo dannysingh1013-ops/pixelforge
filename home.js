@@ -86,48 +86,55 @@ function mountLoom(container) {
   video.muted = video.loop = video.playsInline = true;
   video.disablePictureInPicture = true;
   video.poster = '/media/temporal-loom.webp';
-  const standard = '/media/temporal-loom.mp4';
+  const sources = [
+    '/media/temporal-loom.mp4',
+    '/media/temporal-loom-hd.mp4',
+    '/media/temporal-loom-4k.mp4',
+  ];
   let loading = false;
-  let high = false;
+  let tier = 0;
   let sample;
 
   // Only request the wide 4K encode on displays with efficient video decoding.
   async function load() {
     loading = true;
-    if (stage.clientWidth * devicePixelRatio >= 3200 && !navigator.connection?.saveData) {
+    const width = stage.clientWidth * devicePixelRatio;
+    const constrained = navigator.connection?.saveData || /2g/.test(navigator.connection?.effectiveType);
+    if (!constrained && width > 1280) tier = 1;
+    if (!constrained && width >= 2400) {
       try {
         const info = await navigator.mediaCapabilities?.decodingInfo({
           type: 'file',
           video: { contentType: 'video/mp4; codecs="avc1.640033"',
             width: 3840, height: 1728, bitrate: 14000000, framerate: 24 }
         });
-        high = !!(info?.supported && info.smooth && info.powerEfficient);
+        if (info?.supported && info.smooth && info.powerEfficient) tier = 2;
       } catch { /* Use the smaller loop when capability detection is unavailable. */ }
     }
     stage.replaceChildren(video);
-    video.src = high ? '/media/temporal-loom-4k.mp4' : standard;
+    video.src = sources[tier];
     loading = false;
     sync();
   }
 
   function downgrade() {
-    high = false;
-    video.src = standard;
+    sample = null;
+    video.src = sources[--tier];
     sync();
   }
 
   video.addEventListener('error', () => {
-    if (high) return downgrade();
+    if (tier > 0) return downgrade();
     toggle.hidden = true;
     video.remove();
   });
   video.addEventListener('timeupdate', () => {
-    if (!high || video.paused || !video.getVideoPlaybackQuality) return;
+    if (!tier || video.paused || !video.getVideoPlaybackQuality) return;
     const current = video.getVideoPlaybackQuality();
     if (!sample) sample = current;
     const frames = current.totalVideoFrames - sample.totalVideoFrames;
     if (frames < 48) return;
-    if (current.droppedVideoFrames - sample.droppedVideoFrames > frames * 0.08) downgrade();
+    if (current.droppedVideoFrames - sample.droppedVideoFrames > frames * 0.08) return downgrade();
     sample = current;
   });
 
