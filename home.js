@@ -82,84 +82,67 @@ function mountLoom(container) {
   const toggle = container.querySelector('.pf-loom-toggle');
   let visible = false;
   let paused = false;
+  const video = document.createElement('video');
+  video.muted = video.loop = video.playsInline = true;
+  video.disablePictureInPicture = true;
+  video.poster = '/media/temporal-loom.webp';
+  const standard = '/media/temporal-loom.mp4';
   let loading = false;
-  let engine, video;
+  let high = false;
+  let sample;
 
-  function useVideo() {
-    // The same scene, rendered offline for software GPUs and browsers without WebGL2.
-    engine?.dispose();
-    engine = null;
-    video = document.createElement('video');
-    video.muted = video.loop = video.playsInline = true;
-    video.poster = '/media/temporal-loom.webp';
-    video.src = '/media/temporal-loom.mp4';
-    video.addEventListener('error', () => {
-      toggle.hidden = true;
-      video.remove();
-    });
-    stage.replaceChildren(video);
-  }
-
+  // Only request the wide 4K encode on displays with efficient video decoding.
   async function load() {
     loading = true;
-    try {
-      const canvas = document.createElement('canvas');
-      const gl = canvas.getContext('webgl2', { alpha: false, powerPreference: 'high-performance' });
-      const info = gl?.getExtension('WEBGL_debug_renderer_info');
-      const gpu = info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : '';
-      if (!gl?.getExtension('EXT_color_buffer_float') || /swiftshader|llvmpipe|software/i.test(gpu)) {
-        gl?.getExtension('WEBGL_lose_context')?.loseContext();
-        useVideo();
-      } else {
-        const { LoomEngine } = await import('/media/temporal-loom.js');
-        engine = new LoomEngine(stage, { canvas, quality: 'low' });
-        // Match the poster immediately, then send a wave through the lit lattice.
-        engine.seek(4, 8);
-        engine.surge();
-        // Fall back only after sustained stalls in a visible, playing scene.
-        let last = 0, stalls = 0;
-        function observeFrames(now) {
-          if (!engine) return;
-          const playing = visible && !document.hidden && !paused;
-          stalls = playing && last && now - last > 250 ? stalls + 1 : 0;
-          last = playing ? now : 0;
-          if (stalls >= 5) {
-            useVideo();
-            sync();
-            return;
-          }
-          requestAnimationFrame(observeFrames);
-        }
-        requestAnimationFrame(observeFrames);
-        canvas.addEventListener('webglcontextlost', () => {
-          if (!engine) return;
-          useVideo();
-          sync();
-        }, { once: true });
-      }
-    } catch (error) {
-      console.warn('Using the rendered Temporal Loom loop.', error);
-      useVideo();
+    if (stage.clientWidth * devicePixelRatio >= 3200 && !navigator.connection?.saveData) {
+      try {
+        const info = await navigator.mediaCapabilities?.decodingInfo({
+          type: 'file',
+          video: { contentType: 'video/mp4; codecs="avc1.640033"',
+            width: 3840, height: 1728, bitrate: 14000000, framerate: 24 }
+        });
+        high = !!(info?.supported && info.smooth && info.powerEfficient);
+      } catch { /* Use the smaller loop when capability detection is unavailable. */ }
     }
+    stage.replaceChildren(video);
+    video.src = high ? '/media/temporal-loom-4k.mp4' : standard;
     loading = false;
     sync();
   }
 
+  function downgrade() {
+    high = false;
+    video.src = standard;
+    sync();
+  }
+
+  video.addEventListener('error', () => {
+    if (high) return downgrade();
+    toggle.hidden = true;
+    video.remove();
+  });
+  video.addEventListener('timeupdate', () => {
+    if (!high || video.paused || !video.getVideoPlaybackQuality) return;
+    const current = video.getVideoPlaybackQuality();
+    if (!sample) sample = current;
+    const frames = current.totalVideoFrames - sample.totalVideoFrames;
+    if (frames < 48) return;
+    if (current.droppedVideoFrames - sample.droppedVideoFrames > frames * 0.08) downgrade();
+    sample = current;
+  });
+
   function sync() {
     const active = visible && !document.hidden && !paused;
-    if (!engine && !video && !loading && active) return load();
-    toggle.hidden = (!engine && !video) || !!video?.error;
     if (!active) {
-      engine?.stop();
-      video?.pause();
+      sample = null;
+      video.pause();
       return;
     }
-    if (engine) {
-      engine.scrollFrameLimit = pageScrolling;
-      engine.start();
-    }
-    video?.play().catch(() => {
-      if (video.paused && visible && !document.hidden) setPaused(true);
+    if (loading || video.error) return;
+    if (!video.src) return load();
+    toggle.hidden = false;
+    video.play().catch(error => {
+      if (error.name !== 'AbortError' && video.paused && visible && !document.hidden) setPaused(true);
     });
   }
 
@@ -171,7 +154,6 @@ function mountLoom(container) {
   }
 
   toggle.addEventListener('click', () => setPaused(!paused));
-  scrollSubscribers.add(sync);
   document.addEventListener('visibilitychange', sync);
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;

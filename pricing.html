@@ -12,7 +12,9 @@
 <script defer src="/navigation.js"></script>
 <link rel="stylesheet" href="/brand.css">
 <link rel="stylesheet" href="/theme.css">
-<link rel="stylesheet" href="/currency.css"><link rel="stylesheet" href="/appearance.css"><script src="/appearance.js"></script></head>
+<link rel="stylesheet" href="/currency.css"><link rel="stylesheet" href="/appearance.css"><script src="/appearance.js"></script><link rel="stylesheet" href="/pixelpress-pricing.css">
+<link rel="stylesheet" href="/desktop-plans.css">
+<script type="module" src="/pixelpress-pricing.js"></script></head>
   <body>
     <nav class="pf-nav" aria-label="Main">
   <div class="pf-bar">
@@ -40,19 +42,31 @@
     <button type="button" class="pf-toggle" aria-label="Navigation" aria-controls="navigation" aria-expanded="false">☰</button>
   </div>
 </nav>
-    <main class="wrap">
+    <main>
+    <div class="sb-pricing desktop-plans">
+      <div class="sb-pricing__stars" aria-hidden="true"></div>
+      <div class="sb-pricing__grain" aria-hidden="true"></div>
+      <div class="sb-hero">
+        <span class="sb-eyebrow">Desktop</span>
+        <h1 class="sb-hero__title">Plans and Pricing</h1>
+        <p class="sb-hero__subtitle">Choose a PixelForge desktop plan for your monthly workload.</p>
       <div class="row tools">
         <div class="switch row" role="group" aria-label="Billing period">
           <button data-period="monthly">Monthly <small>25% off</small></button>
           <button data-period="yearly">Yearly <small>70% off</small></button>
         </div>
+      </div>
+
+      <div class="currency-bar"><label>Currency <select id="currency"></select></label><small id="rate-note"></small></div>
+      </div>
+      <section id="cards" class="sb-plans sb-plans__grid" aria-label="Individual plans"></section>
+      <div class="plan-links">
         <a href="#finder" id="help">Need help choosing a plan?</a>
         <a href="#teams">Team licensing</a
         ><a href="#packs">Looking for top-ups?</a>
       </div>
-      <h1>For Individual Creators</h1>
-      <div class="currency-bar"><label>Currency <select id="currency"></select></label><small id="rate-note"></small></div>
-      <section id="cards" aria-label="Individual plans"></section>
+    </div>
+    <div class="wrap">
       <div class="center">
         <a href="#compare">Compare features ↓</a>
         <p>Sample plans. No charges or changes to your account.</p>
@@ -65,11 +79,16 @@
         <a class="btn" href="/#playground">Try the demo ↗</a
         ><a href="/download.htm">Get the free desktop app ↗</a>
       </aside>
+    </div>
+    <div class="team-plans">
       <section id="teams">
         <h2>For Teams and Enterprises</h2>
         <div class="pair">
-          <div>
-            <div class="panel">
+          <article class="sb-card sb-card--free">
+            <span class="sb-card__glow" aria-hidden="true"></span>
+            <span class="sb-card__orb" aria-hidden="true"></span>
+            <div class="sb-card__content">
+              <span class="sb-plan-icon sb-plan-icon--free" aria-hidden="true"></span>
               <h3>Business <small id="bizdeal"></small></h3>
               <p id="shared"></p>
               <p>Shared workspace · 10 seats</p>
@@ -77,33 +96,39 @@
               ><input id="business" type="range" min="0" max="9" value="2" />
               <div class="ends"><span>20k</span><span>1.5M</span></div>
               <div class="price" id="bizprice"></div>
-            </div>
-            <button id="trybiz" class="btn">Try Business →</button>
+            <button id="trybiz" class="sb-btn sb-btn--primary">Try Business →</button>
+            <div class="sb-card__divider"><span>Plan features</span></div>
             <ul>
               <li>One bill for the whole workspace</li>
               <li>Shared processing allowance</li>
               <li>Adjustable monthly capacity</li>
             </ul>
-          </div>
-          <div>
-            <div class="panel">
+            </div>
+          </article>
+          <article class="sb-card sb-card--advance">
+            <span class="sb-card__glow" aria-hidden="true"></span>
+            <span class="sb-card__orb" aria-hidden="true"></span>
+            <div class="sb-card__content">
+              <span class="sb-plan-icon sb-plan-icon--advance" aria-hidden="true"></span>
               <h3>Enterprise</h3>
               <p>For custom deployments and larger teams.</p>
               <div class="price"><strong>Custom</strong></div>
-            </div>
-            <a href="/support/#contact" class="btn">Contact sales →</a>
+            <a href="/support/#contact" class="sb-btn sb-btn--secondary">Contact sales →</a>
+            <div class="sb-card__divider"><span>Plan features</span></div>
             <ul>
               <li>Discuss your seat count</li>
               <li>Plan processing volume</li>
               <li>Review deployment requirements</li>
             </ul>
-          </div>
+            </div>
+          </article>
         </div>
       </section>
       <section id="finder" aria-labelledby="findTitle">
         <h2 id="findTitle">Find the best plan for you</h2>
-        <p>Estimate a month of web processing. Count repeat runs separately.</p>
-        <div class="pair">
+        <p>Enter your expected monthly output. Count repeat runs separately.</p>
+        <div class="pair sb-card sb-card--pro">
+          <span class="sb-card__glow" aria-hidden="true"></span>
           <div>
             <label for="work">What are you making?</label
             ><select id="work">
@@ -120,11 +145,13 @@
           </div>
           <div>
             <div id="result" aria-live="polite"></div>
-            <button class="btn primary" id="pick"></button>
+            <button class="sb-btn sb-btn--primary" id="pick"></button>
           </div>
         </div>
       </section>
 
+    </div>
+    <div class="wrap">
       <section id="packs">
         <h2>Compute top-ups</h2>
         <p>Preview a one-time pack separately from your subscription.</p>
@@ -228,10 +255,10 @@
         <a class="btn" href="/support/#contact">Discuss plans →</a>
       </aside>
       <aside class="pf-market-note" aria-label="Web compressor pricing">
-        <div><h2>PixelPress plans</h2><p>Start free. Planned annual subscriptions are <span data-usd="39">$39</span> for Web Pro and <span data-usd="149">$149</span> for Web Ultra.</p></div>
+        <div><h2>PixelPress plans</h2><p>Compress two images free each month. Explore PixelPress Pro and Business separately from your desktop plan.</p></div>
         <a class="btn" href="/compress#web-pro">Compare web plans →</a>
       </aside>
-    </main>
+    </div></main>
     <footer>
       <div class="wrap row">
         <a class="logo" href="/">PIXELFORGE</a

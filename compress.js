@@ -19,6 +19,40 @@ const plans = document.querySelector('#plan-details');
 function fitPlans() { plans.open = !mobile.matches; }
 mobile.addEventListener('change', fitPlans);
 fitPlans();
+const message = document.querySelector('#plan-message');
+const introduction = message.textContent;
+const pageTitle = document.title;
+function syncRoute() {
+  const pricing = location.hash === '#web-pro';
+  document.title = pricing ? 'PixelPress · Plans and Pricing' : pageTitle;
+  if (!pricing) message.textContent = introduction;
+}
+window.addEventListener('hashchange', syncRoute);
+syncRoute();
+
+const freeLimit = 2;
+const quotaKey = 'pixelpress-monthly-images';
+function month() {
+  const now = new Date();
+  return now.getFullYear() + '-' + (now.getMonth() + 1);
+}
+function usage() {
+  const [period, count] = (localStorage.getItem(quotaKey) || '').split('|');
+  return period === month() ? Number(count) || 0 : 0;
+}
+function charge() {
+  localStorage.setItem(quotaKey, month() + '|' + (usage() + 1));
+  showAllowance();
+}
+function showPricing(remaining) {
+  message.textContent = remaining > 0
+    ? `This batch is too large. You have ${remaining} free image${remaining === 1 ? '' : 's'} left this month. Try a smaller batch.`
+    : 'You’ve used both free images this month. Your allowance resets on the first of next month. Your completed downloads are still available.';
+  location.hash = 'web-pro';
+  document.querySelector('.sb-hero__title').focus();
+}
+window.addEventListener('storage', showAllowance);
+window.addEventListener('focus', showAllowance);
 const control = id => document.getElementById(id);
 function syncSettings() {
   const png = format.value === 'original' || format.value === 'png';
@@ -46,12 +80,8 @@ control('png-preset').onchange = () => {
 };
 control('settings').oninput = syncSettings;
 function showAllowance() {
-  const converting = format.value !== 'original';
   syncSettings();
-  const limit = converting ? 3 : 20;
-  const used = Number(sessionStorage.getItem(converting ? 'pf-web-free-webp' : 'pf-web-free-original')) || 0;
-  document.querySelector('#allowance').textContent = (limit - used) + ' of ' + limit +
-    (converting ? ' conversions' : ' compressions') + ' left in this tab';
+  control('allowance').textContent = Math.max(0, freeLimit - usage()) + ' of 2 free images left this month';
 }
 format.addEventListener('change', () => {
   if (control('png-preset').value === '0' && ['jpeg', 'webp'].includes(format.value)) {
@@ -263,14 +293,15 @@ async function compress(file, row, version = revision) {
 
 async function processBatch(files) {
   if (busy || !files.length) return;
-  const converting = format.value !== 'original';
-  const limit = converting ? 3 : 20;
-  const key = converting ? 'pf-web-free-webp' : 'pf-web-free-original';
-  let used = Number(sessionStorage.getItem(key)) || 0;
-  if (files.length > limit - used) {
-    status.textContent = 'Remaining this session: ' + (limit - used) + (converting ? ' conversions.' : ' compressions.');
-    return;
+  if (navigator.locks) {
+    return navigator.locks.request(quotaKey, () => runBatch(files));
   }
+  return runBatch(files);
+}
+
+async function runBatch(files) {
+  const remaining = freeLimit - usage();
+  if (files.length > remaining) return showPricing(remaining);
   clearTimeout(refreshTimer);
   revision++;
   busy = true;
@@ -292,9 +323,8 @@ async function processBatch(files) {
         if (completed === 1) {
           previousRows.forEach(release);
         }
-        comparisons.set(row, {file, charged: new Set([key])});
-        sessionStorage.setItem(key, String(++used));
-        showAllowance();
+        comparisons.set(row, {file});
+        charge();
       } catch (error) {
         release(row);
         const note = document.createElement('p');
@@ -333,22 +363,11 @@ async function refresh() {
   if (refreshing || busy) return;
   refreshing = true;
   const version = revision;
-  const converting = format.value !== 'original';
-  const key = converting ? 'pf-web-free-webp' : 'pf-web-free-original';
-  const limit = converting ? 3 : 20;
   try {
     for (const [row, entry] of comparisons) {
       if (version !== revision) return;
       try {
-        const used = Number(sessionStorage.getItem(key)) || 0;
-        if (!entry.charged.has(key) && used >= limit) throw new Error('Session limit reached for this output mode.');
-        const size = await compress(entry.file, row, version);
-        if (size === undefined) continue;
-        if (!entry.charged.has(key)) {
-          entry.charged.add(key);
-          sessionStorage.setItem(key, String(used + 1));
-          showAllowance();
-        }
+        await compress(entry.file, row, version);
       } catch (error) {
         if (version === revision) {
           row.querySelector('.output-size').textContent = 'Unavailable';

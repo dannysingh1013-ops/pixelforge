@@ -42,21 +42,27 @@ const featureSets = {
 };
 const flame =
   '<svg width="12" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1C3 10 17 11 6 8c-7 13 11 20 14 8C22 10 16 9 12 1Z"/></svg>';
+const finishes = { Basic: "free", Pro: "pro", Max: "advance" };
 $("#cards").innerHTML = names
   .map(
     (name) => `
-<article id="${name}">
-${name === "Pro" ? '<div class="popular">' + flame + " Most popular</div>" : ""}
-<div class="panel"><h3>${name} <small></small></h3>
+<article id="${name}" class="sb-card sb-card--${finishes[name]}">
+<span class="sb-card__glow" aria-hidden="true"></span>
+<span class="sb-card__orb" aria-hidden="true"></span>
+${name === "Pro" ? '<div class="sb-card__badge">' + flame + " Most popular</div>" : ""}
+<div class="sb-card__content">
+<span class="sb-plan-icon sb-plan-icon--${finishes[name]}" aria-hidden="true"></span>
+<div class="plan-head"><h3 class="sb-card__title">${name} <small></small></h3>
 <div class="units"></div><p class="estimate"></p>
 ${name === "Max" ? '<div class="ends">' + levels.map((p) => "<span>" + p.images / 1000 + "k</span>").join("") + '</div><input aria-label="Max monthly units" type="range" min="0" max="3" id="capacity">' : ""}
 <div class="price"></div></div>
-<button class="btn" aria-haspopup="dialog">Get ${name} &nbsp; →</button>
+<button class="sb-btn sb-card__cta sb-btn--${name === "Pro" ? "primary" : "secondary"}" aria-haspopup="dialog">Get ${name} &nbsp; →</button>
 <div class="saving"></div>
+<div class="sb-card__divider"><span>Plan features</span></div>
 <div class="unlimited"><div class="unlimited-summary"><b>∞ &nbsp;Unlimited</b><span>${name === "Basic" ? "Pro & Max" : "7 days"}  ›</span></div>
 <div>Includes the PixelForge features listed below.</div>
 <div class="models">${(featureSets[name] || []).map((feature) => `<div>✓ &nbsp; ${feature}</div>`).join("")}</div></div>
-<ul></ul></article>`,
+<ul></ul></div></article>`,
   )
   .join("");
 function extras() {

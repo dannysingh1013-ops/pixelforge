@@ -5,14 +5,8 @@
 <link rel="icon" href="/media/brand/pf-icon.png"><link rel="stylesheet" href="/compress.css">
 <link rel="stylesheet" href="/compress-upload.css">
 <style>.comparison{overflow-x:auto}.comparison table{width:100%;border-collapse:collapse;font-size:.92rem}.comparison td,.comparison th{text-align:left;padding:12px 8px;border-bottom:1px solid #44324e}.comparison thead{color:#dfc4ff}.comparison td{min-width:80px}</style>
-<style>
-.plan-cards{display:none}
-@media(max-width:600px){
-  .plan-cards{display:grid;gap:8px;margin:16px 0}
-  .plan-cards p{margin:0;padding:12px;border:1px solid #463655;border-radius:10px}
-}
-</style><link rel="stylesheet" href="/currency.css"><link rel="stylesheet" href="/appearance.css"><script src="/appearance.js"></script></head><body><header><a href="/" aria-label="PixelForge home"><img src="/media/brand/pf-logo.png" alt="PixelForge"></a><nav><a href="/pricing">Pricing</a><a href="/download.htm">Download desktop</a></nav></header>
-<main><h1>PixelPress</h1><p>Make PNG, JPG, and WebP images smaller, right in your browser.</p>
+<link rel="stylesheet" href="/currency.css"><link rel="stylesheet" href="/appearance.css"><script src="/appearance.js"></script><link rel="stylesheet" href="/pixelpress-pricing.css"></head><body><header><a href="/" aria-label="PixelForge home"><img src="/media/brand/pf-logo.png" alt="PixelForge"></a><nav><a href="#web-pro">Pricing</a><a href="/download.htm">Download desktop</a></nav></header>
+<main id="workspace"><h1>PixelPress</h1><p>Make PNG, JPG, and WebP images smaller, right in your browser.</p>
 <section id="drop" aria-label="Choose images">
 <label class="upload-stage">
   <input id="files" type="file" accept="image/png,image/jpeg,image/webp" multiple aria-label="Choose images" aria-describedby="upload-limits">
@@ -45,20 +39,177 @@
 <div class="panels"><section><h3>Original <span class="original-size"></span></h3><div class="pane" tabindex="0"><img alt="Original image" draggable="false"></div></section>
 <section><h3>Output <span class="output-size">Processing…</span></h3><div class="pane" tabindex="0"><img alt="Compressed output" draggable="false" hidden></div></section></div>
 <p class="sizes" role="status"></p></article></template>
-<aside id="web-pro"><h2>Compare PixelPress plans</h2><div class="currency-bar"><label>Currency <select id="currency"></select></label><small id="rate-note"></small></div><script type="module" src="/currency.js"></script><p>Free compression and conversion between PNG, JPEG and WebP are available now. The table shows the planned full offering.</p>
-<div class="plan-cards"><p><strong>Free · <span data-usd="0">$0</span></strong><br>20 compressions per session · 5 MB per file</p><p><strong>Pro · <span data-usd="39">$39</span>/year planned</strong><br>Unlimited compressions · 75 MB per file</p><p><strong>Ultra · <span data-usd="149">$149</span>/year planned</strong><br>Folder uploads · 150 MB per file</p></div>
-<details id="plan-details"><summary>Compare all features</summary><div class="comparison"><table><thead><tr><th>Web feature</th><th>Free</th><th>Pro</th><th>Ultra</th></tr></thead><tbody>
-<tr><th>Annual price</th><td><span data-usd="0">$0</span></td><td><span data-usd="39">$39</span></td><td><span data-usd="149">$149</span></td></tr>
-<tr><th>Compressions per session</th><td>20</td><td>Unlimited</td><td>Unlimited</td></tr>
-<tr><th>File size limit</th><td>5 MB</td><td>75 MB</td><td>150 MB</td></tr>
-<tr><th>Conversions per session</th><td>3</td><td>3</td><td>Unlimited</td></tr>
-<tr><th>Background removals</th><td>5/day · 150/month</td><td>20/day · 600/month</td><td>30/day · 900/month</td></tr>
-<tr><th>Removal resolution</th><td>HD</td><td>HD</td><td>4K</td></tr>
-<tr><th>Processing speed</th><td>Standard</td><td>Faster</td><td>Fastest</td></tr>
-<tr><th>Detailed website image report</th><td>Included</td><td>Included</td><td>Included</td></tr>
-<tr><th>Ad-free plan</th><td>—</td><td>Included</td><td>Included</td></tr>
-<tr><th>Folder upload and smallest-format download</th><td>—</td><td>—</td><td>Included</td></tr>
+<a href="#web-pro">Compare PixelPress plans →</a></main>
+<main id="web-pro" class="sb-pricing" aria-label="PixelPress pricing">
+  <div class="sb-pricing__stars" aria-hidden="true"></div>
+  <div class="sb-pricing__grain" aria-hidden="true"></div>
+  <section class="sb-hero">
+    <a class="sb-eyebrow" href="#workspace">← PixelPress</a>
+    <h1 class="sb-hero__title" tabindex="-1">Compress more. Pay less.</h1>
+    <p class="sb-hero__subtitle" id="plan-message">Professional image compression for creators, developers and teams. Choose the plan that fits your workflow.</p>
+    <div class="sb-billing-toggle" role="group" aria-label="Billing period">
+        <span class="sb-billing-toggle__thumb" aria-hidden="true"></span>
+        <button class="sb-billing-toggle__btn is-active" type="button" data-billing="monthly" aria-pressed="true">Monthly</button>
+        <button class="sb-billing-toggle__btn" type="button" data-billing="annual" aria-pressed="false">Yearly</button>
+      </div>
+    <span id="annual-note">Save up to 30% with yearly billing</span>
+    <small>Demo plans · Separate from PixelForge Desktop and AI credits</small>
+    <div class="currency-bar"><label>Currency <select id="currency"></select></label><small id="rate-note"></small></div><script type="module" src="/currency.js"></script>
+  </section>
+  <section class="sb-plans" aria-label="PixelPress plans">
+    <div class="sb-plans__grid">
+    <div class="sb-card sb-card--free">
+      <span class="sb-card__glow" aria-hidden="true"></span>
+      <span class="sb-card__orb" aria-hidden="true"></span>
+
+      <div class="sb-card__content">
+        <span class="sb-plan-icon sb-plan-icon--free" aria-hidden="true"></span>
+        <h2 class="sb-card__title">Free Plan</h2>
+        <p class="sb-card__price"><span class="sb-card__amount" data-tier="free">$0</span><span class="sb-card__period">/year</span></p>
+        <p class="sb-card__desc">For occasional compression and conversion in your browser.</p>
+        <a class="sb-btn sb-btn--secondary sb-card__cta" href="#workspace">Back to PixelPress</a>
+        <div class="sb-card__divider"><span>Included features</span></div>
+        <ul class="sb-features">
+          <li><svg class="sb-feature-icon" aria-hidden="true"><use href="#sb-i-trend"/></svg><span>2 images per month</span></li>
+          <li><svg class="sb-feature-icon" aria-hidden="true"><use href="#sb-i-card"/></svg><span>5 MB per file</span></li>
+          <li><svg class="sb-feature-icon" aria-hidden="true"><use href="#sb-i-nodes"/></svg><span>2 images per batch</span></li>
+          <li><svg class="sb-feature-icon" aria-hidden="true"><use href="#sb-i-sparkles"/></svg><span>Live comparison</span></li>
+          <li><svg class="sb-feature-icon" aria-hidden="true"><use href="#sb-i-grid"/></svg><span>Alpha preservation</span></li></ul>
+      </div>
+    </div>
+    <div class="sb-card sb-card--pro">
+      <span class="sb-card__glow" aria-hidden="true"></span>
+      <span class="sb-card__orb" aria-hidden="true"></span>
+      <span class="sb-card__badge">★ Most popular</span>
+      <div class="sb-card__content">
+        <span class="sb-plan-icon sb-plan-icon--pro" aria-hidden="true"></span>
+        <h2 class="sb-card__title">Pro Plan</h2>
+        <p class="sb-card__price"><span class="sb-card__amount" data-tier="pro">$29.99</span><span class="sb-card__period">/year</span></p>
+        <p class="sb-card__desc">For creators working with larger images every day.</p>
+        <a class="sb-btn sb-btn--primary sb-card__cta" href="mailto:danielsinghnegi@gmail.com?subject=PixelPress%20Pro%20waitlist">Join the Pro waitlist</a>
+        <div class="sb-card__divider"><span>Planned features</span></div>
+        <ul class="sb-features">
+          <li><svg class="sb-feature-icon" aria-hidden="true"><use href="#sb-i-trend"/></svg><span>5,000 images per month</span></li>
+          <li><svg class="sb-feature-icon" aria-hidden="true"><use href="#sb-i-card"/></svg><span>50 MB per file</span></li>
+          <li><svg class="sb-feature-icon" aria-hidden="true"><use href="#sb-i-nodes"/></svg><span>100 images per batch</span></li>
+          <li><svg class="sb-feature-icon" aria-hidden="true"><use href="#sb-i-sparkles"/></svg><span>Advanced controls</span></li>
+          <li><svg class="sb-feature-icon" aria-hidden="true"><use href="#sb-i-eye"/></svg><span>Custom presets</span></li>
+          <li><svg class="sb-feature-icon" aria-hidden="true"><use href="#sb-i-grid"/></svg><span>Priority processing</span></li></ul>
+      </div>
+    </div>
+    <div class="sb-card sb-card--advance">
+      <span class="sb-card__glow" aria-hidden="true"></span>
+      <span class="sb-card__orb" aria-hidden="true"></span>
+
+      <div class="sb-card__content">
+        <span class="sb-plan-icon sb-plan-icon--advance" aria-hidden="true"></span>
+        <h2 class="sb-card__title">Business Plan</h2>
+        <p class="sb-card__price"><span class="sb-card__amount" data-tier="business">$79.99</span><span class="sb-card__period">/year</span></p>
+        <p class="sb-card__desc">For teams sharing a larger monthly image allowance.</p>
+        <a class="sb-btn sb-btn--secondary sb-card__cta" href="mailto:danielsinghnegi@gmail.com?subject=PixelPress%20Business%20waitlist">Join the Business waitlist</a>
+        <div class="sb-card__divider"><span>Planned features</span></div>
+        <ul class="sb-features">
+          <li><svg class="sb-feature-icon" aria-hidden="true"><use href="#sb-i-trend"/></svg><span>25,000 images per month</span></li>
+          <li><svg class="sb-feature-icon" aria-hidden="true"><use href="#sb-i-card"/></svg><span>100 MB per file</span></li>
+          <li><svg class="sb-feature-icon" aria-hidden="true"><use href="#sb-i-nodes"/></svg><span>500 images per batch</span></li>
+          <li><svg class="sb-feature-icon" aria-hidden="true"><use href="#sb-i-sparkles"/></svg><span>5 team members</span></li>
+          <li><svg class="sb-feature-icon" aria-hidden="true"><use href="#sb-i-folder"/></svg><span>Priority support</span></li></ul>
+      </div>
+    </div>
+    </div>
+    <details id="plan-details"><summary>Compare all features</summary><div class="comparison"><table><thead><tr><th>Web feature</th><th>Free</th><th>Pro</th><th>Business</th></tr></thead><tbody>
+<tr><th>Monthly</th><td data-tier="free" data-rate="monthly"></td><td data-tier="pro" data-rate="monthly"></td><td data-tier="business" data-rate="monthly"></td></tr>
+<tr><th>Annual</th><td data-tier="free" data-rate="annual"></td><td data-tier="pro" data-rate="annual"></td><td data-tier="business" data-rate="annual"></td></tr>
+<tr><th>Images per month</th><td>2</td><td>5,000</td><td>25,000</td></tr>
+<tr><th>Maximum file size</th><td>5 MB</td><td>50 MB</td><td>100 MB</td></tr>
+<tr><th>Images per batch</th><td>2</td><td>100</td><td>500</td></tr>
+<tr><th>PNG, JPEG, WebP</th><td>✓</td><td>✓</td><td>✓</td></tr>
+<tr><th>AVIF compression</th><td>✓</td><td>✓</td><td>✓</td></tr>
+<tr><th>Live comparison</th><td>✓</td><td>✓</td><td>✓</td></tr>
+<tr><th>Advanced compression controls</th><td>Limited</td><td>✓</td><td>✓</td></tr>
+<tr><th>Alpha preservation</th><td>✓</td><td>✓</td><td>✓</td></tr>
+<tr><th>Bulk ZIP download</th><td>✓</td><td>✓</td><td>✓</td></tr>
+<tr><th>Metadata removal</th><td>✓</td><td>✓</td><td>✓</td></tr>
+<tr><th>Custom presets</th><td>—</td><td>✓</td><td>✓</td></tr>
+<tr><th>Priority processing</th><td>—</td><td>✓</td><td>✓</td></tr>
+<tr><th>Team members</th><td>1</td><td>1</td><td>5</td></tr>
+<tr><th>Priority support</th><td>—</td><td>—</td><td>✓</td></tr>
 </tbody></table></div></details>
-<p>Planned format coverage across all tiers includes PNG, JPEG, WebP, AVIF, JPEG XL, HEIC and SVG. Background removal, website reports and paid features are in planning.</p>
-<a href="mailto:danielsinghnegi@gmail.com?subject=PixelForge%20Web%20Pro%20waitlist">Join the Pro waitlist</a> · <a href="mailto:danielsinghnegi@gmail.com?subject=PixelForge%20Web%20Ultra%20waitlist">Join the Ultra waitlist</a></aside></main>
+<p>Demo allowances. The free browser tool currently accepts PNG, JPEG and WebP. AVIF, bulk ZIP downloads and paid features are planned.</p>
+<section class="press-packs"><h2>Additional image packs</h2>
+<p>India pricing · Preview only</p>
+<div><span>1,000 images <b>₹99</b></span><span>5,000 images <b>₹349</b></span><span>10,000 images <b>₹599</b></span></div>
+</section>
+<p>Smaller files. Same resolution. Seamless compression.</p>
+  </section>
+</main>
+<svg class="sb-sprite" aria-hidden="true" focusable="false" width="0" height="0">
+    <defs>
+      <symbol id="sb-i-trend" viewBox="0 0 16 16">
+        <path d="M1.6 12.8 5.5 8l2.6 2.3 5.9-6.5"/>
+        <path d="M10.8 3.8h3.2V7"/>
+        <path d="M1.7 13h3.1"/>
+        <circle cx="4.6" cy="5.4" r="1.3"/>
+      </symbol>
+      <symbol id="sb-i-card" viewBox="0 0 16 16">
+        <rect x="1.8" y="2.9" width="12.4" height="10.2" rx="1.7"/>
+        <path d="M1.8 6.2h12.4M4.1 4.6h.01M6.2 4.6h.01"/>
+      </symbol>
+      <symbol id="sb-i-phone" viewBox="0 0 16 16">
+        <rect x="4.3" y="1.6" width="7.4" height="12.8" rx="1.6"/>
+        <path d="M7 11.9h2M6.9 3.5h2.2"/>
+      </symbol>
+      <symbol id="sb-i-bulb" viewBox="0 0 16 16">
+        <path d="M5.2 9.5a4.1 4.1 0 1 1 5.6 0c-.6.6-.9 1.2-.9 2H6.1c0-.8-.3-1.4-.9-2Z"/>
+        <path d="M6.4 13.6h3.2M7.1 11.5h1.8"/>
+      </symbol>
+      <symbol id="sb-i-eye" viewBox="0 0 16 16">
+        <path d="M1.4 8s2.4-4.2 6.6-4.2S14.6 8 14.6 8s-2.4 4.2-6.6 4.2S1.4 8 1.4 8Z"/>
+        <circle cx="8" cy="8" r="1.7"/>
+      </symbol>
+      <symbol id="sb-i-bell" viewBox="0 0 16 16">
+        <path d="M4.1 10.9V7.3a3.9 3.9 0 0 1 7.8 0v3.6l1.1 1.3H3l1.1-1.3Z"/>
+        <path d="M6.5 13.1a1.6 1.6 0 0 0 3 0"/>
+      </symbol>
+      <symbol id="sb-i-nodes" viewBox="0 0 16 16">
+        <circle cx="4.2" cy="4.2" r="1.6"/>
+        <circle cx="11.8" cy="4.2" r="1.6"/>
+        <circle cx="4.2" cy="11.8" r="1.6"/>
+        <circle cx="11.8" cy="11.8" r="1.6"/>
+        <path d="m5.5 5.5 5 5M10.5 5.5l-5 5"/>
+      </symbol>
+      <symbol id="sb-i-headset" viewBox="0 0 16 16">
+        <path d="M2.8 9.2V8a5.2 5.2 0 0 1 10.4 0v1.2"/>
+        <rect x="1.8" y="8.4" width="2.7" height="4.2" rx="1.25"/>
+        <rect x="11.5" y="8.4" width="2.7" height="4.2" rx="1.25"/>
+        <path d="M12.8 12.6c0 1.1-1.5 1.8-3.3 1.8"/>
+      </symbol>
+      <symbol id="sb-i-folder" viewBox="0 0 16 16">
+        <path d="M1.7 4.6c0-.7.6-1.3 1.3-1.3h2.9l1.5 1.6h5.6c.7 0 1.3.6 1.3 1.3v5.6c0 .7-.6 1.3-1.3 1.3H3c-.7 0-1.3-.6-1.3-1.3V4.6Z"/>
+      </symbol>
+      <symbol id="sb-i-user" viewBox="0 0 16 16">
+        <circle cx="8" cy="8" r="6.2"/>
+        <circle cx="8" cy="6.4" r="2.05"/>
+        <path d="M4.2 12.4c.8-1.7 2.1-2.5 3.8-2.5s3 .8 3.8 2.5"/>
+      </symbol>
+      <symbol id="sb-i-grid" viewBox="0 0 16 16">
+        <rect x="2" y="2" width="4.7" height="4.7" rx="1"/>
+        <rect x="9.3" y="2" width="4.7" height="4.7" rx="1"/>
+        <rect x="2" y="9.3" width="4.7" height="4.7" rx="1"/>
+        <rect x="9.3" y="9.3" width="4.7" height="4.7" rx="1"/>
+      </symbol>
+      <symbol id="sb-i-sparkles" viewBox="0 0 16 16">
+        <path d="m6.1 1.6 1 2.9 2.9 1-2.9 1-1 2.9-1-2.9-2.9-1 2.9-1 1-2.9Z"/>
+        <path d="m12.2 8.4.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7.7-1.8Z"/>
+        <path d="m3.5 10.3.45 1.15L5.1 11.9l-1.15.45L3.5 13.5l-.45-1.15L1.9 11.9l1.15-.45L3.5 10.3Z"/>
+      </symbol>
+      <symbol id="sb-i-users" viewBox="0 0 16 16">
+        <circle cx="8" cy="4.6" r="2.1"/>
+        <circle cx="3.6" cy="6" r="1.65"/>
+        <circle cx="12.4" cy="6" r="1.65"/>
+        <path d="M3.2 13.4c.2-2.2 1.6-3.5 3.5-3.6M12.8 13.4c-.1-1.4-.7-2.5-1.8-3.1M5.6 13.4c.3-2.3 1.2-3.6 2.4-3.6s2.1 1.3 2.4 3.6"/>
+      </symbol>
+    </defs>
+  </svg>
+<script type="module" src="/pixelpress-pricing.js"></script>
 <script type="module" src="/compress.js"></script><script type="module" src="/cursor-overlay.js?v=16t"></script></body></html>
