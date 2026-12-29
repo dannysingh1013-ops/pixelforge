@@ -12,6 +12,7 @@ if (resolution) {
 
 // Give scrolling priority over the secondary card animations.
 let pageScrolling = false;
+let heroInFocus = !!document.querySelector('.pf-loom');
 let scrollIdleTimer;
 const scrollSubscribers = new Set();
 function updateScrollState(scrolling) {
@@ -58,7 +59,7 @@ if (window.lottie) {
     let visible = false;
     function sync() {
       if (reduce.matches) animation.goToAndStop(60,true);
-      else if (visible && !document.hidden && !pageScrolling) animation.play();
+      else if (visible && !document.hidden && !heroInFocus && !pageScrolling) animation.play();
       else animation.pause();
     }
     document.addEventListener('visibilitychange', sync);
@@ -82,6 +83,7 @@ function mountLoom(container) {
   const toggle = container.querySelector('.pf-loom-toggle');
   let visible = false;
   let paused = false;
+  let fraction = 0;
   const video = document.createElement('video');
   video.muted = video.loop = video.playsInline = true;
   video.disablePictureInPicture = true;
@@ -127,19 +129,26 @@ function mountLoom(container) {
     if (tier > 0) return downgrade();
     toggle.hidden = true;
     video.remove();
+    sync();
   });
   video.addEventListener('timeupdate', () => {
     if (!tier || video.paused || !video.getVideoPlaybackQuality) return;
     const current = video.getVideoPlaybackQuality();
     if (!sample) sample = current;
     const frames = current.totalVideoFrames - sample.totalVideoFrames;
-    if (frames < 48) return;
+    if (frames < 96) return;
     if (current.droppedVideoFrames - sample.droppedVideoFrames > frames * 0.08) return downgrade();
     sample = current;
   });
 
   function sync() {
     const active = visible && !document.hidden && !paused;
+    // Avoid running three SVG animations and three videos alongside the hero.
+    const prioritizeHero = active && fraction >= 0.6 && !video.error;
+    if (heroInFocus !== prioritizeHero) {
+      heroInFocus = prioritizeHero;
+      scrollSubscribers.forEach(update => update());
+    }
     if (!active) {
       sample = null;
       video.pause();
@@ -164,14 +173,15 @@ function mountLoom(container) {
   document.addEventListener('visibilitychange', sync);
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
+    fraction = entry.intersectionRatio;
     sync();
-  }).observe(container);
+  }, { threshold: [0, 0.6] }).observe(container);
 }
 
 document.querySelectorAll('.feature-preview').forEach(video => {
   let visible = false;
   function updatePlayback() {
-    if (!visible || document.hidden || motionPreference.matches || pageScrolling) {
+    if (!visible || document.hidden || motionPreference.matches || heroInFocus || pageScrolling) {
       video.pause();
     } else {
       video.play().catch(() => {}); // Autoplay restrictions leave the poster visible.

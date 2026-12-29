@@ -130,3 +130,6 @@ body{background:#050506;color:white;animation:none}
   margin-top: auto;
   mask-image: linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.12) 1.5%, rgb(0 0 0 / 0.88) 4.5%, black 6%);
 }
+
+/* Avoid animating the full-screen sign-in backdrop while it is hidden. */
+.login-overlay:not(.show) .wave-bg {display:none}
