@@ -85,11 +85,11 @@ function mountLoom(container) {
   const video = document.createElement('video');
   video.muted = video.loop = video.playsInline = true;
   video.disablePictureInPicture = true;
-  video.poster = '/media/temporal-loom.webp';
+  video.poster = '/media/temporal-loom.webp?v=native1';
   const sources = [
-    '/media/temporal-loom.mp4',
-    '/media/temporal-loom-hd.mp4',
-    '/media/temporal-loom-4k.mp4',
+    '/media/temporal-loom.mp4?v=native1',
+    '/media/temporal-loom-hd.mp4?v=native1',
+    '/media/temporal-loom-4k.mp4?v=native1',
   ];
   let loading = false;
   let tier = 0;
@@ -106,7 +106,7 @@ function mountLoom(container) {
         const info = await navigator.mediaCapabilities?.decodingInfo({
           type: 'file',
           video: { contentType: 'video/mp4; codecs="avc1.640033"',
-            width: 3840, height: 1728, bitrate: 14000000, framerate: 24 }
+            width: 3840, height: 1728, bitrate: 15000000, framerate: 24 }
         });
         if (info?.supported && info.smooth && info.powerEfficient) tier = 2;
       } catch { /* Use the smaller loop when capability detection is unavailable. */ }

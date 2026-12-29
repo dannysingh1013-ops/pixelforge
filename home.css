@@ -14,7 +14,7 @@ body{background:#050506;color:white;animation:none}
 .pf-loom-stage {
   position: absolute;
   inset: -35% 0;
-  background: url(/media/temporal-loom.webp) center / cover no-repeat;
+  background: url(/media/temporal-loom.webp?v=native1) center / cover no-repeat;
   mask-image: linear-gradient(transparent, #0003 20%, black 40% 61%, #0003 79%, transparent);
 }
 .pf-loom-stage :is(canvas,video) {
