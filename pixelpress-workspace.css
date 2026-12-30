@@ -1,0 +1,42 @@
+/* Share the pricing kit's Geist typography, metallic surfaces and blue rim. */
+body {font-family:var(--sb-font);background:var(--sb-frame);color:#fff}
+body>header {max-width:1100px;margin:auto;background:transparent;padding:18px 20px;gap:18px}
+header .press-brand {margin-right:auto;text-decoration:none;color:inherit;font-size:19px;font-weight:660;letter-spacing:-.045em}
+.press-brand span {margin-right:5px}
+header nav a,#workspace>a {color:inherit;font-weight:500}
+#workspace {max-width:940px;text-align:center;padding-top:clamp(28px,4vw,56px)}
+#workspace h1 {font-weight:550;letter-spacing:-.055em;text-wrap:balance}
+#workspace>p {margin:16px auto 30px}
+#workspace :is(#drop,#results) {text-align:left}
+#workspace #drop {padding:clamp(10px,1.5vw,18px);margin:24px auto}
+#workspace #settings {font-size:15px;margin-inline:clamp(3px,1.2vw,18px)}
+#settings legend,#png-controls h3 {font-weight:570;letter-spacing:-.035em}
+#settings select {display:block;width:100%;min-height:42px;margin-top:7px;font:inherit}
+#settings label:has(select) {display:inline-block;width:48%;vertical-align:top}
+#settings label:has(#format) {margin-right:3%}
+#workspace #allowance {display:block;text-align:center;padding:10px}
+#web-pro {border-top:1px solid #ffffff20}
+html:not(.pf-light) body {
+  color-scheme:dark;
+  background:radial-gradient(ellipse 650px 400px at 50% 205px,#232324,transparent),var(--sb-frame);
+}
+html:not(.pf-light) #workspace {
+  h1 {background:linear-gradient(white,#cbcbce);background-clip:text;color:transparent}
+  p,small,#upload-limits,#allowance {color:#b8b8bc}
+  #drop,.inspector {background:linear-gradient(#171719,#0c0c0e);border-color:#ffffff26;box-shadow:0 20px 48px #0005}
+  .upload-stage {
+    background:radial-gradient(ellipse 55% 130% at 6% 0%,#244886,transparent 85%),linear-gradient(125deg,#111931,#101012 70%);
+    border:1px solid #ffffff30;
+  }
+  .upload-stage::before {content:"";position:absolute;right:5%;top:10%;width:clamp(76px,13vw,150px);aspect-ratio:1;border-radius:50%;border:1px solid #ffffff14;background:linear-gradient(125deg,#ffffff10,transparent);z-index:-1}
+  .upload-stage:is(:hover,:focus-within),#drop.over .upload-stage {border-color:#94c2ff;box-shadow:0 0 16px #408aff30}
+  #settings select,#png-controls,#totals,.magnify {background:#1c1c1f;border-color:#39393d;color:#fafafa}
+  #settings input {accent-color:#75afff}
+  #settings output,.panels section:nth-child(2) h3 {color:#94c2ff}
+  .save {background:linear-gradient(#fff,#dddddf);color:#111;font-weight:600}
+}
+@media(max-width:620px){
+  #workspace {padding-inline:12px}
+  #settings label:has(select) {display:block;width:100%;margin-right:0}
+  body>header {gap:12px;padding-inline:14px}
+}

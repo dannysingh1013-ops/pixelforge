@@ -649,8 +649,6 @@
   .sb-pricing *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; scroll-behavior: auto !important; }
 }
 
-/* Same-document pricing route keeps the live comparison and download URLs intact. */
-#web-pro:not(:target), body:has(#web-pro:target) #workspace {display:none}
 #web-pro {width:100%;max-width:none;height:auto;min-height:100vh;padding:44px 0;scroll-margin-top:76px}
 #web-pro .sb-hero {padding-inline:16px}
 #web-pro .sb-hero__subtitle {max-width:510px;color:#bbb}

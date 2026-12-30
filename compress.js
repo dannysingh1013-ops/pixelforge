@@ -49,7 +49,8 @@ function showPricing(remaining) {
     ? `This batch is too large. You have ${remaining} free image${remaining === 1 ? '' : 's'} left this month. Try a smaller batch.`
     : 'You’ve used both free images this month. Your allowance resets on the first of next month. Your completed downloads are still available.';
   location.hash = 'web-pro';
-  document.querySelector('.sb-hero__title').focus();
+  document.querySelector('#web-pro').scrollIntoView();
+  document.querySelector('.sb-hero__title').focus({ preventScroll: true });
 }
 window.addEventListener('storage', showAllowance);
 window.addEventListener('focus', showAllowance);
