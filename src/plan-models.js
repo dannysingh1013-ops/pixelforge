@@ -70,7 +70,7 @@ function init() {
   const camera=new T.OrthographicCamera(-1.25,1.25,1.25,-1.25,.1,10);
   camera.position.z=5;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  document.querySelectorAll('#web-pro .sb-card').forEach((card,index)=>{
+  document.querySelectorAll(':is(#web-pro,#cards) .sb-card').forEach((card,index)=>{
     const scene=new T.Scene(), pivot=new T.Group();
     scene.add(pivot);
     pivot.add(sculpture(index));
@@ -126,7 +126,7 @@ function init() {
     card.addEventListener('pointerup',e=>{if(e.pointerType==='touch') aim(0,0)});
   });
 }
-const pricing=document.querySelector('#web-pro');
+const pricing=document.querySelector('#web-pro,#cards');
 const observer=new IntersectionObserver(entries=>{
   if(entries.some(e=>e.isIntersecting)){observer.disconnect();init()}
 },{rootMargin:'350px'});

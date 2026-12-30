@@ -691,3 +691,32 @@
 .press-packs div {display:flex;gap:16px;flex-wrap:wrap}
 .press-packs span {flex:1 1 210px;padding:20px;border:1px solid #8885;border-radius:16px}
 .press-packs b {display:block;font-size:24px}
+
+/* Light the outside edge of the entire plan without obscuring its contents. */
+.sb-card--free { --spot: 69 139 255; }
+.sb-card--pro { --spot: 235 237 255; }
+.sb-card--advance { --spot: 47 220 125; }
+.pf-light .sb-card--pro { --spot: 129 135 165; }
+
+.sb-pricing .sb-card:not(.pair) {
+  transition:scale .28s ease, box-shadow .28s ease;
+}
+@media (hover:hover) {
+  .sb-pricing .sb-card:not(.pair):hover {
+    --halo:1;
+  }
+}
+.sb-pricing .sb-card:not(.pair):is(:active,:has(:focus-visible)) {
+  --halo:1;
+}
+.sb-pricing .sb-card:not(.pair) {
+  scale:calc(1 + var(--halo,0) * .025);
+  box-shadow:
+    0 0 0 1px rgb(var(--spot) / calc(var(--halo,0) * .76)),
+    0 0 18px rgb(var(--spot) / calc(var(--halo,0) * .34)),
+    0 0 44px rgb(var(--spot) / calc(var(--halo,0) * .22)),
+    0 22px 42px #0005;
+}
+@media(prefers-reduced-motion:reduce) {
+  .sb-pricing .sb-card:not(.pair) {scale:none;transition:none}
+}

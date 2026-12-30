@@ -42,13 +42,14 @@ const featureSets = {
 };
 const flame =
   '<svg width="12" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1C3 10 17 11 6 8c-7 13 11 20 14 8C22 10 16 9 12 1Z"/></svg>';
+const models = { Basic: "coil", Pro: "frame", Max: "knot" };
 const finishes = { Basic: "free", Pro: "pro", Max: "advance" };
 $("#cards").innerHTML = names
   .map(
     (name) => `
 <article id="${name}" class="sb-card sb-card--${finishes[name]}">
 <span class="sb-card__glow" aria-hidden="true"></span>
-<span class="sb-card__orb" aria-hidden="true"></span>
+<img class="plan-model" width="480" height="480" loading="lazy" src="/media/pixelpress/${models[name]}.webp" alt="">
 ${name === "Pro" ? '<div class="sb-card__badge">' + flame + " Most popular</div>" : ""}
 <div class="sb-card__content">
 <span class="sb-plan-icon sb-plan-icon--${finishes[name]}" aria-hidden="true"></span>
