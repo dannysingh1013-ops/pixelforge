@@ -6,6 +6,7 @@
   "scripts": {
     "build:loom": "esbuild src/temporal-loom.ts --bundle --format=esm --minify --outfile=media/temporal-loom.js",
     "build:plans": "esbuild src/plan-models.js --supported:template-literal=false --bundle --minify --outfile=plan-models.js",
+    "build:zip": "esbuild src/batch-zip.js --bundle --format=esm --minify --outfile=media/pixelpress/batch-zip.js",
     "start": "node server.js",
     "dev": "node server.js",
     "serve": "node server.js",
@@ -16,11 +17,13 @@
     "@jsquash/jpeg": "^1.6.0",
     "@jsquash/oxipng": "^2.3.0",
     "fast-png": "^6.4.0",
+    "fflate": "0.8.2",
     "image-q": "^4.0.0",
     "pg": "^8.13.0",
     "razorpay": "^2.9.9"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.4",
     "esbuild": "0.28.2",
     "three": "0.188.0"
   }

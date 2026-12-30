@@ -1,4 +1,5 @@
 const threadCount = 16;
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const trailMs = 220;
 
 function startTrails(canvas) {
@@ -84,7 +85,7 @@ async function syncCursor() {
   const generation = ++cursorGeneration;
   cleanupCursor();
   cleanupCursor = () => {};
-  if (!pageActive || document.documentElement.classList.contains('pf-light')) return;
+  if (!pageActive || reducedMotion.matches || document.documentElement.classList.contains('pf-light')) return;
   const layer = document.createElement('div');
   layer.setAttribute('aria-hidden', 'true');
   layer.className = 'pf-cursor';
@@ -124,14 +125,18 @@ async function syncCursor() {
     }
     sizeTrail();
     window.addEventListener('resize', sizeTrail);
-    // Keep the full frame rate for interaction, cap idle bloom work.
+    // Avoid full-screen bloom at display refresh rate while scrolling.
+    let scrollingUntil = 0;
+    function onScroll() { scrollingUntil = performance.now() + 160; }
+    window.addEventListener('scroll', onScroll, {passive:true});
     const render = app.three.render.bind(app.three);
     let movingUntil = 0, previous = 0;
     function onMove() { movingUntil = performance.now() + 400; }
     document.addEventListener('pointermove', onMove, {passive:true});
     app.three.render = () => {
       const now = performance.now();
-      if (now > movingUntil && now - previous < 32) return;
+      const interval = now > movingUntil ? (now < scrollingUntil ? 65 : 32) : (now < scrollingUntil ? 16 : 0);
+      if (document.hidden || now - previous < interval) return;
       previous = now;
       render();
     };
@@ -142,6 +147,7 @@ async function syncCursor() {
     };
     document.addEventListener('click', changeColors, {capture:true, passive:true});
     cleanupCursor = () => {
+      window.removeEventListener('scroll', onScroll);
       document.removeEventListener('pointermove', onMove);
       window.removeEventListener('resize', sizeTrail);
       document.removeEventListener('click', changeColors, true);
@@ -151,6 +157,7 @@ async function syncCursor() {
     if (generation === cursorGeneration) fallback();
   }
 }
+reducedMotion.addEventListener('change', syncCursor);
 window.addEventListener('pf-theme-change', syncCursor);
 window.addEventListener('pagehide', () => { pageActive = false; syncCursor(); });
 window.addEventListener('pageshow', event => { if(event.persisted) { pageActive = true; syncCursor(); } });

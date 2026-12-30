@@ -16,18 +16,20 @@ document.querySelectorAll('.faq-item').forEach(item=>{
     }
   });
 });
-/* Contact form — delivered via Web3Forms (free form backend; browser-only API).
-   Get your free access key at https://web3forms.com (enter your email, you'll
-   receive a UUID) and paste it as ACCESS_KEY below. Until then the form falls
-   back to a mailto compose so it always works. */
 (function(){
   var form=document.getElementById('contact-form');
   if(!form) return;
   var note=document.getElementById('cf-note');
   var btn=form.querySelector('button[type="submit"]');
-  var ACCESS_KEY='REPLACE_WITH_YOUR_WEB3FORMS_UUID_KEY';
-  var UUID_RE=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-  form.addEventListener('submit',function(e){
+  let direct=false;
+  const fallback=note.textContent;
+  fetch('/api/contact').then(r=>r.ok?r.json():null).then(config=>{
+    if (!config?.enabled) return;
+    direct=true;
+    btn.textContent='Send message';
+    note.textContent='Resend will deliver your name, email and message to support.';
+  }).catch(()=>{});
+  form.addEventListener('submit',async function(e){
     e.preventDefault();
     var name=document.getElementById('cf-name').value.trim();
     var email=document.getElementById('cf-email').value.trim();
@@ -35,10 +37,9 @@ document.querySelectorAll('.faq-item').forEach(item=>{
     var bot=form.querySelector('[name="botcheck"]');
     if(bot && bot.value){return;} /* honeypot — silently drop bots */
     if(!name){mark('cf-name');return;}
-    if(!email||!/.+@.+\..+/.test(email)){mark('cf-email');return;}
+    if(!email || !form.elements.email.validity.valid || !/.+@.+\..+/.test(email)){mark('cf-email');return;}
     if(!msg){mark('cf-msg');return;}
-    /* If no real Web3Forms key is configured yet, fall back to mailto so the form still works */
-    if(!UUID_RE.test(ACCESS_KEY)){
+    if(!direct){
       var subject=encodeURIComponent('[PixelForge] Message from '+name);
       var body=encodeURIComponent('Name: '+name+'\nEmail: '+email+'\n\n'+msg);
       var a=document.createElement('a');
@@ -48,29 +49,40 @@ document.querySelectorAll('.faq-item').forEach(item=>{
       note.classList.add('ok');
       return;
     }
-    btn.disabled=true;btn.textContent='Sending…';
+    btn.disabled=true;
     note.classList.remove('ok');
-    fetch('https://api.web3forms.com/submit',{
-      method:'POST',
-      headers:{'Content-Type':'application/json','Accept':'application/json'},
-      body:JSON.stringify({
-        access_key:ACCESS_KEY,
-        subject:'[PixelForge] New message from '+name,
-        name:name,
-        email:email,
-        message:msg
-      })
-    }).then(function(r){return r.json();}).then(function(data){
-      if(data && data.success){
-        note.textContent='✓ Message sent! We\'ll get back to you within a day.';
-        note.classList.add('ok');
-        form.reset();
-      }else{
-        note.textContent='⚠ Couldn\'t send ('+(data&&data.message?data.message:'unknown error')+'). Please email danielsinghnegi@gmail.com directly.';
-      }
-    }).catch(function(){
-      note.textContent='⚠ Network error — please try again, or email danielsinghnegi@gmail.com.';
-    }).finally(function(){btn.disabled=false;btn.textContent='Send message →';});
+    note.textContent='Sending…';
+    try {
+      const r=await fetch('/api/contact',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({name,email,message:msg,botcheck:bot?.value})});
+      const data=await r.json();
+      note.textContent=data.message;
+      if(r.ok){ form.reset(); note.classList.add('ok'); }
+    } catch {
+      note.textContent='Delivery could not be confirmed. Please email support directly.';
+    } finally { btn.disabled=false; }
   });
-  function mark(id){var el=document.getElementById(id);el.classList.add('invalid');el.addEventListener('input',function(){el.classList.remove('invalid');},{once:true});}
+  function mark(id){
+    const el=document.getElementById(id);
+    el.classList.add('invalid');
+    el.setAttribute('aria-invalid','true');
+    note.classList.remove('ok');
+    note.textContent={'cf-name':'Enter your name.', 'cf-email':'Enter a valid email address.', 'cf-msg':'Enter your message.'}[id];
+    el.focus();
+    el.addEventListener('input',()=>{
+      el.classList.remove('invalid');
+      el.removeAttribute('aria-invalid');
+      note.textContent=direct?'Resend delivers your message to support.':fallback;
+    },{once:true});
+  }
+
 })();
+
+function openSupportTopic() {
+  const topic = document.getElementById(location.hash.slice(1));
+  if (!topic?.matches('.faq-item')) return;
+  if (!topic.classList.contains('open')) topic.querySelector('button').click();
+  topic.scrollIntoView({block:'center'});
+}
+window.addEventListener('hashchange', openSupportTopic);
+openSupportTopic();

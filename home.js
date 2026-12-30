@@ -87,6 +87,7 @@ function mountLoom(container) {
       } catch { /* Use the smaller loop when capability detection is unavailable. */ }
     }
     stage.replaceChildren(video);
+    video.preload = visible && !document.hidden && !paused ? "auto" : "none";
     video.src = sources[tier];
     loading = false;
     sync();
@@ -146,6 +147,14 @@ function mountLoom(container) {
     sync();
   }
 
+  // Keep the poster visible until a reduced-motion or data-saving visitor opts in.
+  if (motionPreference.matches || navigator.connection?.saveData) {
+    toggle.hidden = false;
+    setPaused(true);
+  }
+  motionPreference.addEventListener('change', event => {
+    if (event.matches) setPaused(true);
+  });
   toggle.addEventListener('click', () => setPaused(!paused));
   syncHero = sync;
   document.addEventListener('visibilitychange', sync);
@@ -161,7 +170,7 @@ document.querySelectorAll('.feature-preview').forEach(video => {
   function updatePlayback() {
     if (!visible || document.hidden || motionPreference.matches || heroInFocus) {
       video.pause();
-    } else {
+    } else if (video.paused) {
       video.play().catch(() => {}); // Autoplay restrictions leave the poster visible.
     }
   }

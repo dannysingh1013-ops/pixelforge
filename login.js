@@ -1,4 +1,12 @@
 const fromPricing = new URLSearchParams(location.search).get('from') === 'pricing';
+const fromPress = new URLSearchParams(location.search).get('from') === 'pixelpress';
+if (fromPress) {
+  document.querySelector('#sign-in-title').textContent = 'Sign in to PixelPress';
+  document.querySelector('.intro').textContent = 'Manage your image allowance and billing.';
+  const back = document.querySelector('.secondary');
+  back.href = '/compress#web-pro';
+  back.textContent = 'Back to PixelPress';
+}
 if (fromPricing) {
   document.querySelector('#sign-in-title').textContent = 'Sign in to PixelForge';
   document.querySelector('.intro').textContent = 'Continue to your plan and Razorpay test checkout.';
@@ -17,7 +25,7 @@ function returnToSite(user) {
   } catch {
     // The site can still recover the account from its session cookie.
   }
-  location.replace(fromPricing ? '/pricing?resume=1' : '/pricing');
+  location.replace(fromPress ? '/compress#web-pro' : fromPricing ? '/pricing?resume=1' : '/pricing');
 }
 
 async function signIn(credential) {

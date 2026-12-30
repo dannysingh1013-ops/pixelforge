@@ -26,3 +26,10 @@ desktop.db
 desktop.db-shm
 desktop.db-wal
 .git/
+
+# Internal launch notes and test fixtures
+docs/launch.md
+scripts/commerce.test.cjs
+scripts/commerce.sql
+scripts/notarize-mac.sh
+desktop/release-mac.cjs

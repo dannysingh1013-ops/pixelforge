@@ -5,7 +5,8 @@
 <link rel="icon" href="/media/brand/pf-icon.png"><link rel="stylesheet" href="/compress.css">
 <link rel="stylesheet" href="/compress-upload.css">
 <style>.comparison{overflow-x:auto}.comparison table{width:100%;border-collapse:collapse;font-size:.92rem}.comparison td,.comparison th{text-align:left;padding:12px 8px;border-bottom:1px solid #44324e}.comparison thead{color:#dfc4ff}.comparison td{min-width:80px}</style>
-<link rel="stylesheet" href="/currency.css"><link rel="stylesheet" href="/appearance.css"><script src="/appearance.js"></script><link rel="stylesheet" href="/pixelpress-pricing.css?v=inline1"><link rel="stylesheet" href="/pixelpress-workspace.css"><link rel="stylesheet" href="/plan-models.css"><script defer src="/plan-models.js"></script></head><body><header><a class="press-brand" href="#workspace"><span aria-hidden="true">◩</span> PixelPress</a><nav><a href="#web-pro">Pricing</a></nav></header>
+<link rel="stylesheet" href="/currency.css"><link rel="stylesheet" href="/appearance.css"><script src="/appearance.js"></script><link rel="stylesheet" href="/pixelpress-pricing.css?v=inline1"><link rel="stylesheet" href="/pixelpress-workspace.css"><link rel="stylesheet" href="/plan-models.css"><script defer src="/plan-models.js"></script><link rel="canonical" href="https://pixelforge-gold.vercel.app/compress">
+</head><body><header><a class="press-brand" href="#workspace"><span aria-hidden="true">◩</span> PixelPress</a><nav><a href="#web-pro">Pricing</a></nav></header>
 <main id="workspace"><h1>Compress images online</h1><p>Make PNG, JPG, and WebP images smaller, right in your browser.</p>
 <section id="drop" aria-label="Choose images">
 <label class="upload-stage">
@@ -33,7 +34,9 @@
 <label id="jpeg-control"><input id="progressive" type="checkbox"> Progressive JPEG</label></details>
 </fieldset><small id="allowance"></small>
 </section>
-<p id="status" role="status"></p><p id="totals" hidden></p><section id="results" aria-label="Compression results"></section>
+<progress id="batch-progress" aria-label="Images processed" hidden></progress>
+<p id="status" role="status"></p><p id="totals" hidden></p><button type="button" id="zip-all" class="sb-btn--primary" hidden>Download all (.zip)</button>
+<section id="results" aria-label="Compression results"></section>
 <template id="result"><article class="inspector">
 <div class="tools"><h2></h2><div class="magnify" hidden><button aria-label="Zoom out">−</button><output></output><button aria-label="Zoom in">+</button><button>Fit</button></div><a class="save" hidden>Download output</a><button class="close" aria-label="Close comparison" hidden>×</button></div>
 <div class="panels"><section><h3>Original <span class="original-size"></span></h3><div class="pane" tabindex="0"><img alt="Original image" draggable="false"></div></section>
@@ -45,7 +48,7 @@
   <div class="sb-pricing__grain" aria-hidden="true"></div>
   <section class="sb-hero">
     <a class="sb-eyebrow" href="#workspace">← PixelPress</a>
-    <h1 class="sb-hero__title" tabindex="-1">Compress more. Pay less.</h1>
+    <h2 class="sb-hero__title" tabindex="-1">Compress more. Pay less.</h2>
     <p class="sb-hero__subtitle" id="plan-message">Professional image compression for creators, developers and teams. Choose the plan that fits your workflow.</p>
     <div class="sb-billing-toggle" role="group" aria-label="Billing period">
         <span class="sb-billing-toggle__thumb" aria-hidden="true"></span>
@@ -53,8 +56,17 @@
         <button class="sb-billing-toggle__btn" type="button" data-billing="annual" aria-pressed="false">Yearly</button>
       </div>
     <span id="annual-note">Save up to 30% with yearly billing</span>
-    <small>Demo plans · Separate from PixelForge Desktop and AI credits</small>
+    <small>Separate from PixelForge Desktop and AI credits</small>
     <div class="currency-bar"><label>Currency <select id="currency"></select></label><small id="rate-note"></small></div><script type="module" src="/currency.js"></script>
+  </section>
+  <section id="press-account" hidden aria-label="PixelPress account">
+    <p role="status"></p>
+    <p>Pro includes 5,000 images per UTC calendar month, up to 100 per batch and 50 MB per image. The 24 megapixel limit still applies. Custom presets and priority processing are planned.</p>
+    <p>Choose monthly or yearly above. INR billing renews automatically for up to five years. Cancel future renewals here. After paying, return here and refresh your status.</p>
+    <p>Pixelforge refunds the first payment if requested within 14 days and no paid images have been processed. Statutory rights are unaffected. For help or a refund, email danielsinghnegi@gmail.com with your payment reference.</p>
+    <button type="button" data-pay>Sign in</button>
+    <button type="button" data-refresh>Refresh status</button>
+    <button type="button" data-cancel hidden>Cancel subscription</button>
   </section>
   <section class="sb-plans" aria-label="PixelPress plans">
     <div class="sb-plans__grid">
@@ -93,8 +105,8 @@
           <li><svg class="sb-feature-icon" aria-hidden="true"><use href="#sb-i-card"/></svg><span>50 MB per file</span></li>
           <li><svg class="sb-feature-icon" aria-hidden="true"><use href="#sb-i-nodes"/></svg><span>100 images per batch</span></li>
           <li><svg class="sb-feature-icon" aria-hidden="true"><use href="#sb-i-sparkles"/></svg><span>Advanced controls</span></li>
-          <li><svg class="sb-feature-icon" aria-hidden="true"><use href="#sb-i-eye"/></svg><span>Custom presets</span></li>
-          <li><svg class="sb-feature-icon" aria-hidden="true"><use href="#sb-i-grid"/></svg><span>Priority processing</span></li></ul>
+          <li><svg class="sb-feature-icon" aria-hidden="true"><use href="#sb-i-eye"/></svg><span>Custom presets (planned)</span></li>
+          <li><svg class="sb-feature-icon" aria-hidden="true"><use href="#sb-i-grid"/></svg><span>Priority processing (planned)</span></li></ul>
       </div>
     </div>
     <div class="sb-card sb-card--advance">
@@ -117,25 +129,25 @@
       </div>
     </div>
     </div>
-    <details id="plan-details"><summary>Compare all features</summary><div class="comparison"><table><thead><tr><th>Web feature</th><th>Free</th><th>Pro</th><th>Business</th></tr></thead><tbody>
+    <details id="plan-details"><summary>Compare all features</summary><div class="comparison"><table><thead><tr><th>Web feature</th><th>Free</th><th>Pro</th><th>Business (planned)</th></tr></thead><tbody>
 <tr><th>Monthly</th><td data-tier="free" data-rate="monthly"></td><td data-tier="pro" data-rate="monthly"></td><td data-tier="business" data-rate="monthly"></td></tr>
 <tr><th>Annual</th><td data-tier="free" data-rate="annual"></td><td data-tier="pro" data-rate="annual"></td><td data-tier="business" data-rate="annual"></td></tr>
 <tr><th>Images per month</th><td>2</td><td>5,000</td><td>25,000</td></tr>
 <tr><th>Maximum file size</th><td>5 MB</td><td>50 MB</td><td>100 MB</td></tr>
 <tr><th>Images per batch</th><td>2</td><td>100</td><td>500</td></tr>
 <tr><th>PNG, JPEG, WebP</th><td>✓</td><td>✓</td><td>✓</td></tr>
-<tr><th>AVIF compression</th><td>✓</td><td>✓</td><td>✓</td></tr>
+<tr><th>AVIF compression</th><td colspan="3">Planned</td></tr>
 <tr><th>Live comparison</th><td>✓</td><td>✓</td><td>✓</td></tr>
 <tr><th>Advanced compression controls</th><td>Limited</td><td>✓</td><td>✓</td></tr>
 <tr><th>Alpha preservation</th><td>✓</td><td>✓</td><td>✓</td></tr>
 <tr><th>Bulk ZIP download</th><td>✓</td><td>✓</td><td>✓</td></tr>
 <tr><th>Metadata removal</th><td>✓</td><td>✓</td><td>✓</td></tr>
-<tr><th>Custom presets</th><td>—</td><td>✓</td><td>✓</td></tr>
-<tr><th>Priority processing</th><td>—</td><td>✓</td><td>✓</td></tr>
+<tr><th>Custom presets</th><td>—</td><td>Planned</td><td>Planned</td></tr>
+<tr><th>Priority processing</th><td>—</td><td>Planned</td><td>Planned</td></tr>
 <tr><th>Team members</th><td>1</td><td>1</td><td>5</td></tr>
-<tr><th>Priority support</th><td>—</td><td>—</td><td>✓</td></tr>
+<tr><th>Priority support</th><td>—</td><td>—</td><td>Planned</td></tr>
 </tbody></table></div></details>
-<p>Demo allowances. The free browser tool currently accepts PNG, JPEG and WebP. AVIF, bulk ZIP downloads and paid features are planned.</p>
+<p>Demo allowances. The free browser tool currently accepts PNG, JPEG and WebP. AVIF, priority processing, custom presets and team access are planned.</p>
 <section class="press-packs"><h2>Additional image packs</h2>
 <p>India pricing · Preview only</p>
 <div><span>1,000 images <b>₹99</b></span><span>5,000 images <b>₹349</b></span><span>10,000 images <b>₹599</b></span></div>

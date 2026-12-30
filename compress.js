@@ -1,3 +1,4 @@
+import {accountReady, proAccount, countExport} from './press-account.js';
 const picker = document.querySelector('#files');
 const drop = document.querySelector('#drop');
 const results = document.querySelector('#results');
@@ -36,12 +37,22 @@ function month() {
   const now = new Date();
   return now.getFullYear() + '-' + (now.getMonth() + 1);
 }
+let volatileUsage = '';
+let storageBlocked = false;
 function usage() {
-  const [period, count] = (localStorage.getItem(quotaKey) || '').split('|');
+  if (!storageBlocked) {
+    try { volatileUsage = localStorage.getItem(quotaKey) || ''; }
+    catch { storageBlocked = true; }
+  }
+  const [period, count] = volatileUsage.split('|');
   return period === month() ? Number(count) || 0 : 0;
 }
 function charge() {
-  localStorage.setItem(quotaKey, month() + '|' + (usage() + 1));
+  volatileUsage = month() + '|' + (usage() + 1);
+  if (!storageBlocked) {
+    try { localStorage.setItem(quotaKey, volatileUsage); }
+    catch { storageBlocked = true; }
+  }
   showAllowance();
 }
 function showPricing(remaining) {
@@ -80,9 +91,16 @@ control('png-preset').onchange = () => {
   syncSettings();
 };
 control('settings').oninput = syncSettings;
+document.addEventListener('press-account',showAllowance);
 function showAllowance() {
+  const pro=proAccount();
+  if(pro) {
+    syncSettings();
+    control('allowance').textContent='Pro · '+(pro.limit-pro.used)+' images left this month';
+    return;
+  }
   syncSettings();
-  control('allowance').textContent = Math.max(0, freeLimit - usage()) + ' of 2 free images left this month';
+  control('allowance').textContent = Math.max(0, freeLimit - usage()) + ' of 2 free images left this month' + (storageBlocked ? ' · Browser storage unavailable. Usage is only tracked in this tab.' : '');
 }
 format.addEventListener('change', () => {
   if (control('png-preset').value === '0' && ['jpeg', 'webp'].includes(format.value)) {
@@ -94,7 +112,8 @@ format.addEventListener('change', () => {
 showAllowance();
 
 async function validate(file) {
-  if (file.size > 5000000) throw new Error('Choose a file of 5 MB or less.');
+  const mb=proAccount()?50:5;
+  if (file.size > mb*1000000) throw new Error('Choose a file of '+mb+' MB or less.');
   const data = new DataView(await file.arrayBuffer());
   if (data.byteLength >= 20 && data.getUint32(0) === 0x52494646 && data.getUint32(8) === 0x57454250) {
     // Animated WebP carries a VP8X animation flag before its frame data.
@@ -260,6 +279,7 @@ async function compress(file, row, version = revision) {
   }
   if (row.target && row.target !== source) URL.revokeObjectURL(row.target);
   row.target = target;
+  row.outputBlob = output;
   const sameSize = row.outputSize === output.size;
   row.outputSize = output.size;
   const exported = row.querySelectorAll('img')[1];
@@ -301,7 +321,13 @@ async function processBatch(files) {
 }
 
 async function runBatch(files) {
-  const remaining = freeLimit - usage();
+  await accountReady;
+  const pro=proAccount();
+  if(pro && files.length>Math.min(100,pro.limit-pro.used)){
+    status.textContent='Choose up to '+Math.min(100,pro.limit-pro.used)+' images with your current allowance.';
+    return;
+  }
+  const remaining = pro ? pro.limit-pro.used : freeLimit - usage();
   if (files.length > remaining) return showPricing(remaining);
   clearTimeout(refreshTimer);
   revision++;
@@ -310,6 +336,11 @@ async function runBatch(files) {
   picker.disabled = true;
   format.disabled = true;
   document.querySelector('#matte-color').disabled = true;
+  const progress = control('batch-progress');
+  progress.max = files.length;
+  progress.value = 0;
+  progress.hidden = false;
+  control('zip-all').hidden = true;
   let completed = 0;
 
   try {
@@ -320,23 +351,34 @@ async function runBatch(files) {
       const row = document.querySelector('#result').content.firstElementChild.cloneNode(true);
       try {
         await compress(file, row);
+        if (!row.isConnected) continue;
+        if (pro) {
+          row.querySelector('.save').hidden=true;
+          await countExport();
+          row.querySelector('.save').hidden=false;
+          showAllowance();
+          if (!row.isConnected) continue;
+        }
         completed++;
         if (completed === 1) {
           previousRows.forEach(release);
         }
         comparisons.set(row, {file});
-        charge();
+        if (!pro) charge();
       } catch (error) {
         release(row);
         const note = document.createElement('p');
         note.textContent = file.name + ' — ' + error.message;
         results.append(note);
+      } finally {
+        progress.value = index + 1;
       }
     }
-    updateTotals();
     status.textContent = completed + ' of ' + files.length + ' images ready.';
   } finally {
+    progress.hidden = true;
     busy = false;
+    updateTotals();
     control('settings').disabled = false;
     picker.disabled = false;
     format.disabled = false;
@@ -352,6 +394,7 @@ function updateTotals() {
     originalBytes += file.size;
     outputBytes += row.outputSize;
   }
+  control('zip-all').hidden = busy || completed < 2;
   control('totals').hidden = !completed;
   if (completed) {
       const delta = originalBytes - outputBytes;
@@ -400,6 +443,7 @@ function queueRefresh() {
     row.querySelector('.output-size').textContent = 'Updating…';
   }
   control('totals').hidden = true;
+  control('zip-all').hidden = true;
   clearTimeout(refreshTimer);
   refreshTimer = setTimeout(refresh, 80);
 }
@@ -412,3 +456,31 @@ picker.onchange = () => {
   processBatch(files);
 };
 drop.ondragover = drop.ondrop = event => event.preventDefault();
+
+const zipButton = control('zip-all');
+zipButton.addEventListener('click', async () => {
+  const version = revision;
+  const files = [...comparisons.keys()]
+    .filter(row => !row.querySelector('.save').hidden)
+    .map(row => ({name: row.querySelector('.save').download, blob: row.outputBlob}));
+  if (files.length < 2 || busy) return;
+  zipButton.disabled = true;
+  zipButton.textContent = 'Preparing ZIP…';
+  try {
+    const {archive} = await import('./media/pixelpress/batch-zip.js');
+    const blob = await archive(files);
+    if (revision !== version || zipButton.hidden) return;
+    const link = document.createElement('a');
+    link.download = 'PixelPress.zip';
+    link.href = URL.createObjectURL(blob);
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+  } catch {
+    if (version === revision) status.textContent = 'Could not create the ZIP. Download each image separately.';
+  } finally {
+    zipButton.disabled = false;
+    zipButton.textContent = 'Download all (.zip)';
+  }
+});

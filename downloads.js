@@ -71,7 +71,7 @@ function renderChecksums() {
     <div class="sha-row" data-hash="${d.sha256}">
       <div class="sha-file">${d.file}</div>
       <div class="sha-hash">${d.sha256}</div>
-      <div class="sha-copy">Copy</div>
+      <button type="button" class="sha-copy" aria-label="Copy checksum for ${d.file}">Copy</button>
     </div>
   `).join('');
 }

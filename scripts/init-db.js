@@ -27,7 +27,7 @@ if (!process.env.DATABASE_URL) {
 const { Pool } = require('pg');
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
-  ssl: { rejectUnauthorized: false }
+  ssl: { rejectUnauthorized: true }
 });
 
 const SCHEMA = `
@@ -54,6 +54,7 @@ CREATE INDEX IF NOT EXISTS idx_sessions_sub ON sessions (sub);
 
 async function main() {
   await pool.query(SCHEMA);
+  await pool.query(fs.readFileSync(path.join(__dirname, "commerce.sql"), "utf8"));
   console.log('✓ Tables ready: user_usage, sessions');
   // Sanity check
   const r = await pool.query(

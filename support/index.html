@@ -14,7 +14,9 @@
 <script defer src="/navigation.js"></script>
 <link rel="stylesheet" href="/brand.css">
 <link rel="stylesheet" href="/theme.css">
-<link rel="stylesheet" href="/appearance.css"><script src="/appearance.js"></script><link rel="stylesheet" href="/contact.css"></head>
+<link rel="stylesheet" href="/appearance.css"><script src="/appearance.js"></script><link rel="stylesheet" href="/contact.css"><meta name="description" content="Find PixelForge installation help, answers about supported images and a contact form for questions and feedback.">
+<link rel="canonical" href="https://pixelforge-gold.vercel.app/support">
+</head>
 <body>
 
 
@@ -69,7 +71,7 @@
       </div>
       <div class="faq-item">
         <button type="button" class="faq-q" aria-expanded="false" aria-controls="faq-answer-4">Are my images uploaded anywhere? <span class="pm">+</span></button>
-        <div class="faq-a" id="faq-answer-4" hidden>No. All optimization runs locally on your machine. There is no cloud upload, no telemetry, no phone-home. Your images never leave your device.</div>
+        <div class="faq-a" id="faq-answer-4" hidden>Image processing runs locally. The signed-in demo records usage against your account. PixelPress keeps its allowance in this browser.</div>
       </div>
       <div class="faq-item">
         <button type="button" class="faq-q" aria-expanded="false" aria-controls="faq-answer-5">Can I download multiple files at once? <span class="pm">+</span></button>
@@ -78,6 +80,18 @@
       <div class="faq-item">
         <button type="button" class="faq-q" aria-expanded="false" aria-controls="faq-answer-6">Which Mac build should I use? <span class="pm">+</span></button>
         <div class="faq-a" id="faq-answer-6" hidden>This DMG is for Apple Silicon Macs. Check About This Mac for your chip type. The preview build is unsigned.</div>
+      </div>
+      <div class="faq-item" id="terms">
+        <button type="button" class="faq-q" aria-expanded="false" aria-controls="terms-answer">Terms of use <span class="pm">+</span></button>
+        <div class="faq-a" id="terms-answer" hidden>Use PixelForge and PixelPress with files you own or have permission to process. Keep originals and review exports before replacing your files. The signed-in homepage demo allows five images. PixelPress has a separate allowance of two images per month in this browser. PixelPress Pro renews monthly or annually in INR for up to five years when live billing is available. Each calendar month starts at 00:00 UTC on the first day. Unused images do not roll over. Cancel from PixelPress pricing to stop future renewals. Desktop checkout and test transactions do not grant a paid subscription.</div>
+      </div>
+      <div class="faq-item" id="privacy">
+        <button type="button" class="faq-q" aria-expanded="false" aria-controls="privacy-answer">Privacy and data <span class="pm">+</span></button>
+        <div class="faq-a" id="privacy-answer" hidden>PixelPress processes images on your device and stores the monthly count in this browser. Google sign-in for the homepage demo uses a session cookie. The service stores account details and usage counts to enforce the demo limit. Razorpay processes checkout and recurring payments. Support messages include your name, email and message. We use Resend when configured or open your email app. Direct submissions use a temporary hashed network identifier for rate limiting. PixelPress subscriptions associate your Google account with a Razorpay subscription and a monthly usage count and the time of first paid use for refund review. For data questions or deletion requests, <a href="#contact">contact support</a>.</div>
+      </div>
+      <div class="faq-item" id="refunds">
+        <button type="button" class="faq-q" aria-expanded="false" aria-controls="refunds-answer">Payments and refunds <span class="pm">+</span></button>
+        <div class="faq-a" id="refunds-answer" hidden>Pixelforge offers a full refund of your first PixelPress Pro payment if you request it within 14 days of payment and have not processed any images using the paid plan. Signing in or using the free allowance does not count. Renewals are outside this voluntary offer. Your statutory rights are unaffected. <a href="#contact">Contact support</a> with your account email, payment date and Razorpay payment reference. Never send your card number, PIN or one-time code. Cancelling stops future renewals and is separate from requesting a refund. Test payments do not move money.</div>
       </div>
     </div>
   </div>
@@ -98,19 +112,19 @@
       <form class="contact-form" id="contact-form" novalidate>
         <div class="cf-field">
           <label for="cf-name">Name</label>
-          <input id="cf-name" name="name" type="text" placeholder="Jane Designer" required>
+          <input maxlength="100" id="cf-name" name="name" type="text" placeholder="Jane Designer" required>
         </div>
         <div class="cf-field">
           <label for="cf-email">Email</label>
-          <input id="cf-email" name="email" type="email" placeholder="you@example.com" required>
+          <input maxlength="254" id="cf-email" name="email" type="email" placeholder="you@example.com" required>
         </div>
         <div class="cf-field">
           <label for="cf-msg">Message</label>
-          <textarea id="cf-msg" name="message" placeholder="Tell us what's on your mind…" required></textarea>
+          <textarea maxlength="5000" id="cf-msg" name="message" placeholder="Tell us what's on your mind…" required></textarea>
         </div>
         <input type="text" name="botcheck" class="cf-hp" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center">Send message →</button>
-        <p class="cf-note" id="cf-note">We'll open your email app so you can send the message.</p>
+        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center">Open email app →</button>
+        <p class="cf-note" id="cf-note" role="status">We'll open your email app so you can send the message.</p>
       </form>
     </div>
   </div>
@@ -143,8 +157,9 @@
       </div>
       <div class="foot-col">
         <h5>Legal</h5>
-        <a href="#">Terms</a>
-        <a href="#">Privacy</a>
+        <a href="/support#terms">Terms</a>
+        <a href="/support#privacy">Privacy</a>
+        <a href="/support#refunds">Refunds</a>
         <a href="/support/#contact">Contact</a>
       </div>
     </div>

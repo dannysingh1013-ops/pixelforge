@@ -32,6 +32,7 @@ const MIME = {
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
   '.webp': 'image/webp',
+  '.xml': 'application/xml; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.gif': 'image/gif',
   '.ico': 'image/x-icon',
@@ -185,6 +186,10 @@ const server = http.createServer(async (req, res) => {
     catch { return json(res, 400, {message:'Invalid JSON.'}); }
     return require('./api/_checkout')[urlPath.endsWith('create-order') ? 'create' : 'verify'](req, res);
   }
+  // Never connect the local development sign-in stub to real paid accounts.
+  if (urlPath === '/api/contact' || urlPath === '/api/pixelpress') {
+    return json(res, 200, {enabled:false});
+  }
   if (urlPath === '/api/currency') return require('./api/currency')(req, res);
   if (urlPath.startsWith('/api/')) {
     return handleApi(req, res, urlPath).catch(() => json(res, 500, { success: false, code: 'SERVER_ERROR' }));
@@ -195,7 +200,7 @@ const server = http.createServer(async (req, res) => {
   if (urlPath === '/pricing') urlPath = '/pricing.html';
   if (/^\/compress\/?$/.test(urlPath)) urlPath = '/compress.html';
 
-  if (/^\/(image-optimizer|studio|artshrink|ai-image-enhancer|ai-video-enhancer|ai-image-matting|support)\/?$/.test(urlPath)) {
+  if (/^\/(image-optimizer|desktop|studio|artshrink|ai-image-enhancer|ai-video-enhancer|ai-image-matting|support)\/?$/.test(urlPath)) {
     urlPath = urlPath.replace(/\/?$/, '/index.html');
   }
 

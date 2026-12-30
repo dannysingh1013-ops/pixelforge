@@ -40,3 +40,11 @@ html:not(.pf-light) #workspace {
   #settings label:has(select) {display:block;width:100%;margin-right:0}
   body>header {gap:12px;padding-inline:14px}
 }
+
+#batch-progress {width:100%;accent-color:#75afff}
+#zip-all {padding:0 24px;border:0;cursor:pointer}
+#zip-all:disabled {cursor:progress}
+.pf-light #zip-all {background:#171719;color:white}
+#press-account {position:relative;z-index:2;max-width:640px;margin:20px auto;padding:18px;scroll-margin-top:90px;border:1px solid #8886;border-radius:16px;text-align:center}
+#press-account p {margin:10px auto;color:inherit}
+#press-account button {margin:4px;padding:12px;border:1px solid #8888;background:transparent;color:inherit;border-radius:9px;cursor:pointer}
