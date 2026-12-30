@@ -706,7 +706,7 @@
     --halo:1;
   }
 }
-.sb-pricing .sb-card:not(.pair):is(:active,:has(:focus-visible)) {
+.sb-pricing .sb-card:not(.pair):is(:active,.is-pressed,:has(:focus-visible)) {
   --halo:1;
 }
 .sb-pricing .sb-card:not(.pair) {

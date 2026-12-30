@@ -104,3 +104,20 @@ function planPrice(tier, period) {
     setBilling("annual");
   });
 })();
+
+// Touch browsers may skip :active on non-interactive card surfaces.
+document.addEventListener('pointerdown', event => {
+  if (event.pointerType !== 'touch' || !event.isPrimary) return;
+  const card = event.target.closest('.sb-pricing .sb-card:not(.pair)');
+  if (!card) return;
+  card.classList.add('is-pressed');
+  const controller = new AbortController();
+  function release(e) {
+    if (e.pointerId != null && e.pointerId !== event.pointerId) return;
+    controller.abort();
+    card.classList.remove('is-pressed');
+  }
+  for (const type of ['pointerup', 'pointercancel', 'blur']) {
+    window.addEventListener(type, release, {signal: controller.signal});
+  }
+});
