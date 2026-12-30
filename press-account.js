@@ -20,6 +20,12 @@ async function request(action,period) {
 
 function render(data) {
   account=data;
+  box.querySelector('[data-receipt]').hidden=!data.active;
+  if(data.signedIn && sessionStorage.getItem('press-period')){
+    const saved=sessionStorage.getItem('press-period');
+    sessionStorage.removeItem('press-period');
+    if(['annual','monthly'].includes(saved)) document.querySelector('[data-billing="'+saved+'"]')?.click();
+  }
   box.hidden=false;
   const state=data.active ? 'Pro · '+data.used+' of 5,000 images used this month'
     : data.status ? 'Subscription status: '+data.status : 'PixelPress Pro · INR billing';
@@ -59,8 +65,17 @@ async function update(action,period) {
 }
 
 pay.onclick=()=>{
-  if(!account.signedIn) return location.assign('/login?from=pixelpress');
-  if(account.checkout) return window.open(account.checkout,'_blank','noopener,noreferrer');
+  if(!account.signedIn){
+    sessionStorage.setItem('press-period',document.querySelector('#web-pro [data-billing-state]').dataset.billingState);
+    return location.assign('/login?from=pixelpress');
+  }
+  if(account.checkout){
+    const popup=window.open('/pixelpress-success?checkout=1','_blank');
+    if(!popup){note.textContent='Allow pop-ups for PixelPress, then try again.';return;}
+    popup.opener=null;
+    note.textContent='Complete checkout in the new tab. Your plan will update automatically.';
+    return;
+  }
   if(currency!=='INR'){note.textContent='Select INR above to subscribe. Other currencies are previews.';return;}
   const period=document.querySelector('#web-pro [data-billing-state]').dataset.billingState;
   const price=period==='annual'?'₹2,499 per year for up to 5 years':'₹299 per month for up to 60 months';
@@ -78,3 +93,10 @@ export async function countExport() {
   if(!data.active) throw Error('Please refresh your subscription.');
   render(data);
 }
+
+// Re-fetch access from the server even when another tab signals success.
+if('BroadcastChannel' in window){
+  const channel=new BroadcastChannel('press-billing');
+  channel.onmessage=()=>update();
+}
+window.addEventListener('focus',()=>{if(account.status && !account.active) update();});

@@ -22,7 +22,7 @@ module.exports=async function pixelpress(req,res) {
     return fail(403,'Use the PixelPress page.');
   const action=req.method==='GET'?'status':req.body?.action;
   if(action==='subscribe' && env.PRESS_PAUSE_SIGNUPS==='yes') return fail(503,'New subscriptions are temporarily paused.');
-  if (!['status','subscribe','cancel','consume'].includes(action)) return fail(400,'Unknown action.');
+  if (!['status','subscribe','cancel','consume','receipt'].includes(action)) return fail(400,'Unknown action.');
   try {
     const user=await getSession(req);
     if (!user) return action==='status'?send(200,{enabled:true,mode,signedIn:false}):fail(401,'Sign in again.');
@@ -83,10 +83,19 @@ module.exports=async function pixelpress(req,res) {
     } else if(active) {
       used=(await db.query(`SELECT used FROM press_usage WHERE account=$1 AND month=${month}`,[account])).rows[0]?.used||0;
     }
+    // Only return receipts belonging to this account's verified subscription.
+    if(action==='receipt'){
+      if(!active) return send(200,{...base,active:false,status:sub.status});
+      const {items}=await client.invoices.all({subscription_id:sub.id,count:10});
+      const paid=items.find(i=>i.subscription_id===sub.id && i.status==='paid' &&
+        i.currency==='INR' && i.amount_paid===prices[row.period] && /^pay_[a-zA-Z0-9]+$/.test(i.payment_id));
+      return send(200,{...base,active,period:row.period,subscription:sub.id,ends:sub.current_end,
+        payment:paid?.payment_id,amount:paid?.amount_paid});
+    }
     const checkout=sub.status==='created' && !row.cancel_requested && sub.short_url;
     if(checkout && !/^https:\/\/(rzp\.io|rzp\.io\.in|razorpay\.com)\//.test(checkout)) throw Error('Unexpected checkout URL');
     return send(200,{...base,active,used,period:row.period,status:sub.status,
-      ends:sub.current_end,cancelling:row.cancel_requested,checkout:checkout||null});
+      subscription:sub.id,key:checkout?key_id:undefined,ends:sub.current_end,cancelling:row.cancel_requested,checkout:checkout||null});
   }catch{
     return fail(503,'Billing is unavailable. Refresh your status or contact support before retrying.');
   }

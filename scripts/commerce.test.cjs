@@ -20,6 +20,10 @@ test('Account billing, usage and support delivery with simulated providers',asyn
   require(id);
   require.cache[id].exports=class {
     plans={fetch:async id=>({id,item:{amount,currency:'INR'},period:'monthly',interval:1})};
+    invoices={all:async ({subscription_id})=>({items:[
+      {subscription_id:'sub_wrong',payment_id:'pay_other',status:'paid',amount_paid:29900,currency:'INR'},
+      {subscription_id,payment_id:'pay_test',status:'paid',amount_paid:amount,currency:'INR'}
+    ]})};
     subscriptions={
       create:async data=>{
         created++;
@@ -52,8 +56,14 @@ test('Account billing, usage and support delivery with simulated providers',asyn
   await post('subscribe');
   assert.equal(created,1);
   assert.equal((await post('consume'))[0],403);
+  assert.equal((await post('receipt'))[1].payment,undefined);
   Object.assign(sub,{current_start:1,current_end:4102444800,paid_count:1,status:'active'});
+  assert.equal((await post('receipt'))[1].payment,'pay_test');
+  amount=1;
+  assert.equal((await post('receipt'))[1].payment,undefined);
+  amount=29900;
   user={sub:'beta'};
+  assert.equal((await post('receipt'))[0],409);
   assert.equal((await post('consume'))[0],409);
   user={sub:'alpha'};
   assert.equal((await post('consume'))[1].used,1);
