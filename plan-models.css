@@ -1,0 +1,10 @@
+#web-pro .plan-model {
+  position:absolute;top:-26px;right:-38px;width:min(70%,244px);
+  height:auto;z-index:1;pointer-events:none;
+}
+#web-pro .sb-card:has(.plan-model) .sb-plan-icon {margin-bottom:165px}
+#web-pro .sb-card:has(.plan-model) .sb-card__badge {left:24px;top:76px;right:auto;width:max-content}
+#web-pro .sb-card:has(.plan-model) .sb-card__content {touch-action:pan-y pinch-zoom}
+@media(max-width:380px) {
+  #web-pro .sb-card:has(.plan-model) .sb-card__badge {left:10px;padding-inline:7px}
+}

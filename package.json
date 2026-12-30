@@ -5,6 +5,7 @@
   "description": "PixelForge — official website and login page. Static site + Google login with a server-side 5-image demo limit (Vercel Functions + Neon Postgres).",
   "scripts": {
     "build:loom": "esbuild src/temporal-loom.ts --bundle --format=esm --minify --outfile=media/temporal-loom.js",
+    "build:plans": "esbuild src/plan-models.js --supported:template-literal=false --bundle --minify --outfile=plan-models.js",
     "start": "node server.js",
     "dev": "node server.js",
     "serve": "node server.js",
