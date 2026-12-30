@@ -10,15 +10,16 @@ if (resolution) {
   showDimensions();
 }
 
-// Give scrolling priority over the secondary card animations.
+// Keep visible cards moving while scrolling between rows.
 let pageScrolling = false;
 let heroInFocus = !!document.querySelector('.pf-loom');
 let scrollIdleTimer;
-const scrollSubscribers = new Set();
+let syncHero;
+const cardSubscribers = new Set();
 function updateScrollState(scrolling) {
   if (pageScrolling === scrolling) return;
   pageScrolling = scrolling;
-  scrollSubscribers.forEach(sync => sync());
+  syncHero?.();
 }
 function onPageScroll() {
   updateScrollState(true);
@@ -118,19 +119,19 @@ function mountLoom(container) {
   });
 
   function sync() {
-    const active = visible && !document.hidden && !paused;
+    const active = visible && !document.hidden && !paused && (!pageScrolling || fraction >= 0.6);
     // Keep visible card previews paused while the hero occupies the viewport.
     const prioritizeHero = active && fraction >= 0.6 && !video.error;
     if (heroInFocus !== prioritizeHero) {
       heroInFocus = prioritizeHero;
-      scrollSubscribers.forEach(update => update());
+      cardSubscribers.forEach(update => update());
     }
     if (!active) {
       sample = null;
       video.pause();
       return;
     }
-    if (loading || video.error) return;
+    if (loading || video.error || !video.paused) return;
     if (!video.src) return load();
     toggle.hidden = false;
     video.play().catch(error => {
@@ -146,6 +147,7 @@ function mountLoom(container) {
   }
 
   toggle.addEventListener('click', () => setPaused(!paused));
+  syncHero = sync;
   document.addEventListener('visibilitychange', sync);
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
@@ -157,7 +159,7 @@ function mountLoom(container) {
 document.querySelectorAll('.feature-preview').forEach(video => {
   let visible = false;
   function updatePlayback() {
-    if (!visible || document.hidden || motionPreference.matches || heroInFocus || pageScrolling) {
+    if (!visible || document.hidden || motionPreference.matches || heroInFocus) {
       video.pause();
     } else {
       video.play().catch(() => {}); // Autoplay restrictions leave the poster visible.
@@ -170,20 +172,30 @@ document.querySelectorAll('.feature-preview').forEach(video => {
   observer.observe(video);
   motionPreference.addEventListener('change', updatePlayback);
   document.addEventListener('visibilitychange', updatePlayback);
-  scrollSubscribers.add(updatePlayback);
+  cardSubscribers.add(updatePlayback);
 });
 
 // Cinetic-style parallax tilt keeps the product surfaces feeling physical.
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches && matchMedia('(pointer:fine)').matches) {
   document.querySelectorAll('.product').forEach(card => {
+    let frame = 0, pointer;
     card.addEventListener('pointermove', event => {
+      pointer = event;
+      if (!pageScrolling && !frame) frame = requestAnimationFrame(tilt);
+    });
+    function tilt() {
+      frame = 0;
       if (pageScrolling || motionPreference.matches) return;
       const bounds = card.getBoundingClientRect();
-      const x = (event.clientX - bounds.left) / bounds.width - 0.5;
-      const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+      const x = (pointer.clientX - bounds.left) / bounds.width - 0.5;
+      const y = (pointer.clientY - bounds.top) / bounds.height - 0.5;
       card.style.transform = `perspective(1100px) rotateX(${(-y * 2.2).toFixed(2)}deg) rotateY(${(x * 2.2).toFixed(2)}deg) translateY(-3px)`;
+    }
+    card.addEventListener('pointerleave', () => {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      card.style.transform = '';
     });
-    card.addEventListener('pointerleave', () => { card.style.transform = ''; });
   });
 }
 

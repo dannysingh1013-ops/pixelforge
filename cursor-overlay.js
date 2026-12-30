@@ -10,19 +10,39 @@ function startTrails(canvas) {
   const ctx = canvas.getContext('2d');
   const points = [];
   let frame, hue = 260;
+  // Reuse a small surface that follows the trail instead of clearing the
+  // whole display on every pointer event. Grow only for long, fast strokes.
+  let width = 0, height = 0, scale = 1;
   function resize() {
-    const scale = Math.min(devicePixelRatio, 2);
-    canvas.width = innerWidth * scale;
-    canvas.height = innerHeight * scale;
-    ctx.setTransform(scale, 0, 0, scale, 0, 0);
-    ctx.lineCap = 'round';
+    width = height = 0;
+    scale = Math.min(devicePixelRatio, 2);
   }
   function draw(now) {
-    ctx.clearRect(0, 0, innerWidth, innerHeight);
     while (points.length && now - points[0].time > trailMs) points.shift();
     frame = 0;
     layer.hidden = points.length < 2;
     if (layer.hidden) return;
+    let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
+    for (const {x,y} of points) {
+      left = Math.min(left, x);
+      top = Math.min(top, y);
+      right = Math.max(right, x);
+      bottom = Math.max(bottom, y);
+    }
+    left = Math.floor(left) - 18;
+    top = Math.floor(top) - 18;
+    if (right + 18 > left + width || bottom + 18 > top + height) {
+      width = Math.max(width, Math.ceil((right + 18 - left) / 512) * 512);
+      height = Math.max(height, Math.ceil((bottom + 18 - top) / 256) * 256);
+      canvas.width = Math.ceil(width * scale);
+      canvas.height = Math.ceil(height * scale);
+      canvas.style.width = width + 'px';
+      canvas.style.height = height + 'px';
+      ctx.lineCap = 'round';
+    }
+    canvas.style.transform = 'translate3d(' + left + 'px,' + top + 'px,0)';
+    ctx.setTransform(scale, 0, 0, scale, -left * scale, -top * scale);
+    ctx.clearRect(left, top, width, height);
     for (let i = 0; i < threadCount; i++) {
       ctx.beginPath();
       for (const p of points) {
@@ -39,7 +59,9 @@ function startTrails(canvas) {
     frame = requestAnimationFrame(draw);
   }
   function move(e) {
-    points.push({x:e.clientX, y:e.clientY, time:performance.now()});
+    const now = performance.now();
+    if (points.length && now - points.at(-1).time < 4) points.pop();
+    points.push({x:e.clientX, y:e.clientY, time:now});
     if (!frame) frame = requestAnimationFrame(draw);
   }
   function recolor() { hue = (hue + 137) % 360; }
@@ -82,6 +104,7 @@ async function syncCursor() {
     const stop = startTrails(replacement);
     cleanupCursor = () => { stop(); layer.remove(); style.remove(); };
   }
+  if (matchMedia('(any-pointer: fine)').matches === false) return fallback();
   try {
     const gl = document.createElement('canvas').getContext('webgl2');
     if (!gl) return fallback();
@@ -101,6 +124,17 @@ async function syncCursor() {
     }
     sizeTrail();
     window.addEventListener('resize', sizeTrail);
+    // Keep the full frame rate for interaction, cap idle bloom work.
+    const render = app.three.render.bind(app.three);
+    let movingUntil = 0, previous = 0;
+    function onMove() { movingUntil = performance.now() + 400; }
+    document.addEventListener('pointermove', onMove, {passive:true});
+    app.three.render = () => {
+      const now = performance.now();
+      if (now > movingUntil && now - previous < 32) return;
+      previous = now;
+      render();
+    };
     const randomColors = count => Array.from({length:count}, () => '#' + Math.floor(Math.random()*0x1000000).toString(16).padStart(6,'0'));
     const changeColors = () => {
       app.tubes.setColors(randomColors(3));
@@ -108,6 +142,7 @@ async function syncCursor() {
     };
     document.addEventListener('click', changeColors, {capture:true, passive:true});
     cleanupCursor = () => {
+      document.removeEventListener('pointermove', onMove);
       window.removeEventListener('resize', sizeTrail);
       document.removeEventListener('click', changeColors, true);
       app.dispose();layer.remove();style.remove();
