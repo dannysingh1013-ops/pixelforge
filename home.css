@@ -15,7 +15,7 @@ body{background:#050506;color:white;animation:none}
   position: absolute;
   inset: -35% 0;
   background: url(/media/temporal-loom.webp?v=native1) center / cover no-repeat;
-  mask-image: linear-gradient(transparent, #0003 20%, black 40% 61%, #0003 79%, transparent);
+
 }
 .pf-loom-stage :is(canvas,video) {
   display: block;
@@ -78,21 +78,13 @@ body{background:#050506;color:white;animation:none}
 }
 
 .product{background-size:100% 100%;background-position:center;aspect-ratio:436/658;padding-inline:4%}
-.product:not(.product-with-video):first-child{background-image:url(/media/preview/product-diagram-video.jpg)}
-.product:not(.product-with-video):nth-child(2){background-image:url(/media/preview/product-diagram-enhancer.jpg)}
-.product:not(.product-with-video):nth-child(3){background-image:url(/media/preview/product-diagram-matting.jpg)}
 .product-icon{width:22%;margin:0 auto 14px;transition:transform .35s}
 .product:hover .product-icon{transform:scale(1.09)}
 .pf-credit{display:block;color:#999;margin:18px auto}
 .pf-credit a{color:#78baff}
 @media(min-width:801px) and (max-width:1060px){.product{aspect-ratio:.55}.product p{font-size:14px;margin-bottom:12px}}
 @media(max-width:425px){.product h2{font-size:25px}.product p{font-size:15px;margin-bottom:12px}.product-icon{width:19%}.product{aspect-ratio:.61}}
-.pf-diagram{position:absolute;inset:0;pointer-events:none;z-index:-1}
 .product{container-type:inline-size}
-.pf-key{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;line-height:1.12;font-size:3.55cqw;pointer-events:none;color:rgba(var(--glow),.85);text-shadow:0 1px 4px #000}
-.product:nth-child(2) .pf-key:not(:last-child){transform:translate(-50%,-50%) skewY(-30deg);color:#d5c5ff}
-.product:last-child .pf-key{font-size:3.1cqw}
-.product:last-child .pf-key:nth-last-child(4){font-size:5.4cqw;white-space:normal;max-width:25%;color:#ffdda2}
 .product{background-color:var(--base)}
 
 .product-icon{height:auto;aspect-ratio:1}
@@ -123,13 +115,47 @@ body{background:#050506;color:white;animation:none}
 }
 .product-with-video > h2, .product-with-video > p { padding-inline: 4%; }
 .product-with-video > a { margin-bottom: 12px; }
+/* Extend the video backdrop above its first row without dimming the labels. */
+.product-with-video:first-child { --preview-edge: #020813; }
+.product-with-video:nth-child(2) { --preview-edge: #0b0719; }
+.product-with-video:nth-child(3) { --preview-edge: #110c05; }
+.product-with-video::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: auto 0 0;
+  height: 78cqw;
+  background: linear-gradient(transparent, var(--preview-edge) 27%);
+  pointer-events: none;
+}
 .feature-preview {
   display: block;
   width: 100%;
   height: auto;
   margin-top: auto;
-  mask-image: linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.12) 1.5%, rgb(0 0 0 / 0.88) 4.5%, black 6%);
+  --video-fade: linear-gradient(transparent, #0002 2%, #0008 4%, #000e 6%, black 8%);
+  -webkit-mask-image: var(--video-fade);
+  mask-image: var(--video-fade);
 }
 
 /* Avoid animating the full-screen sign-in backdrop while it is hidden. */
 .login-overlay:not(.show) .wave-bg {display:none}
+
+/* Fade a static layer above the video, keeping the decoded video surface opaque. */
+html .studio .pf-loom .pf-loom-stage {
+  opacity:1;
+  mask-image:none;
+}
+.pf-loom-stage::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background-image:var(--loom-background,none);background-position:0 var(--loom-offset,0);background-size:100% var(--loom-height,100%);background-repeat:no-repeat;
+  mask-image:linear-gradient(black,#0009 20%,#00000029 43% 59%,black 90%);
+  transform:translateZ(0);
+}
+.pf-light .pf-loom-stage::after {
+  mask-image:linear-gradient(black 12%,#00000029 44% 58%,black 88%);
+}
+html .studio > p {z-index:2}

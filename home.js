@@ -27,52 +27,6 @@ function onPageScroll() {
 }
 window.addEventListener('scroll', onPageScroll, { passive: true });
 
-// Feature reference diagrams. The lightweight player does not run expressions.
-if (window.lottie) {
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  document.querySelectorAll('.product:not(.product-with-video)').forEach(card => {
-    const i = Array.from(card.parentElement.children).indexOf(card);
-    const holder = document.createElement('div');
-    holder.className = 'pf-diagram';
-    holder.setAttribute('aria-hidden', 'true');
-    card.append(holder);
-    const labels = [
-      [['Lossless PNG',50,62],['WebP',71,70],['Batch Export',23,77],['Preserve Alpha',73,82],['JPEG',20,88],['Quality Check',50,94]],
-      [['Denoise',9,71],['Deblur',28,72],['Upscale',47,70],['More Detail',72,70],['Super Resolution',73,89]],
-      [['PBR Maps',21,94],['Sprites',11,79],['Palette',20,65],['Channels',50,62],['Textures',80,65],['Studio',50,79],['Alpha',74,84],['GPU',90,79],['Validate',79,94]]
-    ];
-    for (const [text,x,y] of labels[i]) {
-      const tag = document.createElement('span');
-      tag.className = 'pf-key';
-      tag.setAttribute('aria-hidden','true');
-      tag.textContent = text;
-      tag.style.left = x + '%';
-      tag.style.top = y + '%';
-      card.append(tag);
-    }
-    const animation = lottie.loadAnimation({
-      container:holder, renderer:'svg', loop:true, autoplay:false,
-      rendererSettings:{preserveAspectRatio:'none'},
-      path:'/media/diagrams/' + ['vde','chaofen','koutu'][i] + '.json'
-    });
-    animation.setSubframe(false);
-    let visible = false;
-    function sync() {
-      if (reduce.matches) animation.goToAndStop(60,true);
-      else if (visible && !document.hidden && !heroInFocus && !pageScrolling) animation.play();
-      else animation.pause();
-    }
-    document.addEventListener('visibilitychange', sync);
-    scrollSubscribers.add(sync);
-    reduce.addEventListener('change', sync);
-    animation.addEventListener('DOMLoaded', sync);
-    new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      sync();
-    }).observe(card);
-  });
-}
-
 // Animate visible previews while motion is enabled.
 const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 const loom = document.querySelector('.pf-loom');
@@ -81,6 +35,21 @@ if (loom) mountLoom(loom);
 function mountLoom(container) {
   const stage = container.querySelector('.pf-loom-stage');
   const toggle = container.querySelector('.pf-loom-toggle');
+  const studio = container.closest('.studio');
+  // Align the static fade with the page gradient as fonts and breakpoints change.
+  function alignFade() {
+    const background = getComputedStyle(studio);
+    const offset = studio.getBoundingClientRect().top - stage.getBoundingClientRect().top;
+    stage.style.setProperty('--loom-background', background.backgroundImage + ',linear-gradient(' +
+      background.backgroundColor + ',' + background.backgroundColor + ')');
+    stage.style.setProperty('--loom-height', studio.clientHeight + 'px');
+    stage.style.setProperty('--loom-offset', offset + 'px');
+  }
+  const layout = new ResizeObserver(alignFade);
+  layout.observe(studio);
+  layout.observe(stage);
+  window.addEventListener('pf-theme-change', alignFade);
+  alignFade();
   let visible = false;
   let paused = false;
   let fraction = 0;
@@ -101,14 +70,17 @@ function mountLoom(container) {
   async function load() {
     loading = true;
     const width = stage.clientWidth * devicePixelRatio;
+    // Wide banners only show the centre of the original 3840 × 1728 frame.
+    const wide = stage.clientWidth >= stage.clientHeight * 4;
+    if (wide) sources[2] = '/media/temporal-loom-wide.mp4';
     const constrained = navigator.connection?.saveData || /2g/.test(navigator.connection?.effectiveType);
     if (!constrained && width > 1280) tier = 1;
     if (!constrained && width >= 2400) {
       try {
         const info = await navigator.mediaCapabilities?.decodingInfo({
           type: 'file',
-          video: { contentType: 'video/mp4; codecs="avc1.640033"',
-            width: 3840, height: 1728, bitrate: 15000000, framerate: 24 }
+          video: { contentType: wide ? 'video/mp4; codecs="avc1.640032"' : 'video/mp4; codecs="avc1.640033"',
+            width: 3840, height: wide ? 960 : 1728, bitrate: wide ? 12000000 : 15000000, framerate: 24 }
         });
         if (info?.supported && info.smooth && info.powerEfficient) tier = 2;
       } catch { /* Use the smaller loop when capability detection is unavailable. */ }
@@ -137,13 +109,17 @@ function mountLoom(container) {
     if (!sample) sample = current;
     const frames = current.totalVideoFrames - sample.totalVideoFrames;
     if (frames < 96) return;
-    if (current.droppedVideoFrames - sample.droppedVideoFrames > frames * 0.08) return downgrade();
+    // Keep the selected resolution. Avoid restarting the loop at a blurry
+    // lower tier during a short burst of scrolling or startup work.
+    const loss = (current.droppedVideoFrames - sample.droppedVideoFrames) / frames;
+    if (loss > 0.08) video.playbackRate = Math.max(0.8, video.playbackRate - 0.1);
+    else if (loss < 0.01) video.playbackRate = Math.min(1, video.playbackRate + 0.05);
     sample = current;
   });
 
   function sync() {
     const active = visible && !document.hidden && !paused;
-    // Avoid running three SVG animations and three videos alongside the hero.
+    // Keep visible card previews paused while the hero occupies the viewport.
     const prioritizeHero = active && fraction >= 0.6 && !video.error;
     if (heroInFocus !== prioritizeHero) {
       heroInFocus = prioritizeHero;
@@ -188,9 +164,9 @@ document.querySelectorAll('.feature-preview').forEach(video => {
     }
   }
   const observer = new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
+    visible = entry.intersectionRatio >= 0.25;
     updatePlayback();
-  });
+  }, {threshold: 0.25});
   observer.observe(video);
   motionPreference.addEventListener('change', updatePlayback);
   document.addEventListener('visibilitychange', updatePlayback);

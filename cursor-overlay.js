@@ -2,6 +2,11 @@ const threadCount = 16;
 const trailMs = 220;
 
 function startTrails(canvas) {
+  // The 2D fallback is transparent. Screen blending an empty full-screen
+  // canvas forces an extra compositing pass over every video frame.
+  const layer = canvas.parentElement;
+  layer.style.mixBlendMode = 'normal';
+  layer.hidden = true;
   const ctx = canvas.getContext('2d');
   const points = [];
   let frame, hue = 260;
@@ -16,7 +21,8 @@ function startTrails(canvas) {
     ctx.clearRect(0, 0, innerWidth, innerHeight);
     while (points.length && now - points[0].time > trailMs) points.shift();
     frame = 0;
-    if (points.length < 2) return;
+    layer.hidden = points.length < 2;
+    if (layer.hidden) return;
     for (let i = 0; i < threadCount; i++) {
       ctx.beginPath();
       for (const p of points) {
@@ -87,6 +93,14 @@ async function syncCursor() {
     const {default:TubesCursor} = await import('/media/tubes-library.js');
     if (generation !== cursorGeneration) return;
     const app = TubesCursor(canvas, {tubes:{count:threadCount,minRadius:0.0015,maxRadius:0.011,minTubularSegments:17,maxTubularSegments:51,lerp:0.65,noise:0.03,colors:['#5e72e4','#8965e0','#f5365c'],lights:{intensity:200,colors:['#21d4fd','#b721ff','#f4d03f','#11cdef']}}});
+    // Budget the bloom surface independently from the native-resolution video.
+    function sizeTrail() {
+      const ratio = Math.min(2, Math.sqrt(3000000 / (innerWidth * innerHeight)));
+      app.three.minPixelRatio = app.three.maxPixelRatio = ratio;
+      app.three.resize();
+    }
+    sizeTrail();
+    window.addEventListener('resize', sizeTrail);
     const randomColors = count => Array.from({length:count}, () => '#' + Math.floor(Math.random()*0x1000000).toString(16).padStart(6,'0'));
     const changeColors = () => {
       app.tubes.setColors(randomColors(3));
@@ -94,6 +108,7 @@ async function syncCursor() {
     };
     document.addEventListener('click', changeColors, {capture:true, passive:true});
     cleanupCursor = () => {
+      window.removeEventListener('resize', sizeTrail);
       document.removeEventListener('click', changeColors, true);
       app.dispose();layer.remove();style.remove();
     };
