@@ -46,7 +46,8 @@ if (typeof destination === 'string') location.replace(destination);
 <script defer src="/navigation.js"></script>
 <link rel="stylesheet" href="/brand.css">
 <link rel="stylesheet" href="/theme.css">
-<link rel="stylesheet" href="/appearance.css"><script src="/appearance.js"></script></head>
+<link rel="stylesheet" href="/appearance.css"><script src="/appearance.js"></script><link rel="stylesheet" href="/comparisons.css">
+<script defer src="/comparisons.js"></script></head>
 <body>
 
 <div class="toast" id="toast"></div>
@@ -146,6 +147,40 @@ if (typeof destination === 'string') location.replace(destination);
   </div>
   <small class="pf-credit">PixelForge feature previews · <a href="#playground">Try the PixelForge optimizer →</a></small>
 </header>
+<section id="comparisons" aria-labelledby="compare-heading">
+  <div class="container">
+    <p class="cx-tag">PIXELFORGE STUDIO &nbsp; / &nbsp; TEST RESULTS</p>
+    <h2 id="compare-heading">Game art, <span>before and after</span></h2>
+    <div class="cx-groups" role="group" aria-label="Comparison categories"></div>
+    <div class="cx-card">
+      <div class="cx-view">
+        <div class="cx-media"></div>
+        <span class="cx-label">Before</span><span class="cx-label">After</span>
+        <div class="cx-bar" aria-hidden="true"><span>‹ ›</span></div>
+        <input type="range" min="0" max="100" value="50" aria-label="Reveal original on the left">
+      </div>
+      <div class="cx-info">
+        <div class="cx-nav">
+          <button type="button" aria-label="Previous example">←</button>
+          <select aria-label="Choose a comparison"></select>
+          <button type="button" aria-label="Next example">→</button>
+        </div>
+        <div aria-live="polite"><h3></h3><p class="cx-note"></p></div>
+        <p class="cx-data"></p>
+        <button class="cx-play" type="button" hidden>▶ Play comparison</button>
+        <small class="cx-tip">Drag the divider or use the arrow keys.</small>
+      </div>
+    </div>
+    <div class="cx-end">
+      <details>
+        <summary>Test details and credits</summary>
+        <p>PixelForge Studio 3.3.0 on Linux. Times are individual CPU runs and vary by hardware and workload. Images are scaled for display. The 3× video uses eight frames from a crop. The 4K export uses a one-second full-frame sample. Both video pairs are muted, re-encoded web previews.</p>
+        <p>Mountain image adapted from <a href="https://commons.wikimedia.org/wiki/File:Fronalpstock_big.jpg">Fronalpstock by Hannes Röst</a>. Crop and matte licensed under <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. Texture photo from <a href="https://images.unsplash.com/photo-1470770841072-f978cf4d019e">Unsplash</a>. Footage from <a href="https://www.pexels.com/video/2169880/">Pexels</a>.</p>
+      </details>
+      <a href="/pricing">View pricing →</a>
+    </div>
+  </div>
+</section>
 <!-- ============ LIVE PLAYGROUND (REAL OPTIMIZER) ============ -->
 <section id="playground">
   <div class="container">

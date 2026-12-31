@@ -33,3 +33,4 @@ scripts/commerce.test.cjs
 scripts/commerce.sql
 scripts/notarize-mac.sh
 desktop/release-mac.cjs
+!media/comparisons/*.mp4

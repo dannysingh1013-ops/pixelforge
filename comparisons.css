@@ -1,0 +1,58 @@
+#comparisons {
+  --cx-edge:#343044; --cx-panel:#100e1b; --cx-copy:#c3bfd6; --cx-accent:#c5a6ff;
+  color:#faf9ff; background:radial-gradient(ellipse at 50% 42%,#7544e523,transparent 70%);
+}
+.pf-light #comparisons {--cx-edge:#ddd6ef;--cx-panel:white;--cx-copy:#554b68;--cx-accent:#6a35b4;color:#211738}
+#comparisons .cx-tag {text-align:center;font:600 12px var(--mono);letter-spacing:.14em;color:var(--cx-accent)}
+#compare-heading {text-align:center;letter-spacing:-.047em;font-size:clamp(36px,4.4vw,66px);line-height:1.1;margin:16px auto 26px;color:inherit}
+#compare-heading span {color:var(--cx-accent)}
+#comparisons button,#comparisons select {
+  font:600 15px var(--sans);color:inherit;background:transparent;border:1px solid var(--cx-edge);
+  border-radius:12px;cursor:pointer;min-height:44px
+}
+#comparisons button:hover {border-color:var(--cx-accent)}
+#comparisons :focus-visible {outline:3px solid var(--cx-accent);outline-offset:2px}
+.cx-groups {display:flex;justify-content:center;gap:6px;margin:0 auto 28px}
+#comparisons .cx-groups button {border-radius:30px;padding:0 22px}
+#comparisons button[aria-pressed=true],#comparisons .cx-play {background:linear-gradient(110deg,#7042c9,#542595);color:white}
+.cx-card {display:grid;grid-template-columns:1.85fr 1fr;align-items:center;gap:26px;border-radius:26px;padding:14px 26px 14px 14px;border:1px solid var(--cx-edge);background:var(--cx-panel);box-shadow:0 16px 65px #37187617}
+.cx-view {position:relative;isolation:isolate;border-radius:16px;overflow:hidden;aspect-ratio:16/9;background:#191820;--split:50%}
+.cx-media>* {position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.cx-media[data-sample="2"]>* {background:repeating-conic-gradient(#424455 0 25%,#30303e 0 50%) 0/24px 24px}
+.cx-media[data-sample="0"]>* {padding:6%}
+.cx-media[data-sample="1"]>* {image-rendering:pixelated}
+.cx-media>*:first-child {clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+.cx-media>*:last-child {clip-path:inset(0 0 0 var(--split))}
+.cx-label {position:absolute;top:14px;left:14px;background:#0d091fe8;border:1px solid #ffffff40;padding:5px 12px;border-radius:20px;color:white;font-weight:600;font-size:13px}
+.cx-label+.cx-label {left:auto;right:14px}
+.cx-bar {position:absolute;top:0;bottom:0;width:2px;left:var(--split);background:white;box-shadow:0 0 10px #0008}
+.cx-bar span {position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:white;color:#43267a;border-radius:50%;width:42px;height:42px;text-align:center;font:bold 24px/39px Arial;box-shadow:0 3px 18px #0006}
+#comparisons .cx-view input {position:absolute;inset:0;height:100%;width:100%;opacity:0;margin:0;cursor:ew-resize;touch-action:pan-y}
+.cx-view:focus-within .cx-bar span {outline:4px solid #8c57f5}
+.cx-info {min-width:0;padding:16px 0}
+.cx-nav {display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px}
+#comparisons .cx-nav button {font-size:21px}
+#comparisons select {width:100%;padding:0 6px;background:var(--cx-panel)}
+.cx-info h3 {font-size:clamp(24px,2vw,32px);letter-spacing:-.035em;line-height:1.12;margin:28px 0 12px;color:inherit}
+.cx-info .cx-note {color:var(--cx-copy);font-size:16px;line-height:1.55}
+.cx-info .cx-data {color:var(--cx-accent);font:600 14px/1.6 var(--mono);margin:18px 0}
+.cx-play {width:100%;margin-bottom:12px}
+.cx-tip,.cx-end {color:var(--cx-copy);font-size:14px}
+.cx-end {display:flex;justify-content:space-between;align-items:start;gap:15px;margin:22px 6px 0}
+.cx-end summary {cursor:pointer}
+.cx-end p {max-width:750px;line-height:1.6;margin-top:12px}
+.cx-end a {color:var(--cx-accent);text-decoration:underline;text-underline-offset:3px}
+.cx-end>a {white-space:nowrap;font-weight:600}
+@media(max-width:1050px){.cx-card{grid-template-columns:1.4fr 1fr;gap:16px;padding:12px}.cx-info{padding:6px 0}}
+@media(max-width:860px){
+  .cx-card{grid-template-columns:100%;max-width:660px;margin:auto}.cx-info{padding:0 5px 6px}
+  .cx-info h3{margin-top:18px}.cx-end{max-width:660px;margin-inline:auto}
+  .cx-groups{gap:4px}#comparisons .cx-groups button{padding:0 10px;font-size:14px}
+}
+@media(max-width:480px){
+  #compare-heading span{display:block}
+  #comparisons .cx-groups button{padding:0 2px;flex:1;font-size:12px}
+  #comparisons .cx-tag{font-size:10px}.cx-card{padding:8px;border-radius:20px}
+  .cx-label{font-size:11px;top:8px;left:8px}.cx-label+.cx-label{right:8px}
+  .cx-end{font-size:12px}.cx-tip{font-size:12px}
+}

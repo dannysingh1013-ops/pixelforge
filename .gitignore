@@ -47,3 +47,4 @@ pixelforge-optimized.webp
 .env*
 desktop/dist/
 desktop/node_modules/
+!media/comparisons/*.mp4
