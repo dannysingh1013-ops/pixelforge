@@ -7,7 +7,7 @@ trap 'rm -rf "$temp"' EXIT
 cd "$temp"
 curl -fLsS --retry 3 https://github.com/dannysingh1013-ops/pixelforge/releases/download/v3.3.0/Pixelforge.Setup.3.3.0.exe -o setup.exe
 echo "291e605cb7666d0baacdd39bfc18e5a91ac7ba6d1793432ea86f2266778164f3  setup.exe" | shasum -a 256 -c -
-npm install --no-audit --no-fund @electron/asar@4 7zip-bin@5.2.0 electron@39 @electron/packager@19 @ffmpeg-installer/darwin-arm64 @ffprobe-installer/darwin-arm64
+npm install --no-audit --no-fund @electron/asar@4 7zip-bin@5.2.0 electron@39 @electron/packager@19
 z=$(node -p "require('7zip-bin').path7za")
 chmod +x "$z"
 "$z" x setup.exe 'resources/*' -y
@@ -15,11 +15,47 @@ node_modules/.bin/asar extract resources/app.asar app
 rm -rf app/node_modules app/vendor/oxipng/{win,linux} resources/video-ai/ffmpeg
 cp -R resources/media app/media
 mkdir -p resources/video-ai/ffmpeg
-for bin in ffmpeg ffprobe; do
-  src=node_modules/@$bin-installer/darwin-arm64/$bin
-  cp "$src" resources/video-ai/ffmpeg/
-  chmod +x resources/video-ai/ffmpeg/$bin
-  resources/video-ai/ffmpeg/$bin -version
+export HOMEBREW_NO_AUTO_UPDATE=1
+brew install libvpx opus zimg pkgconf
+mkdir -p "$temp/deps/lib/pkgconfig"
+for lib in libvpx opus zimg; do
+  d=$(brew --prefix "$lib")
+  cp "$d"/lib/*.a deps/lib/
+  for pc in "$d"/lib/pkgconfig/*.pc; do
+    sed "s|^libdir=.*|libdir=$temp/deps/lib|" "$pc" >"deps/lib/pkgconfig/$(basename "$pc")"
+  done
+done
+export PKG_CONFIG_PATH="$temp/deps/lib/pkgconfig"
+curl -fsSL --retry 3 https://ffmpeg.org/releases/ffmpeg-8.0.1.tar.xz -o ffmpeg.tar.xz
+echo '05ee0b03119b45c0bdb4df654b96802e909e0a752f72e4fe3794f487229e5a41  ffmpeg.tar.xz' | shasum -a 256 -c -
+tar xf ffmpeg.tar.xz
+ff="$temp/resources/video-ai/ffmpeg"
+(
+ cd ffmpeg-8.0.1
+ ./configure --disable-autodetect --disable-doc --disable-debug --disable-network --disable-ffplay --enable-shared --disable-static --disable-gpl --disable-nonfree --enable-zlib --enable-libvpx --enable-libopus --enable-libzimg --extra-libs=-lc++ --install-name-dir=@loader_path --prefix="$temp/ffinstall"
+ make -j4 >buildlog
+ make install >installlog
+ cp COPYING.LGPLv2.1 LICENSE.md "$ff/"
+)
+cp ffinstall/bin/{ffmpeg,ffprobe} "$ff/"
+for lib in ffinstall/lib/*.dylib; do
+  name=$(basename "$(otool -D "$lib" | tail -1)")
+  cp -L "$lib" "$ff/$name"
+done
+for bin in "$ff"/*;do
+ if file "$bin"|grep -q Mach-O; then
+  if otool -L "$bin"|grep -E '/opt/homebrew|/Users/'; then exit 1; fi
+  codesign -fs - "$bin"
+ fi
+done
+"$ff/ffmpeg" -version
+"$ff/ffmpeg" -f lavfi -i testsrc2=s=128x128:d=1 -f lavfi -i sine=duration=1 -c:v libvpx-vp9 -c:a libopus test.webm
+"$ff/ffprobe" -v error -show_format test.webm
+cp ffmpeg.tar.xz "$ff/ffmpeg-8.0.1.tar.xz"
+cp "$base/scripts/build-mac330.sh" "$ff/build-instructions.txt"
+for lib in libvpx opus zimg; do
+  root=$(brew --prefix "$lib")
+  find "$root/" -maxdepth 1 -type f \( -iname 'license*' -o -iname 'copying*' -o -iname 'patents*' \) -exec sh -c 'cp "$1" "$2/$3-$(basename "$1")"' _ {} "$ff" "$lib" \;
 done
 HOMEBREW_NO_AUTO_UPDATE=1 brew install oxipng
 cp "$(command -v oxipng)" app/vendor/oxipng/macos/oxipng
