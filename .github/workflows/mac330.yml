@@ -1,0 +1,25 @@
+name: PixelForge 3.3.0 Apple Silicon candidate
+on:
+  push:
+    branches: [mac-candidate-330]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: bash scripts/build-mac330.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PixelForge-Mac-test
+          path: PixelForge-3.3.0-arm64.dmg
+          if-no-files-found: error
+          retention-days: 3
