@@ -47,7 +47,9 @@ if (typeof destination === 'string') location.replace(destination);
 <link rel="stylesheet" href="/brand.css">
 <link rel="stylesheet" href="/theme.css">
 <link rel="stylesheet" href="/appearance.css"><script src="/appearance.js"></script><link rel="stylesheet" href="/comparisons.css">
-<script defer src="/comparisons.js"></script></head>
+<script defer src="/comparisons.js?v=loop2"></script>
+<link rel="stylesheet" href="/playground.css">
+<script defer src="/playground.js"></script></head>
 <body>
 
 <div class="toast" id="toast"></div>
@@ -149,8 +151,8 @@ if (typeof destination === 'string') location.replace(destination);
 </header>
 <section id="comparisons" aria-labelledby="compare-heading">
   <div class="container">
-    <p class="cx-tag">PIXELFORGE STUDIO &nbsp; / &nbsp; TEST RESULTS</p>
-    <h2 id="compare-heading">Game art, <span>before and after</span></h2>
+    <p class="cx-tag">PIXELFORGE STUDIO &nbsp; / &nbsp; BEFORE + AFTER</p>
+    <h2 id="compare-heading">See the <span>difference.</span></h2>
     <div class="cx-groups" role="group" aria-label="Comparison categories"></div>
     <div class="cx-card">
       <div class="cx-view">
@@ -167,15 +169,18 @@ if (typeof destination === 'string') location.replace(destination);
         </div>
         <div aria-live="polite"><h3></h3><p class="cx-note"></p></div>
         <p class="cx-data"></p>
-        <button class="cx-play" type="button" hidden>▶ Play comparison</button>
+        <div class="cx-actions">
+          <button class="cx-play" type="button" hidden>Play video</button>
+          <button class="cx-sweep" type="button">Auto slide</button>
+        </div>
         <small class="cx-tip">Drag the divider or use the arrow keys.</small>
       </div>
     </div>
     <div class="cx-end">
       <details>
         <summary>Test details and credits</summary>
-        <p>PixelForge Studio 3.3.0 on Linux. Times are individual CPU runs and vary by hardware and workload. Images are scaled for display. The 3× video uses eight frames from a crop. The 4K export uses a one-second full-frame sample. Both video pairs are muted, re-encoded web previews.</p>
-        <p>Mountain image adapted from <a href="https://commons.wikimedia.org/wiki/File:Fronalpstock_big.jpg">Fronalpstock by Hannes Röst</a>. Crop and matte licensed under <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. Texture photo from <a href="https://images.unsplash.com/photo-1470770841072-f978cf4d019e">Unsplash</a>. Footage from <a href="https://www.pexels.com/video/2169880/">Pexels</a>.</p>
+        <p>PixelForge Studio 3.3.0 on Linux. Times are individual CPU runs and vary by hardware and workload. Images are scaled for display. The 3× video uses 60 frames from a 360p source. The 4K export uses a one-second full-frame sample. The muted previews use 540p or 720p. The headset clip reverses at the end for a smooth loop.</p>
+        <p>Mountain image adapted from <a href="https://commons.wikimedia.org/wiki/File:Fronalpstock_big.jpg">Fronalpstock by Hannes Röst</a>. Crop and matte licensed under <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. Texture photo from <a href="https://images.unsplash.com/photo-1470770841072-f978cf4d019e">Unsplash</a>. <a href="https://www.pexels.com/video/3209828/">Headset footage</a> and coastal footage from <a href="https://www.pexels.com/video/2169880/">Pexels</a>.</p>
       </details>
       <a href="/pricing">View pricing →</a>
     </div>
@@ -184,29 +189,36 @@ if (typeof destination === 'string') location.replace(destination);
 <!-- ============ LIVE PLAYGROUND (REAL OPTIMIZER) ============ -->
 <section id="playground">
   <div class="container">
-    <span class="sec-eyebrow">Live Playground</span>
-    <h2 class="sec-title">See it work.<br><em>Right here in your browser.</em></h2>
-    <p class="sec-sub">Don't just take our word for it. Drop an image below and run the actual lossy quantization algorithm. 100% local, 100% private.</p>
+    <span class="sec-eyebrow">Live playground</span>
+    <h2 class="sec-title">Try it on <em>your artwork.</em></h2>
+    <p class="sec-sub">Choose a palette and compare file sizes. Your image stays in this browser.</p>
     
     <div class="playground-wrap">
       <div class="pg-toolbar">
+        <h3>Palette size</h3>
         <div class="pg-presets">
-          <button class="btn btn-primary pg-preset-btn" data-preset="High">High (256c)</button>
-          <button class="btn btn-ghost pg-preset-btn" data-preset="Balanced">Balanced (128c)</button>
-          <button class="btn btn-ghost pg-preset-btn" data-preset="Small">Small (64c)</button>
-          <button class="btn btn-ghost pg-preset-btn" data-preset="Tiny">Tiny (32c)</button>
+          <button class="btn btn-primary pg-preset-btn" data-preset="High"><strong>High</strong><small>256 colors</small></button>
+          <button class="btn btn-ghost pg-preset-btn" data-preset="Balanced"><strong>Balanced</strong><small>128 colors</small></button>
+          <button class="btn btn-ghost pg-preset-btn" data-preset="Small"><strong>Small</strong><small>64 colors</small></button>
+          <button class="btn btn-ghost pg-preset-btn" data-preset="Tiny"><strong>Tiny</strong><small>32 colors</small></button>
         </div>
         <div class="pg-toolbar-right">
           <span id="pg-usage" class="pg-usage"></span>
-          <div class="pg-algo">Algorithm: Median-Cut palette + Floyd-Steinberg dithering</div>
+          <div class="pg-algo">Median cut · Floyd–Steinberg dithering where enabled</div>
         </div>
       </div>
 
-      <div id="pg-dropzone" class="pg-dropzone">
+      <div id="pg-dropzone" class="pg-dropzone" role="button" tabindex="0" aria-label="Choose an image">
         <input type="file" id="pg-input" accept="image/png,image/jpeg,image/webp" hidden>
-        <div class="icon">📸</div>
-        <div class="hint">Drop an image here, or click to select</div>
-        <div class="sub" style="font-size: 0.8rem; color: var(--text-faint);">Supports PNG, JPEG, WebP</div>
+        <div class="pg-art" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="46" height="46" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="6" y="10" width="33" height="32" rx="6"/><circle cx="16" cy="20" r="3"/>
+            <path d="m7 36 10-9 6 5 8-10 8 8M38 3v12m-6-6h12"/>
+          </svg>
+        </div>
+        <div class="hint">Drop an image here</div>
+        <div class="sub">PNG, JPEG or WebP</div>
+        <span class="pg-browse">Choose image &nbsp; ↑</span>
       </div>
 
       <div id="pg-results" class="pg-results">
@@ -233,37 +245,45 @@ if (typeof destination === 'string') location.replace(destination);
 <!-- ============ PROFILES / PRESETS ============ -->
 <section id="features">
   <div class="container">
-    <span class="sec-eyebrow">Browser demo presets</span>
-    <h2 class="sec-title">Four ways to reduce color.</h2>
-    <p class="sec-sub">Choose a palette in the playground above. The <a href="/image-optimizer/">desktop optimizer</a> uses different palette limits and can also select lossless compression.</p>
+    <span class="sec-eyebrow">Compression presets</span>
+    <h2 class="sec-title">Choose your <em>palette.</em></h2>
+    <p class="sec-sub">More colors preserve smoother gradients. Fewer colors can reduce file size. Savings vary by image. <a href="/image-optimizer/">Explore desktop options →</a></p>
     <div class="profiles-grid">
       <div class="profile-card">
+        <canvas class="palette-art" width="240" height="100" aria-hidden="true"></canvas>
         <span class="tier tier-high">High Quality</span>
         <h3>256 Colors</h3>
-        <p>Full 256-color palette with 0.8 dithering strength. Near-lossless results for photography and UI assets.</p>
+        <p>Keep more subtle shading in illustrations and UI artwork.</p>
         <div class="metric"><span>Reduction</span><span>~40–65%</span></div>
         <div class="metric"><span>Dithering</span><span>0.8</span></div>
+        <button type="button" class="choose-palette" data-choice="High">Use High <svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></button>
       </div>
       <div class="profile-card">
+        <canvas class="palette-art" width="240" height="100" aria-hidden="true"></canvas>
         <span class="tier tier-balanced">Balanced ★</span>
         <h3>128 Colors</h3>
-        <p>128-color palette with Floyd-Steinberg dithering. The everyday default for most web images.</p>
+        <p>Balance color transitions and file size for web graphics.</p>
         <div class="metric"><span>Reduction</span><span>~55–75%</span></div>
         <div class="metric"><span>Dithering</span><span>0.5</span></div>
+        <button type="button" class="choose-palette" data-choice="Balanced">Use Balanced <svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></button>
       </div>
       <div class="profile-card">
+        <canvas class="palette-art" width="240" height="100" aria-hidden="true"></canvas>
         <span class="tier tier-small">Small File</span>
         <h3>64 Colors</h3>
-        <p>64-color palette with light dithering. Great balance for web assets and email images.</p>
+        <p>Use fewer colors for simple sprites and flat graphics.</p>
         <div class="metric"><span>Reduction</span><span>~65–82%</span></div>
         <div class="metric"><span>Dithering</span><span>0.3</span></div>
+        <button type="button" class="choose-palette" data-choice="Small">Use Small <svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></button>
       </div>
       <div class="profile-card">
+        <canvas class="palette-art" width="240" height="100" aria-hidden="true"></canvas>
         <span class="tier tier-tiny">Tiny</span>
         <h3>32 Colors</h3>
-        <p>32-color palette, no dithering. For thumbnails, placeholders and assets where size is everything.</p>
+        <p>Try a compact palette for icons and thumbnails.</p>
         <div class="metric"><span>Reduction</span><span>~75–90%</span></div>
         <div class="metric"><span>Dithering</span><span>0.0</span></div>
+        <button type="button" class="choose-palette" data-choice="Tiny">Use Tiny <svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></button>
       </div>
     </div>
   </div>
@@ -480,7 +500,12 @@ document.querySelectorAll('.pg-preset-btn').forEach(btn => {
   });
 });
 
-dropzone.addEventListener('click', async () => { if (await gateDemo()) fileInput.click(); });
+dropzone.addEventListener('click', async e => {
+  if (e.target !== fileInput && await gateDemo()) fileInput.click();
+});
+dropzone.addEventListener('keydown', e => {
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dropzone.click(); }
+});
 dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.style.borderColor = 'var(--accent)'; });
 dropzone.addEventListener('dragleave', () => { dropzone.style.borderColor = 'var(--border)'; });
 dropzone.addEventListener('drop', (e) => {
@@ -837,7 +862,7 @@ function updateUsagePill(data) {
   PF_AUTH.authenticated = true;
   usagePill.textContent = data.remaining > 0
     ? '✓ ' + data.remaining + ' of ' + data.limit + ' free demo uses left'
-    : '✕ Free demo limit reached — get the desktop app';
+    : 'Demo limit reached · Get the desktop app';
   usagePill.style.display = 'inline-block';
 }
 
