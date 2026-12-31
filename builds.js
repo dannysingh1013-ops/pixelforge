@@ -17,13 +17,13 @@ const PF_CONFIG = {
       cta: 'Download for Windows'
     },
     {
-      id: 'macos-arm64', version: '3.2.0', platform: 'macOS · Apple Silicon', icon: 'mac', badge: '.dmg', file: 'Pixelforge-3.2.0-arm64.dmg',
-      url: 'https://github.com/dannysingh1013-ops/pixelforge/releases/download/v3.2.0-r2/Pixelforge-3.2.0-arm64.dmg',
-      size: '476 MiB', sha256: 'ec2ec98a29123493cf9e0956268f7dfb066cdde9dde5ff36d9762e8543374d98',
+      id: 'macos-arm64', platform: 'macOS · Apple Silicon', icon: 'mac', badge: '.dmg', file: 'PixelForge-3.3.0-arm64.dmg',
+      url: 'https://github.com/dannysingh1013-ops/pixelforge/releases/download/v3.3.0/PixelForge-3.3.0-arm64.dmg',
+      size: '539 MiB', sha256: '3c151900940c8b83e2e25739cf8e1bd029aae4025d7e927c9f4f68a84b020110',
       desc: 'Built for Apple Silicon. Open the disk image and drag PixelForge into Applications.',
-      req: ['macOS 12 (Monterey) or newer', 'Apple Silicon (M1 or newer) — native arm64', 'Unsigned build — see the note below to open it'],
-      note: 'This preview is unsigned. macOS may block installation.',
-      cta: 'Download for Apple Silicon'
+      req: ['macOS 15 recommended', 'Apple Silicon (M1 or newer) — native arm64', 'Preview build for testing'],
+      note: 'This preview has an ad hoc signature and is not notarized by Apple. macOS may block installation.',
+      cta: 'Download Apple Silicon preview'
     }
   ]
 };
