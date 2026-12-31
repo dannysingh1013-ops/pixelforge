@@ -13,6 +13,7 @@ chmod +x "$z"
 "$z" x setup.exe 'resources/*' -y
 node_modules/.bin/asar extract resources/app.asar app
 rm -rf app/node_modules app/vendor/oxipng/{win,linux} resources/video-ai/ffmpeg
+cp -R resources/media app/media
 mkdir -p resources/video-ai/ffmpeg
 for bin in ffmpeg ffprobe; do
   src=node_modules/@$bin-installer/darwin-arm64/$bin
@@ -20,7 +21,7 @@ for bin in ffmpeg ffprobe; do
   chmod +x resources/video-ai/ffmpeg/$bin
   resources/video-ai/ffmpeg/$bin -version
 done
-brew install oxipng
+HOMEBREW_NO_AUTO_UPDATE=1 brew install oxipng
 cp "$(command -v oxipng)" app/vendor/oxipng/macos/oxipng
 chmod +x app/vendor/oxipng/macos/oxipng
 if otool -L app/vendor/oxipng/macos/oxipng | grep -q /opt/homebrew; then echo 'Need standalone oxipng'; exit 1; fi
@@ -40,5 +41,5 @@ if grep -Ei 'uncaught exception|cannot find module|error launching app' run.log;
 mkdir disk
 mv "$bundle" disk/
 ln -s /Applications disk/Applications
-hdiutil create -srcfolder disk -volname 'PixelForge' -format UDZO "$base/PixelForge-3.3.0-arm64.dmg"
+hdiutil create -imagekey zlib-level=2 -srcfolder disk -volname 'PixelForge' -format UDZO "$base/PixelForge-3.3.0-arm64.dmg"
 hdiutil verify "$base/PixelForge-3.3.0-arm64.dmg"
