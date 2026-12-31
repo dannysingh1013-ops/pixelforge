@@ -13,7 +13,7 @@ function renderDownloads() {
         <div class="dl-icon ${d.icon}">${ICONS[d.icon] || ''}</div>
         <div class="dl-title-wrap">
           <div class="dl-platform">${d.platform}</div>
-          <span class="dl-version">v${PF_CONFIG.version}</span>
+          <span class="dl-version">v${d.version || PF_CONFIG.version}</span>
         </div>
         <span class="dl-badge">${d.badge}</span>
       </div>
@@ -83,7 +83,7 @@ function renderChecksums() {
 function formatSize(bytes) {
   if (!bytes) return '';
   const mb = bytes / (1024 * 1024);
-  return mb >= 100 ? `${Math.round(mb)} MB` : `${mb.toFixed(1)} MB`;
+  return mb >= 100 ? `${Math.round(mb)} MiB` : `${mb.toFixed(1)} MiB`;
 }
 
 async function refreshChecksumsFromGitHub() {
@@ -110,7 +110,7 @@ async function refreshChecksumsFromGitHub() {
     renderChecksums();
     renderDownloads();
     const ok = document.querySelector('.sha-head .ok');
-    if (ok) ok.textContent = '✓ live from GitHub';
+    if (ok) ok.textContent = 'Release checksums';
   } catch (e) { /* keep static values */ }
 }
 
