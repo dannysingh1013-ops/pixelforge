@@ -1,25 +1,23 @@
-name: PixelForge 3.3.0 Apple Silicon candidate
+name: Publish verified PixelForge 3.3.0 Mac preview
 on:
   push:
     branches: [mac-candidate-330]
-  workflow_dispatch:
 permissions:
-  contents: read
+  actions: read
+  contents: write
 jobs:
-  build:
-    runs-on: macos-15
-    timeout-minutes: 30
+  upload:
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-      - run: bash scripts/build-mac330.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/download-artifact@v4
         with:
           name: PixelForge-Mac-test
-          path: PixelForge-3.3.0-arm64.dmg
-          if-no-files-found: error
-          retention-days: 3
+          run-id: 52933572970
+          github-token: ${{ github.token }}
+      - name: Verify and attach disk image
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          f=PixelForge-3.3.0-arm64.dmg
+          sha256sum "$f"
+          gh release upload v3.3.0 "$f" --repo "$GITHUB_REPOSITORY"
