@@ -1,0 +1,74 @@
+name: Test and stage PixelForge 3.4.0
+on:
+  push:
+    branches: [release-candidate-340]
+permissions:
+  contents: write
+defaults:
+  run:
+    working-directory: artifacts340
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: artifacts340
+          persist-credentials: false
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          curl.exe -fsSL --retry 3 https://github.com/dannysingh1013-ops/pixelforge/releases/download/v3.3.0/Pixelforge.Setup.3.3.0.exe -o base.exe
+          if ((Get-FileHash base.exe).Hash -ne '291e605cb7666d0baacdd39bfc18e5a91ac7ba6d1793432ea86f2266778164f3') { throw 'Base mismatch' }
+          7z e base.exe app-64.7z -r -y
+          7z x app-64.7z -oWindows -y
+          7z x Windows.zip -oWindows -y
+          python launcher.py
+          if ($LASTEXITCODE) { throw 'Launcher' }
+          if (!(Test-Path 'C:\Program Files (x86)\NSIS\makensis.exe')) { choco install nsis -y }
+          & 'C:\Program Files (x86)\NSIS\makensis.exe' /V2 setup.nsi
+          if ($LASTEXITCODE) { throw 'NSIS' }
+          $setup=Start-Process .\Pixelforge.Setup.3.4.0.exe -ArgumentList '/S' -Wait -PassThru
+          if ($setup.ExitCode) { throw 'Setup failed' }
+          $dir="$env:LOCALAPPDATA\Programs\PixelForge-3.4.0"
+          $proc=Start-Process "$dir\Pixelforge.exe" -PassThru
+          Start-Sleep 18
+          $proc.Refresh()
+          if ($proc.HasExited -or !$proc.MainWindowHandle.ToInt64() -or !$proc.Responding) { throw 'No responsive window' }
+          Write-Host $proc.MainWindowTitle
+          Stop-Process -Id $proc.Id
+      - if: runner.os == 'macOS'
+        run: |
+          set -eu
+          curl -fsSL --retry 3 https://github.com/dannysingh1013-ops/pixelforge/releases/download/v3.3.0/PixelForge-3.3.0-arm64.dmg -o base.dmg
+          echo '3c151900940c8b83e2e25739cf8e1bd029aae4025d7e927c9f4f68a84b020110  base.dmg' | shasum -a 256 -c -
+          mkdir disk
+          hdiutil attach -nobrowse -mountpoint "$PWD/mounted" base.dmg
+          ditto mounted/PixelForge.app disk/PixelForge.app
+          hdiutil detach "$PWD/mounted"
+          unzip -oq PixelForge.app.zip -d disk/PixelForge.app
+          codesign --force --deep --sign - disk/PixelForge.app
+          codesign --verify --deep --strict disk/PixelForge.app
+          disk/PixelForge.app/Contents/MacOS/PixelForge >run.log 2>&1 &
+          pid=$!
+          sleep 15
+          cat run.log
+          kill -0 "$pid"
+          kill "$pid"
+          if grep -Ei 'uncaught exception|cannot find module|error launching app' run.log; then exit 1; fi
+          ln -s /Applications disk/Applications
+          hdiutil create -srcfolder disk -volname PixelForge -format UDZO PixelForge-3.4.0-arm64.dmg
+          hdiutil verify PixelForge-3.4.0-arm64.dmg
+      - shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh api repos/$GITHUB_REPOSITORY/releases/507418629 --jq .draft)" = true
+          if [[ "$RUNNER_OS" == Windows ]]; then f=Pixelforge.Setup.3.4.0.exe; else f=PixelForge-3.4.0-arm64.dmg; fi
+          gh release upload v3.4.0 "$f" --repo "$GITHUB_REPOSITORY" --clobber
