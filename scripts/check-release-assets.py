@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """PixelForge release-asset integrity checker.
 
-Parses PF_CONFIG from pixelforge.html and verifies that every advertised
+Parses PF_CONFIG from builds.js and verifies that every advertised
 download (file name, size, SHA-256) matches the real GitHub release asset.
 Runs on a daily cron via .github/workflows/verify-release-assets.yml; a
 mismatch opens an issue.
@@ -55,7 +55,7 @@ def parse_config(html):
     """Extract the download entries from the PF_CONFIG block."""
     m = re.search(r"const PF_CONFIG\s*=\s*\{(.*?)\n\};", html, re.S)
     if not m:
-        raise SystemExit("Could not find PF_CONFIG block in pixelforge.html")
+        raise SystemExit("Could not find PF_CONFIG block in builds.js")
     cfg = m.group(1)
 
     def key(block, name):
@@ -73,7 +73,7 @@ def parse_config(html):
 
 
 def parse_size_mb(s):
-    m = re.search(r"(\d+(?:\.\d+)?)\s*MB", s or "")
+    m = re.search(r"(\d+(?:\.\d+)?)\s*Mi?B", s or "")
     return float(m.group(1)) if m else None
 
 
@@ -100,7 +100,7 @@ def sha256_of_download(url):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--html", default="pixelforge.html")
+    ap.add_argument("--html", default="builds.js")
     ap.add_argument("--report", default="integrity-report.txt")
     args = ap.parse_args()
 

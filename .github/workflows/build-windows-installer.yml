@@ -25,6 +25,8 @@ permissions:
 
 jobs:
   build-win:
+    # The 3.4.0 candidate is built and tested on its own release branch.
+    if: github.ref != 'refs/tags/v3.4.0' && inputs.version != 'v3.4.0' && inputs.version != '3.4.0'
     name: Build NSIS installer (Windows)
     runs-on: windows-latest
     steps:

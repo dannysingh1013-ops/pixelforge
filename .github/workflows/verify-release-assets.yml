@@ -3,7 +3,7 @@ name: Verify release assets
 # Daily integrity + production health check:
 #
 # 1. RELEASE ASSETS — compares the sizes + SHA-256 checksums advertised in
-#    pixelforge.html (PF_CONFIG) against the real GitHub release assets, and
+#    builds.js (PF_CONFIG) against the real GitHub release assets, and
 #    opens a GitHub issue when anything drifts (e.g. an installer was
 #    re-uploaded without updating the site, or a release was deleted).
 # 2. PRODUCTION HEALTH — verifies the live site (pixelforge-gold.vercel.app)
@@ -44,7 +44,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          python3 scripts/check-release-assets.py --html pixelforge.html --report integrity-report.txt
+          python3 scripts/check-release-assets.py --html builds.js --report integrity-report.txt
 
       - name: Run production health check
         id: health
@@ -71,14 +71,14 @@ jobs:
             echo "## Summary"
             if [[ "$CHECK_OUTCOME" == 'failure' ]]; then
               echo "The **release-asset integrity check** found mismatches between"
-              echo "**pixelforge.html (PF_CONFIG)** and the actual GitHub release assets."
+              echo "**builds.js (PF_CONFIG)** and the actual GitHub release assets."
               echo ""
               echo '```text'
               cat integrity-report.txt
               echo '```'
               echo ""
               echo "**Fixes:** re-upload the correct installer to the release, update"
-              echo "PF_CONFIG (version/file/size/sha256) in pixelforge.html, or both."
+              echo "PF_CONFIG (version/file/size/sha256) in builds.js, or both."
             fi
             if [[ "$HEALTH_OUTCOME" == 'failure' ]]; then
               if [[ "$CHECK_OUTCOME" == 'failure' ]]; then
